@@ -156,7 +156,15 @@
     "apiKeySaved": "API Key saved successfully!",
     "apiKeyRemoved": "API Key removed.",
     "testConnection": "Test Connection",
-    "insufficientBalanceWarning": "Key verified, but DeepSeek reports 0 balance. Top up at platform.deepseek.com or use Groq / Gemini."
+    "insufficientBalanceWarning": "Key verified, but DeepSeek reports 0 balance. Top up at platform.deepseek.com or use Groq / Gemini.",
+    "whatsappTitle": "WhatsApp (Hermes Gateway)",
+    "whatsappModeBadge": "2-Way Outbox",
+    "whatsappGroupId": "Group ID",
+    "whatsappHermesHint": "Pair WhatsApp via Hermes Agent (Baileys QR), add your number to the Family Group, ask Hermes \"what is this group id?\", then paste the @g.us ID here.",
+    "whatsappTestBtn": "Send Test via Hermes",
+    "whatsappRefreshQueue": "Refresh Queue",
+    "whatsappRecentQueue": "Recent Hermes Delivery Queue",
+    "whatsappMigrationPending": "Apply migration 000041_whatsapp_outbox_queue.sql in Supabase to activate the Hermes queue."
   },
   "dashboard": {
     "period": "Period:",

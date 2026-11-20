@@ -479,6 +479,7 @@ import { useLocaleStore } from '../stores/locale';
 import { useToastStore } from '../stores/toast';
 import { useAuthStore } from '../stores/auth';
 import { pushDispatcherService } from '../services/pushDispatcherService';
+import { whatsappService } from '../services/whatsappService';
 import { supabase } from '../lib/supabase';
 import { formatCurrency } from '../utils/format';
 import { getReceiptSignedUrl } from '../services/storageService';
@@ -865,13 +866,14 @@ async function sendCheckoutNotification() {
       message += "\n*------------------------*\n💵 *Grand Total:* " + totalStr + "\n*------------------------*";
     }
 
-    await fetch('https://finance-family-3ac25ba9b522.herokuapp.com/api/notify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': import.meta.env.VITE_WA_API_KEY },
-      body: JSON.stringify({ message: message, groupId: family.whatsapp_group_id })
+    await whatsappService.queueMessage({
+      eventType: 'shopping_checkout',
+      groupId: family.whatsapp_group_id,
+      message,
+      idempotencyKey: `shopping_checkout:${planId}`
     });
   } catch (err) {
-    console.error('Failed to send WA checkout notif', err);
+    console.error('Failed to queue WA checkout notif', err);
   }
 }
 

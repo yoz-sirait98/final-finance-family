@@ -156,7 +156,15 @@
     "apiKeySaved": "API Key berhasil disimpan!",
     "apiKeyRemoved": "API Key dihapus.",
     "testConnection": "Tes Koneksi",
-    "insufficientBalanceWarning": "Key valid, namun DeepSeek melaporkan saldo 0. Silakan isi saldo di platform.deepseek.com atau gunakan Groq / Gemini."
+    "insufficientBalanceWarning": "Key valid, namun DeepSeek melaporkan saldo 0. Silakan isi saldo di platform.deepseek.com atau gunakan Groq / Gemini.",
+    "whatsappTitle": "WhatsApp (Hermes Gateway)",
+    "whatsappModeBadge": "2-Arah Outbox",
+    "whatsappGroupId": "ID Grup",
+    "whatsappHermesHint": "Hubungkan WhatsApp lewat Hermes Agent (Baileys QR), masukkan ke Grup Keluarga, tanya Hermes \"berapa group id ini?\", lalu tempel ID @g.us di sini.",
+    "whatsappTestBtn": "Kirim Tes via Hermes",
+    "whatsappRefreshQueue": "Segarkan Antrean",
+    "whatsappRecentQueue": "Antrean Pengiriman Hermes Terbaru",
+    "whatsappMigrationPending": "Jalankan migration 000041_whatsapp_outbox_queue.sql di Supabase untuk mengaktifkan antrean Hermes."
   },
   "dashboard": {
     "period": "Periode:",

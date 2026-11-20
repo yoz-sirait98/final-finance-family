@@ -820,6 +820,7 @@ import { useBudgetStore } from '../stores/budgets';
 import { useLocaleStore } from '../stores/locale';
 import { useAuthStore } from '../stores/auth';
 import { pushDispatcherService } from '../services/pushDispatcherService';
+import { whatsappService } from '../services/whatsappService';
 
 const transactions = ref([]);
 const meta = ref({});
@@ -1598,27 +1599,21 @@ async function sendBudgetAlertWhatsApp(alertData) {
     }
 
     const memberName = members.value.find(m => m.id === form.value.member_id)?.name || 'Someone';
+    const isId = localeStore.currentLocale === 'id';
 
-    const message = `🚨 *BUDGET ALERT* 🚨\n*========================*\n\nHi Family! 👋\n${memberName} just logged a new transaction that pushed the *${alertData.category}* category over budget!\n\n💸 *Added:* ${alertData.addingFmt}\n📊 *Total Spent:* ${alertData.totalFmt}\n⛔ *Monthly Limit:* ${alertData.limitFmt}\n\n*⚠️ You are currently at ${alertData.pct}% of this budget!*\n\n*------------------------*\nOpen the FamFin app to review this transaction!`;
+    const message = isId
+      ? `🚨 *PERINGATAN ANGGARAN* 🚨\n*========================*\n\nHalo Keluarga! 👋\n${memberName} baru saja mencatat transaksi yang membuat kategori *${alertData.category}* melebihi anggaran!\n\n💸 *Ditambahkan:* ${alertData.addingFmt}\n📊 *Total Terpakai:* ${alertData.totalFmt}\n⛔ *Batas Bulanan:* ${alertData.limitFmt}\n\n*⚠️ Pemakaian anggaran saat ini mencapai ${alertData.pct}%!*\n\n*------------------------*\nBuka aplikasi FamFin untuk meninjau transaksi ini!`
+      : `🚨 *BUDGET ALERT* 🚨\n*========================*\n\nHi Family! 👋\n${memberName} just logged a new transaction that pushed the *${alertData.category}* category over budget!\n\n💸 *Added:* ${alertData.addingFmt}\n📊 *Total Spent:* ${alertData.totalFmt}\n⛔ *Monthly Limit:* ${alertData.limitFmt}\n\n*⚠️ You are currently at ${alertData.pct}% of this budget!*\n\n*------------------------*\nOpen the FamFin app to review this transaction!`;
 
-    toast.info('Sending Budget Alert to WhatsApp Group...');
+    toast.info(isId ? 'Mengirim peringatan anggaran ke antrean WhatsApp Hermes...' : 'Queueing Budget Alert via Hermes WhatsApp...');
 
-    const response = await fetch('https://finance-family-3ac25ba9b522.herokuapp.com/api/notify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': import.meta.env.VITE_WA_API_KEY
-      },
-      body: JSON.stringify({
-        groupId: family.whatsapp_group_id,
-        message: message
-      })
+    await whatsappService.queueMessage({
+      eventType: 'budget_alert',
+      groupId: family.whatsapp_group_id,
+      message
     });
 
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Failed to send message');
-    
-    toast.success('Budget Alert Sent to WhatsApp! 🚀');
+    toast.success(isId ? 'Peringatan anggaran masuk antrean WhatsApp Hermes! 🚀' : 'Budget Alert queued for Hermes WhatsApp! 🚀');
   } catch (err) {
     console.error('WhatsApp Budget Alert Error:', err);
     toast.error(`WhatsApp Alert Error: ${err.message}`);

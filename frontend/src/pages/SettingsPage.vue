@@ -175,26 +175,88 @@
       </div>
 
       <div class="col-lg-6">
-        <!-- WhatsApp Integration -->
+        <!-- WhatsApp Integration (Hermes Agent Baileys) -->
         <div id="tour-settings-whatsapp" class="stat-card mb-4">
-          <h6 class="fw-bold mb-3"><i class="bi bi-whatsapp me-2 text-success"></i>WhatsApp Group</h6>
+          <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+            <h6 class="fw-bold mb-0"><i class="bi bi-whatsapp me-2 text-success"></i>{{ $t('settings.whatsappTitle') || 'WhatsApp (Hermes Gateway)' }}</h6>
+            <span class="badge bg-success bg-opacity-10 text-success small">
+              <i class="bi bi-arrow-left-right me-1"></i>{{ $t('settings.whatsappModeBadge') || '2-Way Outbox' }}
+            </span>
+          </div>
           <div class="mb-3">
-            <label class="form-label">Group ID</label>
+            <label class="form-label">{{ $t('settings.whatsappGroupId') || 'Group ID' }}</label>
             <div class="input-group">
               <input
                 v-model="whatsappGroupId"
                 type="text"
                 class="form-control"
-                placeholder="1234567890-987654@g.us"
+                placeholder="120363001234567890@g.us"
               />
               <button class="btn btn-primary-gradient" @click="saveWhatsAppGroupId" :disabled="isSavingGroupId">
                 <span v-if="isSavingGroupId" class="spinner-border spinner-border-sm me-1"></span>
-                {{ isSavingGroupId ? 'Saving...' : 'Save' }}
+                {{ isSavingGroupId ? ($t('common.loading') || 'Saving...') : ($t('common.save') || 'Save') }}
               </button>
             </div>
             <div class="form-text small text-muted mt-2">
-              <i class="bi bi-info-circle me-1"></i>Add your Bot to a WhatsApp Group, type <code>!groupinfo</code> inside the group, and paste the ID here.
+              <i class="bi bi-info-circle me-1"></i>{{ $t('settings.whatsappHermesHint') || 'Pair WhatsApp via Hermes Agent (Baileys QR), add your number to the Family Group, ask Hermes "berapa group id ini?", then paste the @g.us ID here.' }}
             </div>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap pt-2 border-top">
+            <button
+              class="btn btn-outline-success btn-sm"
+              @click="sendWhatsAppTest"
+              :disabled="isSendingWaTest || !whatsappGroupId.trim()"
+            >
+              <span v-if="isSendingWaTest" class="spinner-border spinner-border-sm me-1"></span>
+              <i v-else class="bi bi-send me-1"></i>
+              {{ $t('settings.whatsappTestBtn') || 'Send Test via Hermes' }}
+            </button>
+            <button
+              class="btn btn-outline-secondary btn-sm"
+              @click="loadRecentOutbox"
+              :disabled="isLoadingOutbox"
+            >
+              <i class="bi bi-arrow-clockwise me-1" :class="{ 'spin-animation': isLoadingOutbox }"></i>
+              {{ $t('settings.whatsappRefreshQueue') || 'Refresh Queue' }}
+            </button>
+          </div>
+
+          <!-- Recent Outbox Queue Status -->
+          <div v-if="outboxAvailable && recentOutbox.length > 0" class="mt-3 pt-2 border-top">
+            <div class="small fw-semibold text-muted mb-2">
+              <i class="bi bi-clock-history me-1"></i>{{ $t('settings.whatsappRecentQueue') || 'Recent Hermes Delivery Queue' }}
+            </div>
+            <div class="d-flex flex-column gap-1">
+              <div
+                v-for="row in recentOutbox"
+                :key="row.id"
+                class="d-flex align-items-center justify-content-between gap-2 px-2 py-1 rounded border small"
+                style="background: var(--card-bg);"
+              >
+                <div class="text-truncate">
+                  <span class="fw-semibold">{{ row.event_type }}</span>
+                  <span class="text-muted ms-2" style="font-size: 0.75rem;">
+                    {{ formatOutboxTime(row.sent_at || row.created_at) }}
+                  </span>
+                </div>
+                <span
+                  class="badge"
+                  :class="{
+                    'bg-success': row.status === 'sent',
+                    'bg-warning text-dark': row.status === 'pending' || row.status === 'processing',
+                    'bg-danger': row.status === 'failed',
+                    'bg-secondary': row.status === 'expired'
+                  }"
+                  :title="row.last_error || ''"
+                >
+                  {{ row.status }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div v-else-if="!outboxAvailable" class="form-text small text-warning mt-2">
+            <i class="bi bi-exclamation-triangle me-1"></i>{{ $t('settings.whatsappMigrationPending') || 'Apply migration 000041_whatsapp_outbox_queue.sql in Supabase to activate the Hermes queue.' }}
           </div>
         </div>
 
@@ -364,6 +426,7 @@ import GoogleCalendarModal from '../components/scheduler/GoogleCalendarModal.vue
 import { useGoogleCalendarStore } from '../stores/googleCalendar';
 import { reminderService } from '../services/scheduler/reminderService';
 import { audioService } from '../services/scheduler/audioService';
+import { whatsappService } from '../services/whatsappService';
 import { supabase } from '../lib/supabase';
 
 const authStore = useAuthStore();
@@ -637,16 +700,76 @@ async function changePassword() {
 
 const whatsappGroupId = ref('');
 const isSavingGroupId = ref(false);
+const isSendingWaTest = ref(false);
+const isLoadingOutbox = ref(false);
+const outboxAvailable = ref(true);
+const recentOutbox = ref([]);
+
+async function loadRecentOutbox() {
+  if (isLoadingOutbox.value) return;
+  isLoadingOutbox.value = true;
+  try {
+    const res = await whatsappService.listRecentOutbox(5);
+    outboxAvailable.value = res.available;
+    recentOutbox.value = res.rows;
+  } catch (err) {
+    console.warn('Failed to load WhatsApp outbox:', err);
+  } finally {
+    isLoadingOutbox.value = false;
+  }
+}
+
+async function sendWhatsAppTest() {
+  if (isSendingWaTest.value) return;
+  const trimmedId = whatsappGroupId.value.trim();
+  if (!trimmedId) {
+    toast.warning(localeStore.currentLocale === 'id' ? 'Simpan Group ID terlebih dahulu.' : 'Please enter a Group ID first.');
+    return;
+  }
+  isSendingWaTest.value = true;
+  try {
+    await whatsappService.sendTestMessage({
+      groupId: trimmedId,
+      locale: localeStore.currentLocale
+    });
+    toast.success(
+      localeStore.currentLocale === 'id'
+        ? 'Pesan tes masuk antrean Hermes! Pastikan hermes gateway aktif di PC lokal.'
+        : 'Test message queued for Hermes! Make sure hermes gateway is running on your local PC.'
+    );
+    await loadRecentOutbox();
+  } catch (err) {
+    console.error('Failed to queue WA test:', err);
+    toast.error(`WhatsApp Test Error: ${err.message}`);
+  } finally {
+    isSendingWaTest.value = false;
+  }
+}
+
+function formatOutboxTime(isoStr) {
+  if (!isoStr) return '';
+  try {
+    return new Date(isoStr).toLocaleString(localeStore.currentLocale === 'id' ? 'id-ID' : 'en-GB', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  } catch {
+    return '';
+  }
+}
 
 onMounted(async () => {
   startAutoTour(settingsTourSteps);
   window.addEventListener('start-settings-tour', handleTour);
 
   if (authStore.familyId) {
-    const { data, error } = await supabase.from('families').select('whatsapp_group_id').eq('id', authStore.familyId).single();
+    const { data } = await supabase.from('families').select('whatsapp_group_id').eq('id', authStore.familyId).single();
     if (data && data.whatsapp_group_id) {
       whatsappGroupId.value = data.whatsapp_group_id;
     }
+    loadRecentOutbox();
   }
 });
 

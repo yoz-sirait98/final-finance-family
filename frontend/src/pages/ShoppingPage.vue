@@ -327,6 +327,7 @@ import { useToastStore } from '../stores/toast';
 import { useLocaleStore } from '../stores/locale';
 import { supabase } from '../lib/supabase';
 import { pushDispatcherService } from '../services/pushDispatcherService';
+import { whatsappService } from '../services/whatsappService';
 import { getReceiptSignedUrl } from '../services/storageService';
 
 const router = useRouter();
@@ -594,25 +595,16 @@ async function sendWhatsAppNotification(planPayload) {
       message += `📅 *Date:*      ${dateStr}\n\n*------------------------*\nOpen the FamFin app to see and manage the items! 🛍️`;
     }
 
-    const apiPayload = { message: message };
-    if (isGroup) apiPayload.groupId = targetGroupId;
-    else apiPayload.numbers = targetPhoneNumbers;
+    toast.info(isId ? 'Mengirim notifikasi WhatsApp ke antrean Hermes...' : 'Queueing WhatsApp notification via Hermes...');
 
-    toast.info('Sending WhatsApp notification...');
-
-    const response = await fetch('https://finance-family-3ac25ba9b522.herokuapp.com/api/notify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': import.meta.env.VITE_WA_API_KEY
-      },
-      body: JSON.stringify(apiPayload)
+    await whatsappService.queueMessage({
+      eventType: 'shopping_created',
+      groupId: isGroup ? targetGroupId : null,
+      numbers: isGroup ? null : targetPhoneNumbers,
+      message
     });
 
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Failed to send message');
-
-    toast.success('WhatsApp Message Sent Successfully! 🚀');
+    toast.success(isId ? 'Notifikasi WhatsApp masuk antrean Hermes! 🚀' : 'WhatsApp notification queued for Hermes! 🚀');
   } catch (err) {
     console.error('WhatsApp Notification Error:', err);
     toast.error(`WhatsApp Error: ${err.message}`);
