@@ -1,0 +1,52 @@
+name: famfin
+label: Final Finance Family
+kind: standalone
+version: 1.0.0
+author: Yosua Jan
+description: >
+  Two-way WhatsApp integration for Final Finance Family (FamFin).
+  Provides structured tools for checking family balances, monthly summaries,
+  budget guardrails, recording income/expense/transfers, and managing
+  collaborative shopping plans/items over Supabase HTTPS REST (port 443).
+  Paired with the famfin-outbox gateway hook for zero-domain outbound
+  WhatsApp notifications via Hermes Baileys QR bridge.
+requires_hermes: ">=0.21.5"
+provides_tools:
+  - famfin_get_overview
+  - famfin_list_reference_data
+  - famfin_list_transactions
+  - famfin_check_budget
+  - famfin_add_transaction
+  - famfin_transfer
+  - famfin_list_shopping_plans
+  - famfin_create_shopping_plan
+  - famfin_add_shopping_items
+  - famfin_update_shopping_item
+  - famfin_outbox_status
+provides_hooks: []
+requires_env:
+  - name: FAMFIN_SUPABASE_URL
+    description: "Supabase Project URL (https://<project-ref>.supabase.co)"
+    prompt: "Supabase Project URL"
+    password: false
+  - name: FAMFIN_SUPABASE_SERVICE_ROLE_KEY
+    description: "Supabase service_role API key (stored locally in Hermes only, never exposed to frontend)"
+    prompt: "Supabase service_role key"
+    password: true
+  - name: FAMFIN_FAMILY_ID
+    description: "Target FamFin family UUID (public.families.id) to scope all WhatsApp operations"
+    prompt: "FamFin Family UUID"
+    password: false
+optional_env:
+  - name: FAMFIN_OUTBOX_POLL_SECONDS
+    description: "Polling interval in seconds for whatsapp_outbox worker (default: 5)"
+    prompt: "Outbox poll interval (seconds)"
+    password: false
+  - name: FAMFIN_DEFAULT_MEMBER_ID
+    description: "Optional default public.members.id (BIGINT) when member is not specified in WhatsApp chat"
+    prompt: "Default FamFin member ID (optional)"
+    password: false
+  - name: FAMFIN_TIMEZONE
+    description: "IANA timezone for default transaction dates (default: Asia/Jakarta)"
+    prompt: "Timezone (default: Asia/Jakarta)"
+    password: false
