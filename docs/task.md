@@ -1,3 +1,36 @@
+# Tasks Checklist: Hermes WhatsApp 2-Way Integration (Local PC / Zero-Domain)
+
+- [x] **1. Phase 1: Discovery & Planning**
+  - [x] Inspect existing FamFin WhatsApp touchpoints (Vue pages, Supabase migrations, Web Push impact)
+  - [x] Inspect local Hermes v0.23.2 installation, Baileys bridge auth, Plugin API, and Gateway Hook API
+  - [x] Archive previous `implementation_plan.md` and publish combined plan
+
+- [x] **2. Phase 2: Database Migration (Supabase)**
+  - [x] Create `supabase/migrations/000041_whatsapp_outbox_queue.sql` (`whatsapp_outbox` table, strict family RLS, 24h TTL)
+  - [x] Add `service_role`-only RPCs (`claim_pending_whatsapp_outbox`, `complete_whatsapp_outbox`)
+  - [x] Upgrade `generate_summary_notifications()` to enqueue Weekly/Monthly summaries into `whatsapp_outbox`
+
+- [x] **3. Phase 3: Frontend Refactor (Vue 3)**
+  - [x] Create `frontend/src/services/whatsappService.js`
+  - [x] Refactor `ShoppingPage.vue`, `ShoppingDetailPage.vue`, and `TransactionsPage.vue` to use `whatsappService`
+  - [x] Update `SettingsPage.vue` with Hermes WhatsApp test button & recent delivery queue status
+  - [x] Add bilingual localization strings in `frontend/src/locales/en.json` and `id.json`
+
+- [x] **4. Phase 4: Hermes Agent Plugin, Gateway Hook & Skill**
+  - [x] Build `hermes/plugins/famfin/` (`plugin.yaml`, `__init__.py`, `supabase_client.py`, `tools.py`, `outbox_worker.py`)
+  - [x] Build `hermes/hooks/famfin-outbox/` (`HOOK.yaml`, `handler.py`) for automatic startup inside `hermes gateway`
+  - [x] Write `hermes/skills/famfin-whatsapp/SKILL.md` for natural 2-way ID/EN WhatsApp finance chat
+  - [x] Write `hermes/install-local.ps1` and `hermes/README.md`
+  - [x] Write and verify 13 Python unit tests (`hermes/plugins/famfin/tests/test_famfin_plugin.py`)
+
+- [x] **5. Phase 5: Verification, Local Install & Documentation**
+  - [x] Run `npm run build` in `frontend/` (verified clean production & PWA build)
+  - [x] Install plugin/hook/skill into `%LOCALAPPDATA%\hermes\` and patch `platform_toolsets.whatsapp`
+  - [x] Validate `plugin.yaml` and `HOOK.yaml` via Hermes v0.23.2 native loaders
+  - [x] Synchronize `docs/task.md`, `docs/implementation_plan.md`, write `docs/walkthrough_hermes_whatsapp_integration.md`, and update Graphify
+
+---
+
 # Tasks Checklist: Shopping Plan Quantity (Qty) & Unit Support
 
 - [x] **1. Database Schema & Migration**
