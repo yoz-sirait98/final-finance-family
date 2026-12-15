@@ -156,23 +156,31 @@
     "apiKeySaved": "API Key berhasil disimpan!",
     "apiKeyRemoved": "API Key dihapus.",
     "testConnection": "Tes Koneksi",
-    "insufficientBalanceWarning": "Key valid, namun DeepSeek melaporkan saldo 0. Silakan isi saldo di platform.deepseek.com atau gunakan Groq / Gemini."
+    "insufficientBalanceWarning": "Key valid, namun DeepSeek melaporkan saldo 0. Silakan isi saldo di platform.deepseek.com atau gunakan Groq / Gemini.",
+    "whatsappTitle": "WhatsApp (Hermes Gateway)",
+    "whatsappModeBadge": "2-Arah Outbox",
+    "whatsappGroupId": "ID Grup",
+    "whatsappHermesHint": "Hubungkan WhatsApp lewat Hermes Agent (Baileys QR), masukkan ke Grup Keluarga, tanya Hermes \"berapa group id ini?\", lalu tempel ID @g.us di sini.",
+    "whatsappTestBtn": "Kirim Tes via Hermes",
+    "whatsappRefreshQueue": "Segarkan Antrean",
+    "whatsappRecentQueue": "Antrean Pengiriman Hermes Terbaru",
+    "whatsappMigrationPending": "Jalankan migration 000041_whatsapp_outbox_queue.sql di Supabase untuk mengaktifkan antrean Hermes."
   },
   "dashboard": {
     "period": "Periode:",
-    "periodSub": "— Grafik Pemasukan vs Pengeluaran selalu menampilkan data satu tahun penuh",
+    "periodSub": "(Grafik Pemasukan vs Pengeluaran selalu menampilkan data satu tahun penuh)",
     "insights": "Analisis Keuangan (AI)",
     "insightsNew": "{count} baru",
     "totalBalance": "Total Saldo",
-    "monthlyIncome": "Pemasukan — {period}",
-    "monthlyExpense": "Pengeluaran — {period}",
-    "monthlyNet": "Sisa — {period}",
+    "monthlyIncome": "Pemasukan ({period})",
+    "monthlyExpense": "Pengeluaran ({period})",
+    "monthlyNet": "Sisa ({period})",
     "netIncome": "Pendapatan Bersih",
     "expenseByCategory": "Pengeluaran per Kategori",
-    "incomeVsExpense": "Pemasukan vs Pengeluaran — {year}",
+    "incomeVsExpense": "Pemasukan vs Pengeluaran ({year})",
     "expenseTrend": "Tren Pengeluaran (6 Bulan Terakhir)",
     "netWorthGrowth": "Pertumbuhan Kekayaan Bersih",
-    "noTransactions": "Belum ada transaksi recorded",
+    "noTransactions": "Belum ada transaksi tercatat",
     "noNetWorth": "Belum ada riwayat kekayaan bersih",
     "months": {
       "1": "Januari",
@@ -225,8 +233,8 @@
     "selectCategory": "Pilih Kategori",
     "selectAccount": "Pilih Rekening / Dompet",
     "selectMember": "Pilih Anggota Keluarga",
-    "budgetWarning": "⚠️ Peringatan Anggaran: Anda telah menggunakan {used}% dari anggaran untuk kategori {category}.",
-    "budgetExceeded": "⚠️ Anggaran Terlampaui: Menambahkan transaksi sebesar {amount} ini akan melebihi anggaran kategori {category} sebanyak {exceeded}!",
+    "budgetWarning": "Peringatan Anggaran: Anda telah menggunakan {used}% dari anggaran untuk kategori {category}.",
+    "budgetExceeded": "Anggaran Terlampaui: Menambahkan transaksi sebesar {amount} ini akan melebihi anggaran kategori {category} sebanyak {exceeded}.",
     "budgetExceededProceed": "Apakah Anda tetap ingin melanjutkan transaksi?",
     "budgetLimit": "Batas Anggaran",
     "alreadySpent": "Terpakai",
@@ -407,30 +415,30 @@
   },
   "tours": {
     "btn": {
-      "next": "Lanjut →",
-      "prev": "← Kembali",
-      "done": "Selesai ✓"
+      "next": "Lanjut",
+      "prev": "Kembali",
+      "done": "Selesai"
     },
     "progress": "{{current}} dari {{total}}",
     "dashboard": {
       "period": {
-        "title": "📅 Filter Periode",
+        "title": "Filter Periode",
         "description": "Pilih bulan dan tahun untuk menyaring data dasbor Anda. Grafik dan kartu ringkasan akan diperbarui secara otomatis."
       },
       "balance": {
-        "title": "💰 Total Saldo",
+        "title": "Total Saldo",
         "description": "Total saldo keuangan keluarga Anda di seluruh dompet/rekening terhubung, dihitung secara waktu nyata."
       },
       "income": {
-        "title": "📈 Pemasukan Bulanan",
+        "title": "Pemasukan Bulanan",
         "description": "Total pemasukan yang dicatat oleh semua anggota keluarga untuk bulan yang dipilih."
       },
       "expense": {
-        "title": "📉 Pengeluaran Bulanan",
+        "title": "Pengeluaran Bulanan",
         "description": "Total pengeluaran untuk bulan yang dipilih. Pantau nilai ini agar tetap sesuai dengan rencana anggaran."
       },
       "net": {
-        "title": "⚖️ Saldo Bersih",
+        "title": "Saldo Bersih",
         "description": "Pemasukan dikurangi pengeluaran. Hijau menandakan Anda menabung, merah menandakan pengeluaran melebihi pemasukan."
       },
       "insights": {
@@ -438,34 +446,34 @@
         "description": "Ketuk di sini untuk melihat saran keuangan personal yang dibuat oleh AI berdasarkan pengeluaran Anda."
       },
       "charts": {
-        "title": "📊 Grafik & Analisis",
+        "title": "Grafik & Analisis",
         "description": "Visualisasikan pengeluaran per kategori, bandingkan pemasukan vs pengeluaran, pantau tren pengeluaran, dan ikuti grafik kekayaan bersih Anda."
       }
     },
     "transactions": {
       "header": {
-        "title": "💸 Transaksi",
-        "description": "Ini adalah pusat utama untuk mengelola semua transaksi keuangan keluarga — pemasukan, pengeluaran, dan transfer."
+        "title": "Transaksi",
+        "description": "Kelola seluruh transaksi keuangan keluarga di satu tempat: pemasukan, pengeluaran, dan transfer."
       },
       "add": {
-        "title": "➕ Tambah Transaksi",
+        "title": "Tambah Transaksi",
         "description": "Klik di sini untuk mencatat pemasukan atau pengeluaran baru. Anda dapat menetapkannya ke anggota keluarga, rekening, dan kategori."
       },
       "transfer": {
-        "title": "🔄 Transfer Antar Rekening",
-        "description": "Pindahkan uang antar rekening keluarga — contohnya dari rekening bank ke dompet digital."
+        "title": "Transfer Antar Rekening",
+        "description": "Pindahkan uang antar rekening keluarga, contohnya dari rekening bank ke dompet digital."
       },
       "filters": {
-        "title": "🔍 Filter Pintar",
+        "title": "Filter Pintar",
         "description": "Saring transaksi berdasarkan tipe (pemasukan/pengeluaran), kategori, anggota, rekening, atau rentang tanggal. Gunakan kolom pencarian untuk menemukan transaksi dengan cepat."
       },
       "table": {
-        "title": "📋 Daftar Transaksi",
-        "description": "Semua transaksi tercantum di sini. Klik kepala kolom untuk menyortir. Gunakan tombol aksi ✏️ Ubah, 📋 Duplikat, dan 🗑️ Hapus pada setiap baris."
+        "title": "Daftar Transaksi",
+        "description": "Semua transaksi tercantum di sini. Klik kepala kolom untuk menyortir, dan gunakan tombol aksi Ubah, Duplikat, dan Hapus pada setiap baris."
       },
       "scan": {
         "title": "Pindai Struk",
-        "description": "Gunakan AI Vision kami untuk otomatis mengekstrak barang dan harga dari foto struk belanja Anda!"
+        "description": "Gunakan AI Vision untuk mengekstrak barang dan harga langsung dari foto struk belanja Anda."
       },
       "swipe": {
         "title": "Geser (Swipe)",
@@ -474,79 +482,79 @@
     },
     "accounts": {
       "header": {
-        "title": "🏦 Rekening & Dompet",
-        "description": "Kelola semua rekening keuangan keluarga Anda di satu tempat — rekening bank, dompet digital, tunai, dan lainnya."
+        "title": "Rekening & Dompet",
+        "description": "Kelola semua rekening keuangan keluarga Anda di satu tempat, meliputi rekening bank, dompet digital, dan tunai."
       },
       "add": {
-        "title": "➕ Tambah Rekening",
+        "title": "Tambah Rekening",
         "description": "Klik di sini untuk menambah rekening baru. Pilih tipe rekening (bank, dompet digital, tunai, dll.) dan tentukan saldo awal."
       },
       "list": {
-        "title": "💳 Kartu Rekening",
+        "title": "Kartu Rekening",
         "description": "Setiap kartu menampilkan nama, tipe, dan saldo rekening saat ini. Saldo diperbarui otomatis saat Anda menambah transaksi. Gunakan tombol Ubah dan Hapus untuk mengelola tiap rekening."
       }
     },
     "budgets": {
       "header": {
-        "title": "🎯 Anggaran",
+        "title": "Anggaran",
         "description": "Tetapkan batas pengeluaran bulanan untuk setiap kategori pengeluaran. Aplikasi akan memperingatkan Anda saat pengeluaran mendekati atau melebihi anggaran."
       },
       "add": {
-        "title": "➕ Buat Anggaran",
+        "title": "Buat Anggaran",
         "description": "Klik di sini untuk menetapkan batas anggaran bulanan pada kategori pengeluaran. Anda dapat mengatur jumlah yang berbeda untuk bulan yang berbeda."
       },
       "list": {
-        "title": "📊 Kartu Anggaran",
-        "description": "Setiap kartu menampilkan batas anggaran kategori, jumlah yang telah digunakan, dan sisa anggaran. Warna akan berubah dari hijau → kuning → merah saat mendekati batas."
+        "title": "Kartu Anggaran",
+        "description": "Setiap kartu menampilkan batas anggaran kategori, jumlah yang telah digunakan, dan sisa anggaran. Warna berubah dari hijau ke kuning hingga merah saat mendekati batas."
       },
       "alerts": {
-        "title": "🔔 Peringatan Anggaran",
+        "title": "Peringatan Anggaran",
         "description": "Ketika ada anggaran yang melebihi batas, lencana merah akan muncul pada ikon lonceng di sini. Klik untuk melihat semua kategori yang melebihi anggaran."
       }
     },
     "goals": {
       "header": {
-        "title": "🏆 Target Menabung",
-        "description": "Tetapkan target menabung untuk keluarga Anda — dana liburan, dana darurat, barang baru, apa saja yang ingin dicapai bersama."
+        "title": "Target Menabung",
+        "description": "Tetapkan target menabung untuk keluarga Anda, seperti dana liburan, dana darurat, atau kebutuhan rumah tangga."
       },
       "add": {
-        "title": "➕ Tambah Target",
+        "title": "Tambah Target",
         "description": "Klik di sini untuk membuat target baru. Tentukan nama, jumlah target, dan tenggat waktu. Aplikasi akan memantau progres secara otomatis."
       },
       "list": {
-        "title": "🎯 Kartu Target",
+        "title": "Kartu Target",
         "description": "Setiap kartu menampilkan nama target, jumlah target, progres saat ini, dan tenggat waktu. Bilah kemajuan akan terisi seiring mendekati target Anda."
       }
     },
     "recurring": {
       "header": {
-        "title": "🔁 Transaksi Berulang",
-        "description": "Otomatisasi pemasukan dan pengeluaran rutin Anda — sewa, langganan, gaji, tagihan bulanan — agar tidak lupa mencatatnya."
+        "title": "Transaksi Berulang",
+        "description": "Otomatisasi pemasukan dan pengeluaran rutin Anda seperti sewa, langganan, gaji, dan tagihan bulanan agar tidak lupa mencatatnya."
       },
       "add": {
-        "title": "➕ Tambah Berulang",
+        "title": "Tambah Berulang",
         "description": "Klik di sini untuk mengatur transaksi berulang. Tentukan jumlah, kategori, frekuensi (mingguan/bulanan/tahunan), dan tanggal mulai."
       },
       "list": {
-        "title": "📋 Daftar Berulang",
+        "title": "Daftar Berulang",
         "description": "Semua transaksi berulang terdaftar di sini beserta tanggal jatuh tempo berikutnya dan frekuensi. Anda dapat menjeda, mengubah, atau menghapus item."
       }
     },
     "reports": {
       "header": {
-        "title": "📈 Laporan",
-        "description": "Analisis mendalam data keuangan keluarga Anda dengan laporan rinci, grafik, dan ringkasan yang dapat diekspor."
+        "title": "Laporan",
+        "description": "Tinjau data keuangan keluarga Anda dengan laporan rinci, grafik, dan ringkasan yang dapat diekspor."
       },
       "filters": {
-        "title": "🗓️ Filter Rentang Tanggal",
+        "title": "Filter Rentang Tanggal",
         "description": "Pilih rentang tanggal kustom untuk menganalisis periode waktu apa pun. Anda dapat melihat data mingguan, bulanan, triwulanan, atau tahunan."
       },
       "charts": {
-        "title": "📊 Laporan Visual",
-        "description": "Grafik memberikan ringkasan visual instan mengenai pemasukan vs pengeluaran, kategori pengeluaran teratas, dan tren dari waktu ke waktu."
+        "title": "Laporan Visual",
+        "description": "Grafik menampilkan ringkasan pemasukan vs pengeluaran, kategori pengeluaran teratas, dan tren dari waktu ke waktu."
       },
       "export": {
-        "title": "📄 Ekspor ke PDF",
+        "title": "Ekspor ke PDF",
         "description": "Unduh laporan PDF terformat dari data keuangan Anda untuk dibagikan dengan keluarga atau disimpan sebagai arsip."
       },
       "csv": {
@@ -693,7 +701,7 @@
   },
   "meals": {
     "title": "Dapur & Menu Keluarga",
-    "subtitle": "Rencanakan menu makan lezat mingguan, kelola stok kulkas, dan kurangi pemborosan makanan dengan Chef AI.",
+    "subtitle": "Rencanakan menu makan mingguan, kelola stok kulkas, dan susun ide resep dari bahan yang tersedia.",
     "weeklyPlanner": "Jadwal Menu Mingguan",
     "pantryInventory": "Stok Bahan Dapur",
     "recipeBox": "Buku Resep",

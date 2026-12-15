@@ -3,49 +3,52 @@
     <!-- Week Strip Navigator -->
     <div class="week-strip-card p-2 mb-3">
       <div class="d-flex justify-content-between align-items-center mb-2 px-2">
-        <button class="btn btn-sm btn-outline-secondary" @click="prevWeek">
-          <i class="bi bi-chevron-left"></i>
+        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Previous week" @click="prevWeek">
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
         </button>
-        <span class="fw-bold small">{{ weekRangeLabel }}</span>
-        <button class="btn btn-sm btn-outline-secondary" @click="nextWeek">
-          <i class="bi bi-chevron-right"></i>
+        <span class="fw-bold small tabular-nums">{{ weekRangeLabel }}</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Next week" @click="nextWeek">
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
         </button>
       </div>
 
       <!-- 7-Day Pills -->
-      <div class="week-days-row">
-        <div
+      <div class="week-days-row" role="group" aria-label="Days of the week">
+        <button
           v-for="day in weekDays"
           :key="day.dateStr"
+          type="button"
           class="day-pill"
           :class="{
             'is-selected': day.dateStr === selectedDate,
             'is-today': day.isToday,
           }"
+          :aria-pressed="day.dateStr === selectedDate"
+          :aria-label="`${day.dayName} ${day.dayNumber}, ${day.taskCount} tasks`"
           @click="selectDay(day.dateStr)"
         >
           <span class="day-name">{{ day.dayName }}</span>
-          <span class="day-number">{{ day.dayNumber }}</span>
-          <span v-if="day.taskCount > 0" class="task-dot-badge">
+          <span class="day-number tabular-nums">{{ day.dayNumber }}</span>
+          <span v-if="day.taskCount > 0" class="task-dot-badge tabular-nums">
             {{ day.taskCount }}
           </span>
-        </div>
+        </button>
       </div>
     </div>
 
     <!-- Task List for Selected Day -->
     <div class="selected-day-header d-flex justify-content-between align-items-center mb-3">
-      <h6 class="mb-0 fw-bold">
+      <h2 class="h6 mb-0 fw-bold">
         {{ selectedDayLabel }}
-      </h6>
-      <span class="text-muted small">
+      </h2>
+      <span class="text-muted small tabular-nums">
         {{ dayTasks.length }} {{ dayTasks.length === 1 ? 'task' : 'tasks' }}
       </span>
     </div>
 
     <div v-if="dayTasks.length === 0" class="empty-state-card text-center p-4">
-      <i class="bi bi-calendar2-check fs-2 text-muted mb-2 d-block"></i>
-      <p class="text-muted small mb-0">No tasks scheduled for this day.</p>
+      <i class="bi bi-calendar2-check fs-2 text-muted mb-2 d-block" aria-hidden="true"></i>
+      <p class="text-muted small mb-0">No tasks scheduled for this day. Choose another day or create a new task above.</p>
     </div>
 
     <div v-else class="task-list">
@@ -135,9 +138,9 @@ function selectDay(dateStr) {
 
 <style scoped>
 .week-strip-card {
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .week-days-row {
@@ -150,35 +153,37 @@ function selectDay(dateStr) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.6rem 0.2rem;
-  border-radius: 0.9rem;
+  min-height: 52px;
+  padding: 0.55rem 0.2rem;
+  border-radius: var(--radius-control);
   border: 1px solid transparent;
   background: transparent;
+  color: var(--ink);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   position: relative;
 }
 
 .day-pill:hover {
-  background: rgba(148, 163, 184, 0.1);
+  background: var(--surface-2);
 }
 
 .day-pill.is-today {
-  border-color: rgba(79, 70, 229, 0.3);
+  border-color: var(--brand);
 }
 
 .day-pill.is-selected {
-  background: var(--primary, #4f46e5);
-  color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--surface) !important;
 }
 
 .day-name {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  text-transform: uppercase;
-  opacity: 0.8;
-  margin-bottom: 0.2rem;
+  color: inherit;
+  opacity: 0.85;
+  margin-bottom: 0.15rem;
 }
 
 .day-number {
@@ -187,26 +192,26 @@ function selectDay(dateStr) {
 }
 
 .task-dot-badge {
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  min-width: 16px;
-  height: 16px;
-  line-height: 16px;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
   text-align: center;
-  border-radius: 9999px;
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand);
   margin-top: 0.25rem;
 }
 
 .day-pill.is-selected .task-dot-badge {
-  background: #ffffff;
-  color: var(--primary, #4f46e5);
+  background: var(--surface);
+  color: var(--brand);
 }
 
 .empty-state-card {
-  background: var(--card-bg, #ffffff);
-  border: 1px dashed var(--border-color, #cbd5e1);
-  border-radius: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 </style>

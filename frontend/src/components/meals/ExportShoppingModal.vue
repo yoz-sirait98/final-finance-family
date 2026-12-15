@@ -1,48 +1,56 @@
 <template>
-  <div v-if="show" class="vue-modal-backdrop" @mousedown.self="close">
+  <div
+    v-if="show"
+    class="vue-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="export-shop-modal-title"
+    @mousedown.self="close"
+  >
     <div class="vue-modal" style="max-width: 480px;">
-      <div class="modal-header border-0 pb-2">
+      <div class="modal-header border-bottom pb-3">
         <div class="d-flex align-items-center gap-2">
-          <div class="modal-icon-badge bg-warning-subtle text-warning">
+          <div class="modal-icon-badge bg-warning-subtle text-warning" aria-hidden="true">
             <i class="bi bi-cart-plus-fill"></i>
           </div>
           <div>
-            <h5 class="modal-title fw-bold mb-0">
+            <h2 id="export-shop-modal-title" class="h5 modal-title fw-bold mb-0">
               {{ isId ? 'Kirim Bahan ke Belanja' : 'Export to Shopping List' }}
-            </h5>
+            </h2>
             <span class="text-muted small">
-              {{ isId ? 'Bahan yang belum ada akan dimasukkan ke rencana belanja keluarga' : 'Push missing ingredients into active shopping plan' }}
+              {{ isId ? 'Bahan yang belum ada akan dimasukkan ke rencana belanja keluarga' : 'Add missing ingredients to an active shopping plan' }}
             </span>
           </div>
         </div>
-        <button type="button" class="btn-close" @click="close"></button>
+        <button type="button" class="btn-close" aria-label="Close dialog" @click="close"></button>
       </div>
 
       <form @submit.prevent="handleSubmit">
-        <div class="modal-body py-2">
+        <div class="modal-body py-3">
           <!-- Shopping Plan Destination Selector -->
           <div class="mb-3">
-            <label class="form-label small fw-bold">
+            <label for="export-target-plan" class="form-label small fw-bold">
               {{ isId ? 'Pilih Rencana Belanja Tujuan' : 'Select Target Shopping Plan' }} <span class="text-danger">*</span>
             </label>
-            <select v-model="selectedPlanId" class="form-select mb-2" required>
-              <option value="" disabled>{{ isId ? '— Pilih Rencana Belanja —' : '— Choose Plan —' }}</option>
+            <select id="export-target-plan" v-model="selectedPlanId" class="form-select mb-2" required>
+              <option value="" disabled>{{ isId ? 'Pilih rencana belanja' : 'Choose shopping plan' }}</option>
               <option v-for="p in shoppingPlans" :key="p.id" :value="p.id">
-                🛒 {{ p.location }} ({{ p.shopping_items?.length || 0 }} {{ isId ? 'barang' : 'items' }})
+                {{ p.location }} ({{ p.shopping_items?.length || 0 }} {{ isId ? 'barang' : 'items' }})
               </option>
               <option value="new">+ {{ isId ? 'Buat Rencana Belanja Baru...' : 'Create New Shopping Plan...' }}</option>
             </select>
 
             <!-- New Plan input if selected "new" -->
             <div v-if="selectedPlanId === 'new'" class="mt-2 p-2 rounded bg-body-tertiary border">
-              <label class="form-label small fw-bold mb-1">
+              <label for="export-new-plan-location" class="form-label small fw-bold mb-1">
                 {{ isId ? 'Nama Toko / Rencana Belanja' : 'Store / Plan Name' }}
               </label>
               <input
+                id="export-new-plan-location"
                 v-model="newPlanLocation"
                 type="text"
                 class="form-control form-control-sm"
-                :placeholder="isId ? 'Contoh: Superindo / Pasar Minggu' : 'e.g. Supermarket / Fresh Market'"
+                :placeholder="isId ? 'Contoh: Superindo / Pasar Minggu' : 'Supermarket / Fresh Market'"
                 required
               />
             </div>
@@ -51,9 +59,9 @@
           <!-- Items Checklist -->
           <div class="mb-2">
             <div class="d-flex justify-content-between align-items-center mb-1">
-              <label class="form-label small fw-bold mb-0">
+              <span class="form-label small fw-bold mb-0">
                 {{ isId ? 'Pilih Bahan yang Mau Dibeli' : 'Select Items to Buy' }}
-              </label>
+              </span>
               <button
                 type="button"
                 class="btn btn-link btn-sm p-0 text-decoration-none small"
@@ -63,7 +71,7 @@
               </button>
             </div>
 
-            <div class="border rounded p-2 d-flex flex-column gap-1 max-items-scroll bg-input-bg">
+            <div class="border rounded p-2 d-flex flex-column gap-1 max-items-scroll export-items-box">
               <div
                 v-for="(item, idx) in selectedItems"
                 :key="idx"
@@ -75,7 +83,7 @@
                   :id="'export-item-' + idx"
                   v-model="item._selected"
                 />
-                <label class="form-check-label flex-grow-1 small cursor-pointer" :for="'export-item-' + idx">
+                <label class="form-check-label flex-grow-1 small" :for="'export-item-' + idx">
                   <strong>{{ item.name }}</strong>
                   <span class="text-muted ms-1">({{ item.quantity || 1 }} {{ item.unit || 'pcs' }})</span>
                 </label>
@@ -85,7 +93,7 @@
         </div>
 
         <div class="modal-footer border-0 pt-0">
-          <button type="button" class="btn btn-secondary px-3" @click="close">
+          <button type="button" class="btn btn-outline-secondary px-3" @click="close">
             {{ isId ? 'Batal' : 'Cancel' }}
           </button>
           <button
@@ -93,8 +101,8 @@
             class="btn btn-primary px-4 d-flex align-items-center gap-2"
             :disabled="saving || activeSelectedCount === 0"
           >
-            <span v-if="saving" class="spinner-border spinner-border-sm"></span>
-            <i v-else class="bi bi-check2-circle"></i>
+            <span v-if="saving" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <i v-else class="bi bi-check2-circle" aria-hidden="true"></i>
             <span>{{ isId ? `Kirim ${activeSelectedCount} Bahan` : `Export ${activeSelectedCount} Items` }}</span>
           </button>
         </div>
@@ -220,11 +228,15 @@ async function handleSubmit() {
 .modal-icon-badge {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.2rem;
+}
+
+.export-items-box {
+  background: var(--surface-2);
 }
 
 .max-items-scroll {
@@ -233,6 +245,6 @@ async function handleSubmit() {
 }
 
 .hover-bg:hover {
-  background: rgba(102, 126, 234, 0.08);
+  background: var(--brand-soft);
 }
 </style>

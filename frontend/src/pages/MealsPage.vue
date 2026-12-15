@@ -1,120 +1,141 @@
 <template>
   <div class="meals-page-container">
     <!-- Hero Header -->
-    <div class="meals-hero mb-4 p-4 rounded-4 position-relative overflow-hidden">
+    <div class="meals-hero mb-4 p-4">
       <div class="row align-items-center g-3">
         <div class="col-12 col-lg-7">
-          <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="badge rounded-pill bg-primary bg-opacity-20 text-primary fw-bold px-3 py-2">
-              <i class="bi bi-egg-fried me-1"></i> {{ isId ? 'Dapur & Menu Keluarga' : 'Smart Meal & Pantry Hub' }}
-            </span>
-            <span v-if="pantryStore.expiringCount > 0" class="badge rounded-pill bg-warning text-dark px-2 py-1 pulse-badge">
-              <i class="bi bi-exclamation-circle-fill me-1"></i> {{ pantryStore.expiringCount }} {{ isId ? 'perlu dimasak!' : 'expiring soon' }}
+          <div v-if="pantryStore.expiringCount > 0" class="mb-2">
+            <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis px-3 py-1">
+              <i class="bi bi-exclamation-circle-fill me-1" aria-hidden="true"></i> {{ pantryStore.expiringCount }} {{ isId ? 'perlu segera dimasak' : 'expiring soon' }}
             </span>
           </div>
-          <h2 class="fw-bold mb-2 text-gradient">
-            {{ isId ? 'Menu Lezat & Kulkas Teratur' : 'Family Meals & Smart Pantry' }}
-          </h2>
+          <h1 class="h2 fw-bold mb-2">
+            {{ isId ? 'Menu & Stok Dapur Keluarga' : 'Family Meals & Pantry Ledger' }}
+          </h1>
           <p class="text-muted mb-0">
-            {{ isId ? 'Rencanakan menu harian, pantau stok kulkas, dan racik resep hemat anti mubazir dengan Chef AI.' : 'Plan family meals, track pantry freshness, and generate zero-waste recipes with AI.' }}
+            {{ isId ? 'Rencanakan menu harian, pantau stok kulkas, dan susun ide resep dari bahan yang ada.' : 'Plan daily menus, track kitchen stock, and turn available ingredients into meals.' }}
           </p>
         </div>
 
         <div class="col-12 col-lg-5 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
           <button
             type="button"
-            class="btn btn-ai-sparkle d-flex align-items-center gap-2 px-3 py-2 fw-bold"
+            class="btn btn-outline-primary d-flex align-items-center gap-2 px-3 py-2 fw-semibold"
             @click="openAiRecipeModal"
           >
-            <i class="bi bi-stars"></i>
-            <span>{{ isId ? 'Masak dari Kulkas' : 'AI Recipe Chef' }}</span>
+            <i class="bi bi-egg-fried" aria-hidden="true"></i>
+            <span>{{ isId ? 'Masak dari Kulkas' : 'Pantry Recipe Ideas' }}</span>
           </button>
           <button
             type="button"
             class="btn btn-primary d-flex align-items-center gap-2 px-3 py-2 fw-semibold"
             @click="openPantryModal()"
           >
-            <i class="bi bi-plus-lg"></i>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
             <span>{{ isId ? 'Bahan Dapur' : 'Add Item' }}</span>
           </button>
           <button
             type="button"
-            class="btn btn-outline-primary d-flex align-items-center gap-2 px-3 py-2 fw-semibold"
+            class="btn btn-outline-secondary d-flex align-items-center gap-2 px-3 py-2 fw-semibold"
             @click="openMealPlanModal()"
           >
-            <i class="bi bi-calendar-plus"></i>
+            <i class="bi bi-calendar-plus" aria-hidden="true"></i>
             <span>{{ isId ? 'Jadwalkan Menu' : 'Plan Meal' }}</span>
           </button>
         </div>
       </div>
 
       <!-- Quick Metrics Counters -->
-      <div class="row g-2 mt-3 pt-3 border-top border-light-subtle">
+      <div class="row g-2 mt-3 pt-3 border-top">
         <div class="col-6 col-md-3">
-          <div class="metric-card p-2 rounded-3 d-flex align-items-center gap-2" @click="activeTab = 'pantry'; pantryStore.setLocationFilter('fridge')">
-            <div class="metric-icon fridge"><i class="bi bi-snow2"></i></div>
-            <div>
-              <div class="fw-bold fs-5 mb-0 leading-tight">{{ pantryStore.fridgeCount }}</div>
-              <div class="text-muted xsmall">{{ isId ? 'Kulkas' : 'Fridge' }}</div>
-            </div>
-          </div>
+          <button
+            type="button"
+            class="metric-card p-2 d-flex align-items-center gap-2 text-start w-100"
+            @click="activeTab = 'pantry'; pantryStore.setLocationFilter('fridge')"
+          >
+            <span class="metric-icon fridge" aria-hidden="true"><i class="bi bi-snow2"></i></span>
+            <span>
+              <span class="fw-bold fs-5 mb-0 leading-tight d-inline-block tabular-nums font-display ledger-total">{{ pantryStore.fridgeCount }}</span>
+              <span class="text-muted xsmall d-block">{{ isId ? 'Kulkas' : 'Fridge' }}</span>
+            </span>
+          </button>
         </div>
         <div class="col-6 col-md-3">
-          <div class="metric-card p-2 rounded-3 d-flex align-items-center gap-2" @click="activeTab = 'pantry'; pantryStore.setLocationFilter('freezer')">
-            <div class="metric-icon freezer"><i class="bi bi-badge-vr-fill"></i></div>
-            <div>
-              <div class="fw-bold fs-5 mb-0 leading-tight">{{ pantryStore.freezerCount }}</div>
-              <div class="text-muted xsmall">{{ isId ? 'Freezer' : 'Freezer' }}</div>
-            </div>
-          </div>
+          <button
+            type="button"
+            class="metric-card p-2 d-flex align-items-center gap-2 text-start w-100"
+            @click="activeTab = 'pantry'; pantryStore.setLocationFilter('freezer')"
+          >
+            <span class="metric-icon freezer" aria-hidden="true"><i class="bi bi-badge-vr-fill"></i></span>
+            <span>
+              <span class="fw-bold fs-5 mb-0 leading-tight d-block tabular-nums">{{ pantryStore.freezerCount }}</span>
+              <span class="text-muted xsmall d-block">{{ isId ? 'Freezer' : 'Freezer' }}</span>
+            </span>
+          </button>
         </div>
         <div class="col-6 col-md-3">
-          <div class="metric-card p-2 rounded-3 d-flex align-items-center gap-2" @click="activeTab = 'pantry'; pantryStore.setLocationFilter('pantry')">
-            <div class="metric-icon pantry"><i class="bi bi-box-seam-fill"></i></div>
-            <div>
-              <div class="fw-bold fs-5 mb-0 leading-tight">{{ pantryStore.pantryCount }}</div>
-              <div class="text-muted xsmall">{{ isId ? 'Lemari Kering' : 'Pantry' }}</div>
-            </div>
-          </div>
+          <button
+            type="button"
+            class="metric-card p-2 d-flex align-items-center gap-2 text-start w-100"
+            @click="activeTab = 'pantry'; pantryStore.setLocationFilter('pantry')"
+          >
+            <span class="metric-icon pantry" aria-hidden="true"><i class="bi bi-box-seam-fill"></i></span>
+            <span>
+              <span class="fw-bold fs-5 mb-0 leading-tight d-block tabular-nums">{{ pantryStore.pantryCount }}</span>
+              <span class="text-muted xsmall d-block">{{ isId ? 'Lemari Kering' : 'Pantry' }}</span>
+            </span>
+          </button>
         </div>
         <div class="col-6 col-md-3">
-          <div
-            class="metric-card p-2 rounded-3 d-flex align-items-center gap-2"
+          <button
+            type="button"
+            class="metric-card p-2 d-flex align-items-center gap-2 text-start w-100"
             :class="{ 'border-warning bg-warning-subtle': pantryStore.expiringCount > 0 }"
             @click="openAiRecipeModal"
           >
-            <div class="metric-icon expiring"><i class="bi bi-alarm-fill"></i></div>
-            <div>
-              <div class="fw-bold fs-5 mb-0 leading-tight">{{ pantryStore.expiringCount }}</div>
-              <div class="text-muted xsmall">{{ isId ? 'Dekat Kadaluarsa' : 'Expiring Soon' }}</div>
-            </div>
-          </div>
+            <span class="metric-icon expiring" aria-hidden="true"><i class="bi bi-alarm-fill"></i></span>
+            <span>
+              <span class="fw-bold fs-5 mb-0 leading-tight d-block tabular-nums">{{ pantryStore.expiringCount }}</span>
+              <span class="text-muted xsmall d-block">{{ isId ? 'Dekat Kedaluwarsa' : 'Expiring Soon' }}</span>
+            </span>
+          </button>
         </div>
       </div>
+    </div>
+
+    <!-- Error State -->
+    <div v-if="loadError" class="state-block mb-4" role="alert">
+      <i class="bi bi-exclamation-triangle fs-3 text-danger d-block mb-2" aria-hidden="true"></i>
+      <p class="fw-semibold mb-1">{{ isId ? 'Gagal memuat data menu dan dapur' : 'Could not load meals and pantry data' }}</p>
+      <p class="text-muted small mb-3">{{ loadError }}</p>
+      <button type="button" class="btn btn-outline-primary btn-sm" @click="loadAllMealsData">
+        {{ isId ? 'Coba Muat Ulang' : 'Retry Loading' }}
+      </button>
     </div>
 
     <!-- Expiring Soon Notice Ribbon (if any) -->
     <div
       v-if="pantryStore.expiringSoonItems.length > 0"
-      class="alert alert-warning border-0 shadow-sm rounded-4 p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 expiring-ribbon"
+      class="alert alert-warning p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 expiring-ribbon"
+      role="status"
     >
       <div class="d-flex align-items-center gap-3">
-        <div class="ribbon-icon">
+        <div class="ribbon-icon" aria-hidden="true">
           <i class="bi bi-exclamation-triangle-fill fs-4 text-warning"></i>
         </div>
         <div>
-          <h6 class="fw-bold mb-1 text-dark">
-            {{ isId ? 'Perhatian: Ada Bahan Makanan yang Segera Kedaluwarsa!' : 'Attention: Ingredients Expiring Soon!' }}
-          </h6>
+          <h2 class="h6 fw-bold mb-1">
+            {{ isId ? 'Perhatian: Ada Bahan Makanan yang Segera Kedaluwarsa' : 'Attention: Ingredients Expiring Soon' }}
+          </h2>
           <div class="d-flex flex-wrap gap-1 align-items-center">
             <span
               v-for="expItem in pantryStore.expiringSoonItems.slice(0, 4)"
               :key="expItem.id"
-              class="badge bg-warning text-dark border border-warning-subtle"
+              class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"
             >
               {{ expItem.name }} ({{ expItem.quantity }} {{ expItem.unit }}) - {{ formatExpiryText(expItem.expiration_date) }}
             </span>
-            <span v-if="pantryStore.expiringSoonItems.length > 4" class="badge bg-light text-muted">
+            <span v-if="pantryStore.expiringSoonItems.length > 4" class="badge bg-secondary-subtle text-muted">
               +{{ pantryStore.expiringSoonItems.length - 4 }} {{ isId ? 'lainnya' : 'more' }}
             </span>
           </div>
@@ -123,47 +144,56 @@
 
       <button
         type="button"
-        class="btn btn-sm btn-dark px-3 py-2 rounded-pill fw-bold d-flex align-items-center gap-2"
+        class="btn btn-sm btn-primary px-3 py-2 fw-semibold d-flex align-items-center gap-2"
         @click="openAiRecipeModal"
       >
-        <i class="bi bi-magic text-warning"></i>
+        <i class="bi bi-egg-fried" aria-hidden="true"></i>
         <span>{{ isId ? 'Racik Menu Dari Bahan Ini' : 'Cook With These' }}</span>
       </button>
     </div>
 
     <!-- Navigation Tabs -->
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-      <ul class="nav nav-pills custom-nav-pills p-1 rounded-pill bg-body-tertiary border">
-        <li class="nav-item">
+      <ul class="nav nav-pills custom-nav-pills p-1 rounded-pill bg-body-tertiary border" role="tablist" aria-label="Meals sections">
+        <li class="nav-item" role="presentation">
           <button
+            type="button"
+            role="tab"
             class="nav-link rounded-pill px-4 py-2 fw-semibold"
             :class="{ active: activeTab === 'planner' }"
+            :aria-selected="activeTab === 'planner'"
             @click="activeTab = 'planner'"
           >
-            <i class="bi bi-calendar3 me-1"></i>
+            <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
             {{ isId ? 'Jadwal Menu Mingguan' : 'Weekly Meal Plan' }}
           </button>
         </li>
-        <li class="nav-item">
+        <li class="nav-item" role="presentation">
           <button
+            type="button"
+            role="tab"
             class="nav-link rounded-pill px-4 py-2 fw-semibold"
             :class="{ active: activeTab === 'pantry' }"
+            :aria-selected="activeTab === 'pantry'"
             @click="activeTab = 'pantry'"
           >
-            <i class="bi bi-box-seam me-1"></i>
+            <i class="bi bi-box-seam me-1" aria-hidden="true"></i>
             {{ isId ? 'Stok Bahan Dapur' : 'Pantry & Fridge' }}
-            <span class="badge rounded-pill bg-primary ms-1">{{ pantryStore.totalCount }}</span>
+            <span class="badge rounded-pill bg-primary ms-1 tabular-nums">{{ pantryStore.totalCount }}</span>
           </button>
         </li>
-        <li class="nav-item">
+        <li class="nav-item" role="presentation">
           <button
+            type="button"
+            role="tab"
             class="nav-link rounded-pill px-4 py-2 fw-semibold"
             :class="{ active: activeTab === 'recipes' }"
+            :aria-selected="activeTab === 'recipes'"
             @click="activeTab = 'recipes'"
           >
-            <i class="bi bi-journal-bookmark me-1"></i>
+            <i class="bi bi-journal-bookmark me-1" aria-hidden="true"></i>
             {{ isId ? 'Buku Resep' : 'Recipe Box' }}
-            <span class="badge rounded-pill bg-secondary ms-1">{{ recipes.length }}</span>
+            <span class="badge rounded-pill bg-secondary ms-1 tabular-nums">{{ recipes.length }}</span>
           </button>
         </li>
       </ul>
@@ -172,22 +202,22 @@
     <!-- ========================================================================= -->
     <!-- TAB 1: WEEKLY MEAL PLANNER -->
     <!-- ========================================================================= -->
-    <div v-if="activeTab === 'planner'" class="tab-pane-fade">
+    <div v-if="activeTab === 'planner'" class="tab-pane-fade" role="tabpanel">
       <!-- Week Navigation Toolbar -->
-      <div class="planner-toolbar p-3 rounded-4 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="planner-toolbar p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-2">
           <button
             type="button"
             class="btn btn-outline-secondary btn-sm rounded-circle nav-circle-btn"
             @click="prevWeek"
-            title="Minggu Lalu"
+            :aria-label="isId ? 'Minggu lalu' : 'Previous week'"
           >
-            <i class="bi bi-chevron-left"></i>
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
           </button>
           <div class="text-center px-2">
-            <h5 class="fw-bold mb-0 text-nowrap">
+            <h2 class="h6 fw-bold mb-0 text-nowrap tabular-nums">
               {{ formatWeekRange(mealPlanStore.startDateStr, mealPlanStore.endDateStr) }}
-            </h5>
+            </h2>
             <span class="text-muted xsmall">
               {{ isCurrentWeek ? (isId ? 'Minggu Berjalan' : 'Current Week') : '' }}
             </span>
@@ -196,9 +226,9 @@
             type="button"
             class="btn btn-outline-secondary btn-sm rounded-circle nav-circle-btn"
             @click="nextWeek"
-            title="Minggu Depan"
+            :aria-label="isId ? 'Minggu depan' : 'Next week'"
           >
-            <i class="bi bi-chevron-right"></i>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
           </button>
           <button
             v-if="!isCurrentWeek"
@@ -215,9 +245,8 @@
             type="button"
             class="btn btn-sm btn-outline-secondary rounded-pill px-3"
             @click="copyWeekNext"
-            title="Salin rencana minggu ini ke minggu berikutnya"
           >
-            <i class="bi bi-clipboard-plus me-1"></i>
+            <i class="bi bi-clipboard-plus me-1" aria-hidden="true"></i>
             {{ isId ? 'Salin ke Minggu Depan' : 'Copy to Next Week' }}
           </button>
         </div>
@@ -225,20 +254,21 @@
 
       <!-- Mobile Day Selector Strip (Visible on mobile only) -->
       <div class="mobile-day-strip d-md-none mb-3">
-        <div class="d-flex align-items-center gap-1 overflow-x-auto pb-1 no-scrollbar">
+        <div class="d-flex align-items-center gap-1 overflow-x-auto pb-1 no-scrollbar" role="group" aria-label="Filter day on mobile">
           <button
             type="button"
             class="btn btn-sm mobile-day-btn"
             :class="{ active: selectedMobileDay === 'today' }"
+            :aria-pressed="selectedMobileDay === 'today'"
             @click="selectedMobileDay = 'today'"
           >
-            <i class="bi bi-star-fill text-warning me-1"></i>
             {{ isId ? 'Hari Ini' : 'Today' }}
           </button>
           <button
             type="button"
             class="btn btn-sm mobile-day-btn"
             :class="{ active: selectedMobileDay === 'all' }"
+            :aria-pressed="selectedMobileDay === 'all'"
             @click="selectedMobileDay = 'all'"
           >
             {{ isId ? 'Semua Hari' : 'All Days' }}
@@ -252,23 +282,30 @@
               active: selectedMobileDay === d.dateStr,
               'border-primary': d.isToday
             }"
+            :aria-pressed="selectedMobileDay === d.dateStr"
             @click="selectedMobileDay = d.dateStr"
           >
             <span>{{ isId ? d.dayNameId.slice(0, 3) : d.dayNameEn.slice(0, 3) }}</span>
-            <span class="day-badge-num ms-1">{{ d.dayNumber }}</span>
-            <span v-if="d.totalMeals > 0" class="badge rounded-pill bg-primary ms-1" style="font-size: 0.65rem;">
+            <span class="day-badge-num ms-1 tabular-nums">{{ d.dayNumber }}</span>
+            <span v-if="d.totalMeals > 0" class="badge rounded-pill bg-primary ms-1 tabular-nums" style="font-size: 0.65rem;">
               {{ d.totalMeals }}
             </span>
           </button>
         </div>
       </div>
 
+      <!-- Planner Loading State -->
+      <div v-if="mealPlanStore.loading && mealPlanStore.mealPlans.length === 0" class="state-block mb-3" role="status">
+        <div class="spinner-border spinner-border-sm text-primary mb-2" aria-hidden="true"></div>
+        <p class="text-muted small mb-0">{{ isId ? 'Memuat jadwal makan mingguan...' : 'Loading weekly meal schedule...' }}</p>
+      </div>
+
       <!-- 7-Day Matrix Grid -->
-      <div class="week-matrix-grid">
+      <div v-else class="week-matrix-grid">
         <div
           v-for="day in displayedDays"
           :key="day.dateStr"
-          class="day-column rounded-4 p-3"
+          class="day-column p-3"
           :class="{ 'is-today': day.isToday }"
         >
           <!-- Day Header -->
@@ -277,15 +314,15 @@
               <span class="day-name fw-bold" :class="{ 'text-primary': day.isToday }">
                 {{ isId ? day.dayNameId : day.dayNameEn }}
               </span>
-              <div class="day-date small text-muted">
+              <div class="day-date small text-muted tabular-nums">
                 {{ day.dayNumber }} {{ day.monthName }}
               </div>
             </div>
             <div class="d-flex align-items-center gap-1">
               <span v-if="day.isToday" class="badge bg-primary rounded-pill xsmall px-2 py-1">
-                {{ isId ? 'HARI INI' : 'TODAY' }}
+                {{ isId ? 'Hari ini' : 'Today' }}
               </span>
-              <span v-else class="badge bg-secondary-subtle text-muted rounded-pill xsmall">
+              <span v-else class="badge bg-secondary-subtle text-muted rounded-pill xsmall tabular-nums">
                 {{ day.totalMeals }}
               </span>
             </div>
@@ -296,60 +333,66 @@
             <!-- Sarapan / Breakfast -->
             <div class="slot-section">
               <div class="slot-label d-flex justify-content-between align-items-center mb-1">
-                <span class="xsmall fw-bold text-muted text-uppercase">
-                  <i class="bi bi-cup-hot text-warning me-1"></i>
+                <span class="xsmall fw-semibold text-muted">
+                  <i class="bi bi-cup-hot text-warning me-1" aria-hidden="true"></i>
                   {{ isId ? 'Sarapan' : 'Breakfast' }}
                 </span>
                 <button
                   type="button"
-                  class="btn btn-link btn-sm p-0 text-decoration-none add-dish-btn"
+                  class="btn btn-link btn-sm p-1 text-decoration-none add-dish-btn"
                   @click="openMealPlanModal(null, day.dateStr, 'breakfast')"
-                  title="Tambah Menu"
+                  :aria-label="(isId ? 'Tambah sarapan untuk ' : 'Add breakfast for ') + (isId ? day.dayNameId : day.dayNameEn)"
                 >
-                  <i class="bi bi-plus-circle"></i>
+                  <i class="bi bi-plus-circle" aria-hidden="true"></i>
                 </button>
               </div>
               <div class="meals-slot-list d-flex flex-column gap-1">
                 <div
                   v-for="meal in day.meals.breakfast"
                   :key="meal.id"
-                  class="meal-card p-2 rounded-3 border"
+                  class="meal-card p-2 border"
                   :class="{ 'completed-meal': meal.is_completed }"
                 >
                   <div class="d-flex align-items-start justify-content-between gap-1">
-                    <div class="form-check mb-0">
+                    <div class="d-flex align-items-start gap-2 min-w-0 flex-grow-1">
                       <input
-                        class="form-check-input mt-1"
+                        :id="'meal-chk-' + meal.id"
+                        class="form-check-input mt-1 flex-shrink-0"
                         type="checkbox"
                         :checked="meal.is_completed"
+                        :aria-label="(meal.is_completed ? (isId ? 'Tandai belum dimasak: ' : 'Mark incomplete: ') : (isId ? 'Tandai selesai: ' : 'Mark completed: ')) + meal.recipe_title"
                         @change="toggleMealCompleted(meal)"
                       />
-                      <label
-                        class="form-check-label fw-bold small meal-title cursor-pointer"
+                      <button
+                        type="button"
+                        class="meal-title-btn fw-semibold small text-start"
                         @click="openMealPlanModal(meal)"
                       >
                         {{ meal.recipe_title }}
-                      </label>
-                    </div>
-                    <div class="dropdown">
-                      <button class="btn btn-link btn-xs p-0 text-muted" type="button" @click="confirmDeleteMeal(meal)">
-                        <i class="bi bi-x"></i>
                       </button>
                     </div>
+                    <button
+                      class="btn btn-link btn-xs p-1 text-muted flex-shrink-0"
+                      type="button"
+                      :aria-label="(isId ? 'Hapus menu ' : 'Remove meal ') + meal.recipe_title"
+                      @click="confirmDeleteMeal(meal)"
+                    >
+                      <i class="bi bi-x" aria-hidden="true"></i>
+                    </button>
                   </div>
-                  <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top border-light-subtle">
+                  <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top">
                     <span v-if="meal.assigned_member" class="cook-badge xsmall text-truncate" style="max-width: 110px;">
-                      <i class="bi bi-person-fill me-1 text-danger"></i>{{ meal.assigned_member.name }}
+                      <i class="bi bi-person-fill me-1 text-primary" aria-hidden="true"></i>{{ meal.assigned_member.name }}
                     </span>
-                    <span v-else class="text-muted xsmall">—</span>
+                    <span v-else class="text-muted xsmall">{{ isId ? 'Belum diatur' : 'Unassigned' }}</span>
                     <button
                       v-if="meal.ingredients && meal.ingredients.length > 0"
                       type="button"
-                      class="btn btn-link btn-xs p-0 text-warning text-decoration-none"
+                      class="btn btn-link btn-xs p-1 text-warning text-decoration-none"
                       @click="exportMealToShopping(meal)"
-                      title="Kirim bahan ke belanja"
+                      :aria-label="(isId ? 'Kirim bahan ke belanja untuk ' : 'Export ingredients for ') + meal.recipe_title"
                     >
-                      <i class="bi bi-cart-plus"></i>
+                      <i class="bi bi-cart-plus" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
@@ -359,58 +402,66 @@
             <!-- Makan Siang / Lunch -->
             <div class="slot-section">
               <div class="slot-label d-flex justify-content-between align-items-center mb-1">
-                <span class="xsmall fw-bold text-muted text-uppercase">
-                  <i class="bi bi-sun text-success me-1"></i>
+                <span class="xsmall fw-semibold text-muted">
+                  <i class="bi bi-sun text-success me-1" aria-hidden="true"></i>
                   {{ isId ? 'Siang' : 'Lunch' }}
                 </span>
                 <button
                   type="button"
-                  class="btn btn-link btn-sm p-0 text-decoration-none add-dish-btn"
+                  class="btn btn-link btn-sm p-1 text-decoration-none add-dish-btn"
                   @click="openMealPlanModal(null, day.dateStr, 'lunch')"
-                  title="Tambah Menu"
+                  :aria-label="(isId ? 'Tambah makan siang untuk ' : 'Add lunch for ') + (isId ? day.dayNameId : day.dayNameEn)"
                 >
-                  <i class="bi bi-plus-circle"></i>
+                  <i class="bi bi-plus-circle" aria-hidden="true"></i>
                 </button>
               </div>
               <div class="meals-slot-list d-flex flex-column gap-1">
                 <div
                   v-for="meal in day.meals.lunch"
                   :key="meal.id"
-                  class="meal-card p-2 rounded-3 border"
+                  class="meal-card p-2 border"
                   :class="{ 'completed-meal': meal.is_completed }"
                 >
                   <div class="d-flex align-items-start justify-content-between gap-1">
-                    <div class="form-check mb-0">
+                    <div class="d-flex align-items-start gap-2 min-w-0 flex-grow-1">
                       <input
-                        class="form-check-input mt-1"
+                        :id="'meal-chk-' + meal.id"
+                        class="form-check-input mt-1 flex-shrink-0"
                         type="checkbox"
                         :checked="meal.is_completed"
+                        :aria-label="(meal.is_completed ? (isId ? 'Tandai belum dimasak: ' : 'Mark incomplete: ') : (isId ? 'Tandai selesai: ' : 'Mark completed: ')) + meal.recipe_title"
                         @change="toggleMealCompleted(meal)"
                       />
-                      <label
-                        class="form-check-label fw-bold small meal-title cursor-pointer"
+                      <button
+                        type="button"
+                        class="meal-title-btn fw-semibold small text-start"
                         @click="openMealPlanModal(meal)"
                       >
                         {{ meal.recipe_title }}
-                      </label>
+                      </button>
                     </div>
-                    <button class="btn btn-link btn-xs p-0 text-muted" type="button" @click="confirmDeleteMeal(meal)">
-                      <i class="bi bi-x"></i>
+                    <button
+                      class="btn btn-link btn-xs p-1 text-muted flex-shrink-0"
+                      type="button"
+                      :aria-label="(isId ? 'Hapus menu ' : 'Remove meal ') + meal.recipe_title"
+                      @click="confirmDeleteMeal(meal)"
+                    >
+                      <i class="bi bi-x" aria-hidden="true"></i>
                     </button>
                   </div>
-                  <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top border-light-subtle">
+                  <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top">
                     <span v-if="meal.assigned_member" class="cook-badge xsmall text-truncate" style="max-width: 110px;">
-                      <i class="bi bi-person-fill me-1 text-danger"></i>{{ meal.assigned_member.name }}
+                      <i class="bi bi-person-fill me-1 text-primary" aria-hidden="true"></i>{{ meal.assigned_member.name }}
                     </span>
-                    <span v-else class="text-muted xsmall">—</span>
+                    <span v-else class="text-muted xsmall">{{ isId ? 'Belum diatur' : 'Unassigned' }}</span>
                     <button
                       v-if="meal.ingredients && meal.ingredients.length > 0"
                       type="button"
-                      class="btn btn-link btn-xs p-0 text-warning text-decoration-none"
+                      class="btn btn-link btn-xs p-1 text-warning text-decoration-none"
                       @click="exportMealToShopping(meal)"
-                      title="Kirim bahan ke belanja"
+                      :aria-label="(isId ? 'Kirim bahan ke belanja untuk ' : 'Export ingredients for ') + meal.recipe_title"
                     >
-                      <i class="bi bi-cart-plus"></i>
+                      <i class="bi bi-cart-plus" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
@@ -420,58 +471,66 @@
             <!-- Makan Malam / Dinner -->
             <div class="slot-section">
               <div class="slot-label d-flex justify-content-between align-items-center mb-1">
-                <span class="xsmall fw-bold text-muted text-uppercase">
-                  <i class="bi bi-moon-stars text-primary me-1"></i>
+                <span class="xsmall fw-semibold text-muted">
+                  <i class="bi bi-moon-stars text-primary me-1" aria-hidden="true"></i>
                   {{ isId ? 'Malam' : 'Dinner' }}
                 </span>
                 <button
                   type="button"
-                  class="btn btn-link btn-sm p-0 text-decoration-none add-dish-btn"
+                  class="btn btn-link btn-sm p-1 text-decoration-none add-dish-btn"
                   @click="openMealPlanModal(null, day.dateStr, 'dinner')"
-                  title="Tambah Menu"
+                  :aria-label="(isId ? 'Tambah makan malam untuk ' : 'Add dinner for ') + (isId ? day.dayNameId : day.dayNameEn)"
                 >
-                  <i class="bi bi-plus-circle"></i>
+                  <i class="bi bi-plus-circle" aria-hidden="true"></i>
                 </button>
               </div>
               <div class="meals-slot-list d-flex flex-column gap-1">
                 <div
                   v-for="meal in day.meals.dinner"
                   :key="meal.id"
-                  class="meal-card p-2 rounded-3 border"
+                  class="meal-card p-2 border"
                   :class="{ 'completed-meal': meal.is_completed }"
                 >
                   <div class="d-flex align-items-start justify-content-between gap-1">
-                    <div class="form-check mb-0">
+                    <div class="d-flex align-items-start gap-2 min-w-0 flex-grow-1">
                       <input
-                        class="form-check-input mt-1"
+                        :id="'meal-chk-' + meal.id"
+                        class="form-check-input mt-1 flex-shrink-0"
                         type="checkbox"
                         :checked="meal.is_completed"
+                        :aria-label="(meal.is_completed ? (isId ? 'Tandai belum dimasak: ' : 'Mark incomplete: ') : (isId ? 'Tandai selesai: ' : 'Mark completed: ')) + meal.recipe_title"
                         @change="toggleMealCompleted(meal)"
                       />
-                      <label
-                        class="form-check-label fw-bold small meal-title cursor-pointer"
+                      <button
+                        type="button"
+                        class="meal-title-btn fw-semibold small text-start"
                         @click="openMealPlanModal(meal)"
                       >
                         {{ meal.recipe_title }}
-                      </label>
+                      </button>
                     </div>
-                    <button class="btn btn-link btn-xs p-0 text-muted" type="button" @click="confirmDeleteMeal(meal)">
-                      <i class="bi bi-x"></i>
+                    <button
+                      class="btn btn-link btn-xs p-1 text-muted flex-shrink-0"
+                      type="button"
+                      :aria-label="(isId ? 'Hapus menu ' : 'Remove meal ') + meal.recipe_title"
+                      @click="confirmDeleteMeal(meal)"
+                    >
+                      <i class="bi bi-x" aria-hidden="true"></i>
                     </button>
                   </div>
-                  <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top border-light-subtle">
+                  <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top">
                     <span v-if="meal.assigned_member" class="cook-badge xsmall text-truncate" style="max-width: 110px;">
-                      <i class="bi bi-person-fill me-1 text-danger"></i>{{ meal.assigned_member.name }}
+                      <i class="bi bi-person-fill me-1 text-primary" aria-hidden="true"></i>{{ meal.assigned_member.name }}
                     </span>
-                    <span v-else class="text-muted xsmall">—</span>
+                    <span v-else class="text-muted xsmall">{{ isId ? 'Belum diatur' : 'Unassigned' }}</span>
                     <button
                       v-if="meal.ingredients && meal.ingredients.length > 0"
                       type="button"
-                      class="btn btn-link btn-xs p-0 text-warning text-decoration-none"
+                      class="btn btn-link btn-xs p-1 text-warning text-decoration-none"
                       @click="exportMealToShopping(meal)"
-                      title="Kirim bahan ke belanja"
+                      :aria-label="(isId ? 'Kirim bahan ke belanja untuk ' : 'Export ingredients for ') + meal.recipe_title"
                     >
-                      <i class="bi bi-cart-plus"></i>
+                      <i class="bi bi-cart-plus" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
@@ -481,58 +540,66 @@
             <!-- Camilan / Bekal / Snack -->
             <div class="slot-section">
               <div class="slot-label d-flex justify-content-between align-items-center mb-1">
-                <span class="xsmall fw-bold text-muted text-uppercase">
-                  <i class="bi bi-egg-fried text-info me-1"></i>
+                <span class="xsmall fw-semibold text-muted">
+                  <i class="bi bi-egg-fried text-info me-1" aria-hidden="true"></i>
                   {{ isId ? 'Camilan / Bekal' : 'Snack / Lunchbox' }}
                 </span>
                 <button
                   type="button"
-                  class="btn btn-link btn-sm p-0 text-decoration-none add-dish-btn"
+                  class="btn btn-link btn-sm p-1 text-decoration-none add-dish-btn"
                   @click="openMealPlanModal(null, day.dateStr, 'snack')"
-                  title="Tambah Camilan"
+                  :aria-label="(isId ? 'Tambah camilan untuk ' : 'Add snack for ') + (isId ? day.dayNameId : day.dayNameEn)"
                 >
-                  <i class="bi bi-plus-circle"></i>
+                  <i class="bi bi-plus-circle" aria-hidden="true"></i>
                 </button>
               </div>
               <div class="meals-slot-list d-flex flex-column gap-1">
                 <div
                   v-for="meal in day.meals.snack"
                   :key="meal.id"
-                  class="meal-card p-2 rounded-3 border"
+                  class="meal-card p-2 border"
                   :class="{ 'completed-meal': meal.is_completed }"
                 >
                   <div class="d-flex align-items-start justify-content-between gap-1">
-                    <div class="form-check mb-0">
+                    <div class="d-flex align-items-start gap-2 min-w-0 flex-grow-1">
                       <input
-                        class="form-check-input mt-1"
+                        :id="'meal-chk-' + meal.id"
+                        class="form-check-input mt-1 flex-shrink-0"
                         type="checkbox"
                         :checked="meal.is_completed"
+                        :aria-label="(meal.is_completed ? (isId ? 'Tandai belum dimasak: ' : 'Mark incomplete: ') : (isId ? 'Tandai selesai: ' : 'Mark completed: ')) + meal.recipe_title"
                         @change="toggleMealCompleted(meal)"
                       />
-                      <label
-                        class="form-check-label fw-bold small meal-title cursor-pointer"
+                      <button
+                        type="button"
+                        class="meal-title-btn fw-semibold small text-start"
                         @click="openMealPlanModal(meal)"
                       >
                         {{ meal.recipe_title }}
-                      </label>
+                      </button>
                     </div>
-                    <button class="btn btn-link btn-xs p-0 text-muted" type="button" @click="confirmDeleteMeal(meal)">
-                      <i class="bi bi-x"></i>
+                    <button
+                      class="btn btn-link btn-xs p-1 text-muted flex-shrink-0"
+                      type="button"
+                      :aria-label="(isId ? 'Hapus menu ' : 'Remove meal ') + meal.recipe_title"
+                      @click="confirmDeleteMeal(meal)"
+                    >
+                      <i class="bi bi-x" aria-hidden="true"></i>
                     </button>
                   </div>
-                  <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top border-light-subtle">
+                  <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top">
                     <span v-if="meal.assigned_member" class="cook-badge xsmall text-truncate" style="max-width: 110px;">
-                      <i class="bi bi-person-fill me-1 text-danger"></i>{{ meal.assigned_member.name }}
+                      <i class="bi bi-person-fill me-1 text-primary" aria-hidden="true"></i>{{ meal.assigned_member.name }}
                     </span>
-                    <span v-else class="text-muted xsmall">—</span>
+                    <span v-else class="text-muted xsmall">{{ isId ? 'Belum diatur' : 'Unassigned' }}</span>
                     <button
                       v-if="meal.ingredients && meal.ingredients.length > 0"
                       type="button"
-                      class="btn btn-link btn-xs p-0 text-warning text-decoration-none"
+                      class="btn btn-link btn-xs p-1 text-warning text-decoration-none"
                       @click="exportMealToShopping(meal)"
-                      title="Kirim bahan ke belanja"
+                      :aria-label="(isId ? 'Kirim bahan ke belanja untuk ' : 'Export ingredients for ') + meal.recipe_title"
                     >
-                      <i class="bi bi-cart-plus"></i>
+                      <i class="bi bi-cart-plus" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
@@ -546,15 +613,16 @@
     <!-- ========================================================================= -->
     <!-- TAB 2: PANTRY & FRIDGE INVENTORY -->
     <!-- ========================================================================= -->
-    <div v-if="activeTab === 'pantry'" class="tab-pane-fade">
+    <div v-if="activeTab === 'pantry'" class="tab-pane-fade" role="tabpanel">
       <!-- Filter Bar -->
-      <div class="pantry-filter-bar p-3 rounded-4 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="pantry-filter-bar p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <!-- Zone Switcher Pills -->
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filter storage zone">
           <button
             type="button"
             class="btn btn-sm zone-filter-btn"
             :class="{ active: pantryStore.filterLocation === 'all' }"
+            :aria-pressed="pantryStore.filterLocation === 'all'"
             @click="pantryStore.setLocationFilter('all')"
           >
             {{ isId ? 'Semua Area' : 'All Zones' }} ({{ pantryStore.totalCount }})
@@ -563,38 +631,45 @@
             type="button"
             class="btn btn-sm zone-filter-btn"
             :class="{ active: pantryStore.filterLocation === 'fridge' }"
+            :aria-pressed="pantryStore.filterLocation === 'fridge'"
             @click="pantryStore.setLocationFilter('fridge')"
           >
-            <i class="bi bi-snow2 text-cyan me-1"></i>
+            <i class="bi bi-snow2 me-1" aria-hidden="true"></i>
             {{ isId ? 'Kulkas' : 'Fridge' }} ({{ pantryStore.fridgeCount }})
           </button>
           <button
             type="button"
             class="btn btn-sm zone-filter-btn"
             :class="{ active: pantryStore.filterLocation === 'freezer' }"
+            :aria-pressed="pantryStore.filterLocation === 'freezer'"
             @click="pantryStore.setLocationFilter('freezer')"
           >
-            <i class="bi bi-badge-vr-fill text-primary me-1"></i>
+            <i class="bi bi-badge-vr-fill me-1" aria-hidden="true"></i>
             {{ isId ? 'Freezer' : 'Freezer' }} ({{ pantryStore.freezerCount }})
           </button>
           <button
             type="button"
             class="btn btn-sm zone-filter-btn"
             :class="{ active: pantryStore.filterLocation === 'pantry' }"
+            :aria-pressed="pantryStore.filterLocation === 'pantry'"
             @click="pantryStore.setLocationFilter('pantry')"
           >
-            <i class="bi bi-box-seam-fill text-warning me-1"></i>
+            <i class="bi bi-box-seam-fill me-1" aria-hidden="true"></i>
             {{ isId ? 'Lemari Kering' : 'Pantry' }} ({{ pantryStore.pantryCount }})
           </button>
         </div>
 
         <!-- Search & Category -->
-        <div class="d-flex align-items-center gap-2 flex-grow-1 flex-md-grow-0" style="min-width: 260px;">
+        <div class="d-flex align-items-center gap-2 flex-grow-1 flex-md-grow-0" style="min-width: 240px;">
+          <label for="pantry-search-input" class="visually-hidden">
+            {{ isId ? 'Cari bahan dapur' : 'Search pantry items' }}
+          </label>
           <div class="input-group input-group-sm">
             <span class="input-group-text bg-transparent border-end-0">
-              <i class="bi bi-search text-muted"></i>
+              <i class="bi bi-search text-muted" aria-hidden="true"></i>
             </span>
             <input
+              id="pantry-search-input"
               type="text"
               class="form-control border-start-0"
               :placeholder="isId ? 'Cari bahan dapur...' : 'Search pantry items...'"
@@ -606,28 +681,28 @@
             class="btn btn-sm btn-primary text-nowrap d-flex align-items-center gap-1"
             @click="openPantryModal()"
           >
-            <i class="bi bi-plus-lg"></i>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
             <span>{{ isId ? 'Tambah' : 'Add' }}</span>
           </button>
         </div>
       </div>
 
       <!-- Inventory Items Grid -->
-      <div v-if="pantryStore.loading" class="text-center py-5">
-        <div class="spinner-border text-primary" role="status"></div>
-        <p class="text-muted mt-2 small">{{ isId ? 'Memuat stok bahan...' : 'Loading pantry items...' }}</p>
+      <div v-if="pantryStore.loading" class="state-block" role="status">
+        <div class="spinner-border text-primary mb-2" aria-hidden="true"></div>
+        <p class="text-muted small mb-0">{{ isId ? 'Memuat stok bahan...' : 'Loading pantry items...' }}</p>
       </div>
 
-      <div v-else-if="pantryStore.filteredItems.length === 0" class="empty-state-box text-center py-5 rounded-4 border">
-        <div class="empty-icon mb-3">
+      <div v-else-if="pantryStore.filteredItems.length === 0" class="empty-state-box text-center py-5 border">
+        <div class="empty-icon mb-3" aria-hidden="true">
           <i class="bi bi-basket3 text-muted display-4"></i>
         </div>
-        <h5 class="fw-bold">{{ isId ? 'Belum Ada Bahan di Area Ini' : 'No Items in This Zone' }}</h5>
+        <h2 class="h5 fw-bold">{{ isId ? 'Belum Ada Bahan di Area Ini' : 'No Items in This Zone' }}</h2>
         <p class="text-muted small mb-3">
           {{ isId ? 'Catat stok kulkas atau lemari kering Anda agar lebih mudah merencanakan menu.' : 'Add your kitchen stock to easily plan weekly recipes.' }}
         </p>
         <button type="button" class="btn btn-primary rounded-pill px-4" @click="openPantryModal()">
-          <i class="bi bi-plus-lg me-1"></i> {{ isId ? 'Tambah Bahan Pertama' : 'Add First Item' }}
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> {{ isId ? 'Tambah Bahan Pertama' : 'Add First Item' }}
         </button>
       </div>
 
@@ -635,7 +710,7 @@
         <div
           v-for="item in pantryStore.filteredItems"
           :key="item.id"
-          class="pantry-card p-3 rounded-4 border position-relative"
+          class="pantry-card p-3 border position-relative"
           :class="{
             'border-danger-subtle bg-danger-subtle bg-opacity-10': isExpired(item.expiration_date),
             'border-warning-subtle bg-warning-subtle bg-opacity-10': isExpiring(item.expiration_date)
@@ -645,51 +720,51 @@
           <div class="pantry-card-badges d-flex align-items-center justify-content-between flex-wrap gap-1 mb-2">
             <div class="d-flex align-items-center flex-wrap gap-1 min-w-0">
               <span class="badge rounded-pill zone-tag xsmall" :class="item.location">
-                <i class="bi" :class="getLocationIcon(item.location)"></i>
+                <i class="bi" :class="getLocationIcon(item.location)" aria-hidden="true"></i>
                 {{ getLocationName(item.location) }}
               </span>
-              <span class="badge rounded-pill bg-body-secondary text-body-secondary xsmall">
-                {{ getCategoryEmoji(item.category) }} {{ item.category }}
+              <span class="badge rounded-pill bg-body-secondary text-body-secondary xsmall text-capitalize">
+                {{ item.category }}
               </span>
             </div>
 
             <!-- Expiry indicator -->
             <span
               v-if="item.expiration_date"
-              class="badge rounded-pill xsmall ms-auto flex-shrink-0"
+              class="badge rounded-pill xsmall ms-auto flex-shrink-0 tabular-nums"
               :class="getExpiryBadgeClass(item.expiration_date)"
             >
-              <i class="bi bi-clock-history me-1"></i>
+              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
               {{ formatExpiryText(item.expiration_date) }}
             </span>
           </div>
 
           <!-- Item Name & Notes -->
-          <h5 class="fw-bold mb-1 item-name">{{ item.name }}</h5>
+          <h3 class="h6 fw-bold mb-1 item-name">{{ item.name }}</h3>
           <p v-if="item.notes" class="text-muted xsmall mb-2 text-truncate">{{ item.notes }}</p>
 
           <!-- Stepper & Actions -->
-          <div class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top border-light-subtle">
+          <div class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top">
             <!-- Stepper -->
             <div class="quantity-stepper d-flex align-items-center gap-2">
               <button
                 type="button"
                 class="btn btn-sm btn-stepper"
                 @click="adjustQty(item, -1)"
-                title="Kurangi 1"
+                :aria-label="(isId ? 'Kurangi jumlah ' : 'Decrease quantity of ') + item.name"
               >
-                <i class="bi bi-dash"></i>
+                <i class="bi bi-dash" aria-hidden="true"></i>
               </button>
-              <span class="fw-bold px-1 fs-6">
+              <span class="fw-bold px-1 fs-6 tabular-nums">
                 {{ item.quantity }} <span class="text-muted fw-normal xsmall">{{ item.unit || 'pcs' }}</span>
               </span>
               <button
                 type="button"
                 class="btn btn-sm btn-stepper"
                 @click="adjustQty(item, 1)"
-                title="Tambah 1"
+                :aria-label="(isId ? 'Tambah jumlah ' : 'Increase quantity of ') + item.name"
               >
-                <i class="bi bi-plus"></i>
+                <i class="bi bi-plus" aria-hidden="true"></i>
               </button>
             </div>
 
@@ -699,17 +774,17 @@
                 type="button"
                 class="btn btn-sm btn-outline-secondary btn-icon-round"
                 @click="openPantryModal(item)"
-                title="Edit"
+                :aria-label="(isId ? 'Ubah bahan ' : 'Edit item ') + item.name"
               >
-                <i class="bi bi-pencil"></i>
+                <i class="bi bi-pencil" aria-hidden="true"></i>
               </button>
               <button
                 type="button"
                 class="btn btn-sm btn-outline-danger btn-icon-round"
                 @click="confirmDeleteItem(item)"
-                title="Hapus"
+                :aria-label="(isId ? 'Hapus bahan ' : 'Delete item ') + item.name"
               >
-                <i class="bi bi-trash"></i>
+                <i class="bi bi-trash" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -720,27 +795,32 @@
     <!-- ========================================================================= -->
     <!-- TAB 3: RECIPE BOX -->
     <!-- ========================================================================= -->
-    <div v-if="activeTab === 'recipes'" class="tab-pane-fade">
+    <div v-if="activeTab === 'recipes'" class="tab-pane-fade" role="tabpanel">
       <!-- Recipe Toolbar -->
-      <div class="pantry-filter-bar p-3 rounded-4 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="pantry-filter-bar p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-2 flex-wrap">
           <button
             type="button"
             class="btn btn-sm"
             :class="recipeFilterFav ? 'btn-warning text-dark' : 'btn-outline-secondary'"
+            :aria-pressed="recipeFilterFav"
             @click="toggleRecipeFavFilter"
           >
-            <i class="bi bi-star-fill me-1"></i>
+            <i class="bi bi-star-fill me-1" aria-hidden="true"></i>
             {{ isId ? 'Hanya Favorit' : 'Favorites Only' }}
           </button>
         </div>
 
-        <div class="d-flex align-items-center gap-2 flex-grow-1 flex-md-grow-0" style="min-width: 260px;">
+        <div class="d-flex align-items-center gap-2 flex-grow-1 flex-md-grow-0" style="min-width: 240px;">
+          <label for="recipes-search-input" class="visually-hidden">
+            {{ isId ? 'Cari resep' : 'Search recipes' }}
+          </label>
           <div class="input-group input-group-sm">
             <span class="input-group-text bg-transparent border-end-0">
-              <i class="bi bi-search text-muted"></i>
+              <i class="bi bi-search text-muted" aria-hidden="true"></i>
             </span>
             <input
+              id="recipes-search-input"
               type="text"
               class="form-control border-start-0"
               :placeholder="isId ? 'Cari resep favorit...' : 'Search recipes...'"
@@ -750,30 +830,41 @@
           </div>
           <button
             type="button"
-            class="btn btn-sm btn-ai-sparkle text-nowrap d-flex align-items-center gap-1"
+            class="btn btn-sm btn-primary text-nowrap d-flex align-items-center gap-1"
             @click="openAiRecipeModal"
           >
-            <i class="bi bi-magic"></i>
-            <span>{{ isId ? 'Koki AI' : 'AI Chef' }}</span>
+            <i class="bi bi-egg-fried" aria-hidden="true"></i>
+            <span>{{ isId ? 'Ide Resep' : 'Suggest Recipes' }}</span>
           </button>
         </div>
       </div>
 
-      <!-- Recipes Grid -->
-      <div v-if="loadingRecipes" class="text-center py-5">
-        <div class="spinner-border text-primary" role="status"></div>
+      <!-- Recipes Error State -->
+      <div v-if="recipesError" class="state-block mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle fs-3 text-danger d-block mb-2" aria-hidden="true"></i>
+        <p class="fw-semibold mb-1">{{ isId ? 'Gagal memuat daftar resep' : 'Could not load recipes' }}</p>
+        <p class="text-muted small mb-3">{{ recipesError }}</p>
+        <button type="button" class="btn btn-outline-primary btn-sm" @click="loadRecipes">
+          {{ isId ? 'Coba Lagi' : 'Retry' }}
+        </button>
       </div>
 
-      <div v-else-if="recipes.length === 0" class="empty-state-box text-center py-5 rounded-4 border">
-        <div class="empty-icon mb-3">
+      <!-- Recipes Grid -->
+      <div v-else-if="loadingRecipes" class="state-block" role="status">
+        <div class="spinner-border text-primary mb-2" aria-hidden="true"></div>
+        <p class="text-muted small mb-0">{{ isId ? 'Memuat buku resep...' : 'Loading recipe box...' }}</p>
+      </div>
+
+      <div v-else-if="recipes.length === 0" class="empty-state-box text-center py-5 border">
+        <div class="empty-icon mb-3" aria-hidden="true">
           <i class="bi bi-journal-album text-muted display-4"></i>
         </div>
-        <h5 class="fw-bold">{{ isId ? 'Belum Ada Resep Tersimpan' : 'No Recipes Saved Yet' }}</h5>
+        <h2 class="h5 fw-bold">{{ isId ? 'Belum Ada Resep Tersimpan' : 'No Recipes Saved Yet' }}</h2>
         <p class="text-muted small mb-3">
-          {{ isId ? 'Gunakan Koki AI untuk meracik resep dari kulkas dan simpan hidangan favorit keluargamu di sini.' : 'Use the AI Chef to generate delicious recipes and save them here.' }}
+          {{ isId ? 'Susun ide resep dari stok kulkas dan simpan hidangan favorit keluarga di sini.' : 'Create recipes from your kitchen ingredients and save household favorites here.' }}
         </p>
-        <button type="button" class="btn btn-ai-sparkle rounded-pill px-4" @click="openAiRecipeModal">
-          <i class="bi bi-magic me-1"></i> {{ isId ? 'Racik dengan AI Chef' : 'Generate with AI Chef' }}
+        <button type="button" class="btn btn-primary rounded-pill px-4" @click="openAiRecipeModal">
+          <i class="bi bi-egg-fried me-1" aria-hidden="true"></i> {{ isId ? 'Susun Ide Resep' : 'Suggest Recipes' }}
         </button>
       </div>
 
@@ -781,50 +872,55 @@
         <div
           v-for="recipe in recipes"
           :key="recipe.id"
-          class="recipe-box-card p-3 rounded-4 border d-flex flex-column justify-content-between"
+          class="recipe-box-card p-3 border d-flex flex-column justify-content-between"
         >
           <div>
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="badge rounded-pill bg-primary-subtle text-primary xsmall text-uppercase">
+              <span class="badge rounded-pill bg-primary-subtle text-primary xsmall text-capitalize">
                 {{ recipe.category || 'Dinner' }}
               </span>
               <button
                 type="button"
-                class="btn btn-link btn-sm p-0 text-warning"
+                class="btn btn-link btn-sm p-1 text-warning"
+                :aria-pressed="!!recipe.is_favorite"
+                :aria-label="(recipe.is_favorite ? (isId ? 'Hapus dari favorit: ' : 'Remove favorite: ') : (isId ? 'Tandai favorit: ' : 'Mark favorite: ')) + recipe.name"
                 @click="toggleRecipeFav(recipe)"
               >
-                <i class="bi" :class="recipe.is_favorite ? 'bi-star-fill' : 'bi-star'"></i>
+                <i class="bi" :class="recipe.is_favorite ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
               </button>
             </div>
 
-            <h5 class="fw-bold mb-1 recipe-title cursor-pointer" @click="openRecipeDetail(recipe)">
+            <button
+              type="button"
+              class="recipe-title-btn fw-bold h6 mb-1 text-start"
+              @click="openRecipeDetail(recipe)"
+            >
               {{ recipe.name }}
-            </h5>
+            </button>
             <p class="text-muted small mb-3 text-truncate-2">{{ recipe.description }}</p>
 
-            <div class="d-flex align-items-center gap-3 text-muted xsmall mb-3">
-              <span><i class="bi bi-clock me-1 text-warning"></i>{{ (recipe.prep_time_minutes || 10) + (recipe.cook_time_minutes || 15) }}m</span>
-              <span><i class="bi bi-people me-1 text-info"></i>{{ recipe.servings || 4 }} {{ isId ? 'porsi' : 'servings' }}</span>
-              <span><i class="bi bi-fire me-1 text-danger"></i>{{ recipe.difficulty || 'Easy' }}</span>
+            <div class="d-flex align-items-center gap-3 text-muted xsmall mb-3 tabular-nums">
+              <span><i class="bi bi-clock me-1 text-warning" aria-hidden="true"></i>{{ (recipe.prep_time_minutes || 10) + (recipe.cook_time_minutes || 15) }}m</span>
+              <span><i class="bi bi-people me-1 text-primary" aria-hidden="true"></i>{{ recipe.servings || 4 }} {{ isId ? 'porsi' : 'servings' }}</span>
+              <span><i class="bi bi-fire me-1 text-danger" aria-hidden="true"></i>{{ recipe.difficulty || 'Easy' }}</span>
             </div>
           </div>
 
-          <div class="d-flex align-items-center justify-content-between pt-2 border-top border-light-subtle">
+          <div class="d-flex align-items-center justify-content-between pt-2 border-top">
             <button
               type="button"
               class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
               @click="scheduleRecipeToMealPlan(recipe)"
             >
-              <i class="bi bi-calendar-plus"></i>
+              <i class="bi bi-calendar-plus" aria-hidden="true"></i>
               <span>{{ isId ? 'Jadwalkan' : 'Schedule' }}</span>
             </button>
             <button
               type="button"
-              class="btn btn-sm btn-link text-decoration-none text-primary fw-semibold d-inline-flex align-items-center gap-1"
+              class="btn btn-sm btn-link text-decoration-none text-primary fw-semibold"
               @click="openRecipeDetail(recipe)"
             >
-              <span>{{ isId ? 'Detail Resep' : 'View Recipe' }}</span>
-              <i class="bi bi-arrow-right"></i>
+              {{ isId ? 'Detail Resep' : 'View Recipe' }}
             </button>
           </div>
         </div>
@@ -874,23 +970,36 @@
     />
 
     <!-- Delete Confirmation Modal -->
-    <div v-if="showDeleteModal" class="vue-modal-backdrop" @mousedown.self="showDeleteModal = false">
+    <div
+      v-if="showDeleteModal"
+      class="vue-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="meals-delete-title"
+      @mousedown.self="showDeleteModal = false"
+    >
       <div class="vue-modal p-4" style="max-width: 400px;">
         <div class="text-center mb-3">
-          <div class="delete-icon-circle mx-auto mb-2 bg-danger-subtle text-danger">
+          <div class="delete-icon-circle mx-auto mb-2 bg-danger-subtle text-danger" aria-hidden="true">
             <i class="bi bi-exclamation-triangle-fill fs-3"></i>
           </div>
-          <h5 class="fw-bold">{{ isId ? 'Konfirmasi Hapus' : 'Confirm Delete' }}</h5>
+          <h2 id="meals-delete-title" class="h5 fw-bold">{{ isId ? 'Konfirmasi Hapus' : 'Confirm Delete' }}</h2>
           <p class="text-muted small mb-0">
             {{ isId ? `Apakah Anda yakin ingin menghapus "${itemToDelete?.title}"?` : `Are you sure you want to delete "${itemToDelete?.title}"?` }}
           </p>
         </div>
         <div class="d-flex gap-2 justify-content-center">
-          <button type="button" class="btn btn-secondary px-3" :disabled="isDeleting" @click="showDeleteModal = false">
+          <button
+            type="button"
+            class="btn btn-outline-secondary px-3"
+            data-modal-dismiss
+            :disabled="isDeleting"
+            @click="showDeleteModal = false"
+          >
             {{ isId ? 'Batal' : 'Cancel' }}
           </button>
           <button type="button" class="btn btn-danger px-4" :disabled="isDeleting" @click="executeDelete">
-            <span v-if="isDeleting" class="spinner-border spinner-border-sm me-1"></span>
+            <span v-if="isDeleting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
             {{ isId ? 'Hapus' : 'Delete' }}
           </button>
         </div>
@@ -969,20 +1078,31 @@ const isSavingMeal = ref(false);
 const isSavingPantry = ref(false);
 const isSavingRecipe = ref(false);
 
-// Recipes tab state
+// Recipes & Page State
 const recipes = ref([]);
 const loadingRecipes = ref(false);
+const recipesError = ref('');
+const loadError = ref('');
 const recipeFilterFav = ref(false);
 const recipeSearch = ref('');
+
+async function loadAllMealsData() {
+  loadError.value = '';
+  try {
+    await Promise.all([
+      pantryStore.fetchItems(),
+      mealPlanStore.fetchCurrentWeek(),
+      loadRecipes()
+    ]);
+  } catch (err) {
+    loadError.value = err?.message || 'Failed to load data';
+  }
+}
 
 onMounted(async () => {
   checkMobileScreen();
   window.addEventListener('resize', checkMobileScreen);
-  await Promise.all([
-    pantryStore.fetchItems(),
-    mealPlanStore.fetchCurrentWeek(),
-    loadRecipes()
-  ]);
+  await loadAllMealsData();
 });
 
 onUnmounted(() => {
@@ -993,6 +1113,7 @@ onUnmounted(() => {
 
 async function loadRecipes() {
   loadingRecipes.value = true;
+  recipesError.value = '';
   try {
     const params = {};
     if (recipeFilterFav.value) params.is_favorite = true;
@@ -1001,6 +1122,7 @@ async function loadRecipes() {
     recipes.value = res.data?.data || [];
   } catch (err) {
     console.error('Failed to load recipes:', err);
+    recipesError.value = err?.message || 'Failed to load recipes';
   } finally {
     loadingRecipes.value = false;
   }
@@ -1037,8 +1159,8 @@ function formatWeekRange(startStr, endStr) {
   if (!startStr || !endStr) return '';
   const s = new Date(startStr);
   const e = new Date(endStr);
-  const opt = { day: 'numeric', month: 'short' };
-  return `${s.toLocaleDateString(isId.value ? 'id-ID' : 'en-US', opt)} – ${e.toLocaleDateString(isId.value ? 'id-ID' : 'en-US', opt + ', year: numeric')}`;
+  const locale = isId.value ? 'id-ID' : 'en-US';
+  return `${s.toLocaleDateString(locale, { day: 'numeric', month: 'short' })} - ${e.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 
 // Meal Plan handlers
@@ -1284,20 +1406,6 @@ function getLocationName(loc) {
   return loc ? loc.toUpperCase() : 'PANTRY';
 }
 
-function getCategoryEmoji(cat) {
-  switch (cat) {
-    case 'produce': return '🥦';
-    case 'meat': return '🥩';
-    case 'dairy': return '🥛';
-    case 'carbs': return '🍚';
-    case 'condiment': return '🧂';
-    case 'frozen': return '🧊';
-    case 'beverage': return '🧃';
-    case 'snack': return '🍪';
-    default: return '📦';
-  }
-}
-
 function getDaysDiff(dateStr) {
   if (!dateStr) return 0;
   const parts = dateStr.split('-').map(Number);
@@ -1341,99 +1449,78 @@ function getExpiryBadgeClass(dateStr) {
 }
 
 .meals-hero {
-  background: var(--card-bg);
-  backdrop-filter: blur(12px);
-  border: var(--card-border);
-  box-shadow: var(--card-shadow);
-}
-
-.text-gradient {
-  background: linear-gradient(135deg, var(--primary-color) 0%, #0dcaf0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.btn-ai-sparkle {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #ffffff;
-  border: none;
-  box-shadow: 0 4px 14px rgba(102, 126, 234, 0.35);
-  transition: all 0.2s ease;
-}
-
-.btn-ai-sparkle:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
-  color: #ffffff;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
 }
 
 .metric-card {
-  background: var(--input-bg);
-  border: 1px solid var(--card-border);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .metric-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--primary-color);
+  border-color: var(--brand);
 }
 
 .metric-icon {
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.15rem;
+  flex-shrink: 0;
 }
 
-.metric-icon.fridge {
-  background: rgba(13, 202, 240, 0.15);
-  color: #0dcaf0;
-}
-
+.metric-icon.fridge,
 .metric-icon.freezer {
-  background: rgba(13, 110, 253, 0.15);
-  color: #0d6efd;
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .metric-icon.pantry {
-  background: rgba(255, 193, 7, 0.15);
-  color: #ffc107;
+  background: var(--warning-soft);
+  color: var(--warning-ink);
 }
 
 .metric-icon.expiring {
-  background: rgba(220, 53, 69, 0.15);
-  color: #dc3545;
+  background: var(--expense-soft);
+  color: var(--expense);
 }
 
 .expiring-ribbon {
-  background: linear-gradient(135deg, rgba(255, 193, 7, 0.2) 0%, rgba(255, 230, 156, 0.35) 100%);
+  background: var(--warning-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
 }
 
 .custom-nav-pills .nav-link {
-  color: var(--text-muted);
-  transition: all 0.2s ease;
+  color: var(--ink-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .custom-nav-pills .nav-link.active {
-  background: var(--primary-color);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .planner-toolbar,
 .pantry-filter-bar {
-  background: var(--card-bg);
-  border: var(--card-border);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
 }
 
 .nav-circle-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1465,51 +1552,56 @@ function getExpiryBadgeClass(dateStr) {
 }
 
 .day-column {
-  background: var(--card-bg);
-  border: var(--card-border);
-  box-shadow: var(--card-shadow);
-  transition: all 0.2s ease;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   min-height: 450px;
 }
 
 .day-column.is-today {
-  border: 2px solid var(--primary-color);
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
-}
-
-.day-column:hover {
-  box-shadow: var(--card-shadow-hover);
+  border: 1.5px solid var(--brand);
 }
 
 .meal-card {
-  background: var(--input-bg);
-  border-color: var(--card-border) !important;
-  transition: all 0.15s ease;
+  background: var(--surface-2);
+  border-color: var(--line) !important;
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease;
 }
 
 .meal-card:hover {
-  border-color: var(--primary-color) !important;
+  border-color: var(--brand) !important;
 }
 
 .completed-meal {
-  opacity: 0.6;
+  opacity: 0.65;
 }
 
-.completed-meal .meal-title {
+.meal-title-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--ink);
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.meal-title-btn:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+.completed-meal .meal-title-btn {
   text-decoration: line-through;
 }
 
 .cook-badge {
-  color: var(--text-muted);
+  color: var(--ink-muted);
 }
 
 .add-dish-btn {
-  color: var(--primary-color);
-  font-size: 0.9rem;
-}
-
-.add-dish-btn:hover {
-  transform: scale(1.1);
+  color: var(--brand);
+  font-size: 0.95rem;
 }
 
 /* Pantry Inventory Grid */
@@ -1520,11 +1612,9 @@ function getExpiryBadgeClass(dateStr) {
 }
 
 .pantry-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(8px);
-  border: var(--card-border);
-  box-shadow: var(--card-shadow);
-  transition: all 0.2s ease;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   word-break: break-word;
 }
@@ -1543,53 +1633,44 @@ function getExpiryBadgeClass(dateStr) {
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
 }
 
-.pantry-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--card-shadow-hover);
-}
-
-.zone-tag.fridge {
-  background: rgba(13, 202, 240, 0.15);
-  color: #0dcaf0;
-}
-
+.zone-tag.fridge,
 .zone-tag.freezer {
-  background: rgba(13, 110, 253, 0.15);
-  color: #0d6efd;
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .zone-tag.pantry {
-  background: rgba(255, 193, 7, 0.15);
-  color: #ffc107;
+  background: var(--warning-soft);
+  color: var(--warning-ink);
 }
 
 .btn-stepper {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1px solid var(--card-border);
-  background: var(--input-bg);
-  color: var(--text-color);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-stepper:hover {
-  background: var(--primary-color);
-  color: #ffffff;
-  border-color: var(--primary-color);
+  background: var(--brand);
+  color: var(--on-brand);
+  border-color: var(--brand);
 }
 
 .btn-icon-round {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
   padding: 0;
   display: flex;
   align-items: center;
@@ -1597,18 +1678,22 @@ function getExpiryBadgeClass(dateStr) {
 }
 
 .zone-filter-btn {
-  border: 1px solid var(--card-border);
-  background: var(--input-bg);
-  color: var(--text-muted);
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  border-radius: var(--radius-pill);
   font-weight: 500;
-  transition: all 0.2s ease;
 }
 
 .zone-filter-btn.active {
-  background: var(--primary-color);
-  color: #ffffff;
-  border-color: var(--primary-color);
+  background: var(--brand);
+  color: var(--on-brand);
+  border-color: var(--brand);
+}
+
+.empty-state-box {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
 }
 
 /* Recipes Grid */
@@ -1619,17 +1704,27 @@ function getExpiryBadgeClass(dateStr) {
 }
 
 .recipe-box-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(8px);
-  border: var(--card-border);
-  box-shadow: var(--card-shadow);
-  transition: all 0.2s ease;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   min-height: 200px;
 }
 
 .recipe-box-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--card-shadow-hover);
+  border-color: var(--brand);
+}
+
+.recipe-title-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.recipe-title-btn:hover {
+  color: var(--brand);
+  text-decoration: underline;
 }
 
 .text-truncate-2 {
@@ -1649,25 +1744,11 @@ function getExpiryBadgeClass(dateStr) {
   justify-content: center;
 }
 
-.pulse-badge {
-  animation: pulse 1.6s infinite;
-}
-
-@keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
-}
-
 .xsmall {
   font-size: 0.75rem;
 }
 
-.cursor-pointer {
-  cursor: pointer;
-}
-
-/* ===== Mobile Responsiveness & PWA Touch Optimizations ===== */
+/* Mobile Responsiveness */
 @media (max-width: 768px) {
   .meals-hero {
     padding: 1rem !important;
@@ -1675,6 +1756,7 @@ function getExpiryBadgeClass(dateStr) {
 
   .meals-hero .btn {
     font-size: 0.82rem;
+    min-height: 44px;
     padding: 0.45rem 0.75rem !important;
   }
 
@@ -1685,7 +1767,7 @@ function getExpiryBadgeClass(dateStr) {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    border-radius: 14px !important;
+    border-radius: var(--radius-lg) !important;
     gap: 4px;
     padding: 4px !important;
   }
@@ -1700,17 +1782,15 @@ function getExpiryBadgeClass(dateStr) {
 
   .custom-nav-pills .nav-link {
     padding: 8px 14px !important;
+    min-height: 44px;
     font-size: 0.85rem;
     white-space: nowrap;
   }
 
-  .planner-toolbar {
-    padding: 0.75rem !important;
-    gap: 0.5rem !important;
-  }
-
+  .planner-toolbar,
   .pantry-filter-bar {
     padding: 0.75rem !important;
+    gap: 0.5rem !important;
   }
 
   .mobile-day-strip {
@@ -1720,40 +1800,36 @@ function getExpiryBadgeClass(dateStr) {
   .mobile-day-btn {
     white-space: nowrap;
     font-size: 0.8rem;
+    min-height: 44px;
     padding: 0.35rem 0.75rem;
-    border-radius: 9999px;
-    border: 1px solid var(--card-border);
-    background: var(--input-bg);
-    color: var(--text-muted);
-    transition: all 0.2s ease;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
     flex-shrink: 0;
   }
 
   .mobile-day-btn.active {
-    background: var(--primary-color);
-    color: #ffffff;
-    border-color: var(--primary-color);
+    background: var(--brand);
+    color: var(--on-brand);
+    border-color: var(--brand);
     font-weight: 600;
   }
 
   .day-column {
     min-height: auto !important;
     padding: 1rem !important;
-    border-radius: 1rem !important;
   }
 
-  .pantry-items-grid {
-    grid-template-columns: 1fr;
-  }
-
+  .pantry-items-grid,
   .recipes-grid {
     grid-template-columns: 1fr;
   }
 
-  .btn-stepper {
-    width: 34px !important;
-    height: 34px !important;
-    font-size: 1.05rem;
+  .btn-stepper,
+  .btn-icon-round {
+    width: 44px !important;
+    height: 44px !important;
   }
 
   .no-scrollbar {

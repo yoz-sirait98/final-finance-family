@@ -1,43 +1,54 @@
 <template>
-  <div class="register-page d-flex align-items-center justify-content-center min-vh-100 position-relative" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem 0;">
-    <!-- Floating Language Switcher -->
-    <div class="position-absolute top-0 end-0 p-3">
-      <div class="btn-group shadow-sm" style="border-radius: 20px; overflow: hidden; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); padding: 2px;">
+  <div class="auth-page min-vh-100 d-flex flex-column justify-content-center align-items-center p-3 py-5 position-relative">
+    <!-- Top-right controls: theme & language -->
+    <div class="position-absolute top-0 end-0 p-3 d-flex align-items-center gap-2">
+      <button
+        type="button"
+        class="toggle-btn"
+        :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+        :title="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+        @click="themeStore.toggleTheme()"
+      >
+        <i class="bi" :class="theme === 'dark' ? 'bi-sun' : 'bi-moon'" aria-hidden="true"></i>
+      </button>
+      <div class="btn-group" role="group" aria-label="Language">
         <button
           type="button"
-          class="btn btn-xs py-1 px-3 border-0 fw-semibold text-white"
-          :style="localeStore.currentLocale === 'en' ? 'background: rgba(255,255,255,0.3); border-radius: 18px;' : 'background: transparent;'"
+          class="btn btn-sm"
+          :class="localeStore.currentLocale === 'en' ? 'btn-primary' : 'btn-outline-secondary'"
           @click="localeStore.setLocale('en')"
         >EN</button>
         <button
           type="button"
-          class="btn btn-xs py-1 px-3 border-0 fw-semibold text-white"
-          :style="localeStore.currentLocale === 'id' ? 'background: rgba(255,255,255,0.3); border-radius: 18px;' : 'background: transparent;'"
+          class="btn btn-sm"
+          :class="localeStore.currentLocale === 'id' ? 'btn-primary' : 'btn-outline-secondary'"
           @click="localeStore.setLocale('id')"
         >ID</button>
       </div>
     </div>
 
-    <div class="card shadow-lg border-0 my-4 glass-login-card" style="max-width: 460px; width: 100%; border-radius: 16px;">
+    <main class="auth-card card w-100 my-4" style="max-width: 460px;">
       <div class="card-body p-4 p-md-5">
-        <div class="text-center mb-4">
-          <div class="mb-3">
-            <i class="bi bi-wallet2 text-white" style="font-size: 3rem; filter: drop-shadow(0 0 8px rgba(255,255,255,0.3))"></i>
+        <div class="mb-4">
+          <div class="auth-mark mb-3" aria-hidden="true">
+            <i class="bi bi-journal-bookmark"></i>
           </div>
-          <h3 class="fw-bold text-white">{{ $t('nav.brand') }}</h3>
-          <p class="text-white-50">{{ $t('auth.register.subtitle') }}</p>
+          <h1 class="h3 font-display fw-semibold mb-1">
+            <span class="ledger-total">{{ $t('nav.brand') }}</span>
+          </h1>
+          <p class="text-muted mb-0 mt-2">{{ $t('auth.register.subtitle') }}</p>
         </div>
 
-        <div v-if="error" class="alert alert-danger alert-dismissible fade show small" role="alert">
-          {{ error }}
-          <button type="button" class="btn-close" @click="error = ''"></button>
+        <div v-if="error" class="alert alert-danger d-flex align-items-start justify-content-between gap-2 small" role="alert">
+          <span>{{ error }}</span>
+          <button type="button" class="btn-close" aria-label="Close" @click="error = ''"></button>
         </div>
 
         <form @submit.prevent="handleRegister">
           <div class="mb-3">
-            <label class="form-label fw-semibold text-white" for="regName">{{ $t('auth.register.familyName') }}</label>
+            <label class="form-label" for="regName">{{ $t('auth.register.familyName') }}</label>
             <div class="input-group">
-              <span class="input-group-text"><i class="bi bi-people"></i></span>
+              <span class="input-group-text" aria-hidden="true"><i class="bi bi-people"></i></span>
               <input
                 id="regName"
                 name="name"
@@ -52,9 +63,9 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label fw-semibold text-white" for="regEmail">{{ $t('auth.register.email') }}</label>
+            <label class="form-label" for="regEmail">{{ $t('auth.register.email') }}</label>
             <div class="input-group">
-              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <span class="input-group-text" aria-hidden="true"><i class="bi bi-envelope"></i></span>
               <input
                 id="regEmail"
                 name="email"
@@ -69,9 +80,9 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label fw-semibold text-white" for="regPassword">{{ $t('auth.register.password') }}</label>
+            <label class="form-label" for="regPassword">{{ $t('auth.register.password') }}</label>
             <div class="input-group">
-               <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <span class="input-group-text" aria-hidden="true"><i class="bi bi-lock"></i></span>
               <input
                 id="regPassword"
                 name="password"
@@ -83,16 +94,21 @@
                 required
                 autocomplete="new-password"
               />
-              <button type="button" class="btn btn-outline-secondary" @click="showPassword = !showPassword">
-                <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                @click="showPassword = !showPassword"
+              >
+                <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
           <div class="mb-4">
-            <label class="form-label fw-semibold text-white" for="regPasswordConfirm">{{ $t('auth.register.confirmPassword') }}</label>
+            <label class="form-label" for="regPasswordConfirm">{{ $t('auth.register.confirmPassword') }}</label>
             <div class="input-group">
-              <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+              <span class="input-group-text" aria-hidden="true"><i class="bi bi-lock-fill"></i></span>
               <input
                 id="regPasswordConfirm"
                 name="password_confirmation"
@@ -109,75 +125,47 @@
 
           <button
             type="submit"
-            class="btn btn-light w-100 py-2 fw-bold text-primary-gradient border-0 shadow"
-            style="background: #fff; color: #764ba2; transition: all 0.2s;"
+            class="btn btn-primary w-100 py-2"
             :disabled="loading"
           >
-            <span v-if="loading" class="spinner-border spinner-border-sm me-2"></span>
+            <span v-if="loading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
             {{ loading ? $t('auth.register.creatingAccount') : $t('auth.register.createAccount') }}
           </button>
         </form>
 
-        <p class="text-center text-white-50 mt-4 mb-0">
-          {{ $t('auth.register.alreadyHaveAccount') }} <router-link to="/login" class="text-white text-decoration-none fw-bold">{{ $t('auth.register.signIn') }}</router-link>
+        <p class="text-center text-muted mt-4 mb-0 small">
+          {{ $t('auth.register.alreadyHaveAccount') }}
+          <router-link to="/login" class="fw-semibold">{{ $t('auth.register.signIn') }}</router-link>
         </p>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
-<style scoped>
-.glass-login-card {
-  background: rgba(255, 255, 255, 0.12) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2) !important;
-}
-
-.register-page :deep(.form-control) {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  color: #fff !important;
-}
-
-.register-page :deep(.form-control::placeholder) {
-  color: rgba(255, 255, 255, 0.5) !important;
-}
-
-.register-page :deep(.input-group-text) {
-  background-color: rgba(255, 255, 255, 0.12) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  color: #fff !important;
-}
-
-.register-page :deep(.btn-outline-secondary) {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  color: #fff !important;
-}
-
-.register-page :deep(.btn-outline-secondary:hover) {
-  background-color: rgba(255, 255, 255, 0.15) !important;
-}
-</style>
-
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { storeToRefs } from 'pinia';
 import { useAuthStore } from '../stores/auth';
 import { useToastStore } from '../stores/toast';
 import { useLocaleStore } from '../stores/locale';
+import { useThemeStore } from '../stores/theme';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const toast = useToastStore();
 const localeStore = useLocaleStore();
+const themeStore = useThemeStore();
+const { currentTheme: theme } = storeToRefs(themeStore);
 
 const form = ref({ name: '', email: '', password: '', password_confirmation: '' });
 const error = ref('');
 const loading = ref(false);
 const showPassword = ref(false);
+
+onMounted(() => {
+  themeStore.initTheme();
+});
 
 async function handleRegister() {
   if (loading.value) return;
@@ -188,14 +176,13 @@ async function handleRegister() {
 
   loading.value = true;
   error.value = '';
-  
+
   try {
     const payload = { ...form.value };
     await authStore.register(payload);
-    
+
     toast.success(localeStore.t('auth.register.success'));
     router.push('/');
-    
   } catch (err) {
     if (err.response?.data?.errors) {
       const firstErrorKey = Object.keys(err.response.data.errors)[0];
@@ -208,3 +195,26 @@ async function handleRegister() {
   }
 }
 </script>
+
+<style scoped>
+.auth-page {
+  background-color: var(--paper);
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.auth-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 1.35rem;
+}
+</style>

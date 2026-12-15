@@ -6,17 +6,61 @@
         <p>{{ $t('transactions.subtitle') }}</p>
       </div>
       <div class="d-flex gap-2">
-        <button id="tour-tx-scan-btn" class="btn btn-outline-info" @click="triggerScan" :disabled="isScanning">
-          <i class="bi bi-camera"></i><span class="d-none d-sm-inline">{{ $t('common.scanReceipt') || 'Scan Receipt' }}</span>
+        <button
+          id="tour-tx-scan-btn"
+          type="button"
+          class="btn btn-outline-info"
+          :disabled="isScanning"
+          :aria-label="$t('common.scanReceipt') || 'Scan Receipt'"
+          @click="triggerScan"
+        >
+          <i class="bi bi-camera" aria-hidden="true"></i><span class="d-none d-sm-inline">{{ $t('common.scanReceipt') || 'Scan Receipt' }}</span>
         </button>
         <input type="file" ref="receiptScannerInput" accept="image/*" capture="environment" class="d-none" @change="onReceiptSelected" />
-        <button id="tour-tx-transfer-btn" class="btn btn-outline-primary" @click="openTransfer">
-          <i class="bi bi-arrow-left-right"></i><span class="d-none d-sm-inline">{{ $t('common.transfer') }}</span>
+        <button
+          id="tour-tx-transfer-btn"
+          type="button"
+          class="btn btn-outline-primary"
+          :aria-label="$t('common.transfer')"
+          @click="openTransfer"
+        >
+          <i class="bi bi-arrow-left-right" aria-hidden="true"></i><span class="d-none d-sm-inline">{{ $t('common.transfer') }}</span>
         </button>
-        <button id="tour-tx-add-btn" class="btn btn-primary-gradient" @click="openCreate">
-          <i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline">{{ $t('transactions.addTransaction') }}</span>
+        <button
+          id="tour-tx-add-btn"
+          type="button"
+          class="btn btn-primary"
+          :aria-label="$t('transactions.addTransaction')"
+          @click="openCreate"
+        >
+          <i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-sm-inline">{{ $t('transactions.addTransaction') }}</span>
         </button>
       </div>
+    </div>
+
+    <!-- Desktop focal summary -->
+    <div v-if="!loading && !loadError && transactions.length > 0" class="stat-card stat-card-hero mb-3 d-none d-md-block">
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+          <div class="stat-label mb-1">{{ localeStore.currentLocale === 'id' ? 'Selisih Halaman Ini' : 'Current View Net' }}</div>
+          <div class="stat-value" :class="mobileStats.net >= 0 ? 'text-success' : 'text-danger'">
+            <span class="ledger-total">{{ formatCurrency(mobileStats.net) }}</span>
+          </div>
+        </div>
+        <div class="d-flex gap-3 small">
+          <span class="text-success">{{ $t('common.income') }}: <strong>+{{ formatCurrency(mobileStats.income) }}</strong></span>
+          <span class="text-danger">{{ $t('common.expense') }}: <strong>-{{ formatCurrency(mobileStats.expense) }}</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error state -->
+    <div v-if="loadError" class="stat-card state-block state-error mb-3" role="alert">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+      <span>{{ loadError }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger mt-1" @click="fetchData">
+        {{ localeStore.currentLocale === 'id' ? 'Coba Lagi' : 'Retry' }}
+      </button>
     </div>
 
     <!-- Scanning Overlay -->
@@ -50,8 +94,8 @@
             <div class="kpi-val text-danger">{{ formatCurrency(mobileStats.expense) }}</div>
           </div>
           <div class="col-4">
-            <div class="kpi-label text-muted"><i class="bi bi-wallet2 me-1"></i>Net</div>
-            <div class="kpi-val" :class="mobileStats.net >= 0 ? 'text-success' : 'text-danger'">{{ formatCurrency(mobileStats.net) }}</div>
+            <div class="kpi-label text-muted"><i class="bi bi-wallet2 me-1" aria-hidden="true"></i>Net</div>
+            <div class="kpi-val" :class="mobileStats.net >= 0 ? 'text-success' : 'text-danger'"><span class="ledger-total">{{ formatCurrency(mobileStats.net) }}</span></div>
           </div>
         </div>
       </div>
@@ -60,34 +104,42 @@
       <div class="mobile-toolbar mb-2">
         <div class="d-flex align-items-center gap-2 mb-2">
           <div class="input-group input-group-sm flex-grow-1">
-            <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search text-muted"></i></span>
-            <input v-model="filters.search" class="form-control border-start-0" :placeholder="$t('transactions.searchPlaceholder')" @input="debouncedFetch" />
-            <button v-if="filters.search" class="btn btn-outline-secondary border-start-0" @click="filters.search = ''; fetchData()"><i class="bi bi-x"></i></button>
+            <span class="input-group-text" aria-hidden="true"><i class="bi bi-search"></i></span>
+            <label for="mobileTxSearchInput" class="visually-hidden">{{ $t('transactions.searchPlaceholder') }}</label>
+            <input id="mobileTxSearchInput" v-model="filters.search" type="search" class="form-control" :placeholder="$t('transactions.searchPlaceholder')" @input="debouncedFetch" />
+            <button v-if="filters.search" type="button" class="btn btn-outline-secondary" aria-label="Clear search" @click="filters.search = ''; fetchData()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
           </div>
-          <button class="btn btn-sm" :class="showMobileFilterDrawer ? 'btn-primary' : 'btn-outline-secondary'" @click="showMobileFilterDrawer = !showMobileFilterDrawer">
-            <i class="bi bi-funnel"></i>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :class="showMobileFilterDrawer ? 'btn-primary' : 'btn-outline-secondary'"
+            :aria-expanded="showMobileFilterDrawer"
+            aria-label="Filter transactions"
+            @click="showMobileFilterDrawer = !showMobileFilterDrawer"
+          >
+            <i class="bi bi-funnel" aria-hidden="true"></i>
             <span v-if="activeFilterCount > 0" class="badge bg-danger rounded-pill ms-1">{{ activeFilterCount }}</span>
           </button>
-          <div class="btn-group btn-group-sm" role="group">
-            <button class="btn" :class="mobileViewMode === 'grouped' ? 'btn-primary' : 'btn-outline-secondary'" @click="mobileViewMode = 'grouped'" title="Grouped by Date">
-              <i class="bi bi-calendar-event"></i>
+          <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
+            <button type="button" class="btn" :class="mobileViewMode === 'grouped' ? 'btn-primary' : 'btn-outline-secondary'" aria-label="Group by date" title="Grouped by Date" @click="mobileViewMode = 'grouped'">
+              <i class="bi bi-calendar-event" aria-hidden="true"></i>
             </button>
-            <button class="btn" :class="mobileViewMode === 'cards' ? 'btn-primary' : 'btn-outline-secondary'" @click="mobileViewMode = 'cards'" title="All Cards">
-              <i class="bi bi-grid"></i>
+            <button type="button" class="btn" :class="mobileViewMode === 'cards' ? 'btn-primary' : 'btn-outline-secondary'" aria-label="Flat list" title="All Cards" @click="mobileViewMode = 'cards'">
+              <i class="bi bi-grid" aria-hidden="true"></i>
             </button>
           </div>
         </div>
 
         <!-- Type Quick Filter Chips -->
         <div class="d-flex align-items-center gap-1 overflow-auto py-1">
-          <button class="btn btn-xs filter-chip-btn" :class="filters.type === '' ? 'btn-primary' : 'btn-outline-secondary'" @click="filters.type = ''; fetchData()">
+          <button type="button" class="btn filter-chip-btn" :class="filters.type === '' ? 'btn-primary' : 'btn-outline-secondary'" @click="filters.type = ''; fetchData()">
             {{ $t('common.all') }}
           </button>
-          <button class="btn btn-xs filter-chip-btn" :class="filters.type === 'income' ? 'btn-success' : 'btn-outline-success'" @click="filters.type = 'income'; fetchData()">
-            🟢 {{ $t('common.income') }}
+          <button type="button" class="btn filter-chip-btn" :class="filters.type === 'income' ? 'btn-success' : 'btn-outline-success'" @click="filters.type = 'income'; fetchData()">
+            {{ $t('common.income') }}
           </button>
-          <button class="btn btn-xs filter-chip-btn" :class="filters.type === 'expense' ? 'btn-danger' : 'btn-outline-danger'" @click="filters.type = 'expense'; fetchData()">
-            🔴 {{ $t('common.expense') }}
+          <button type="button" class="btn filter-chip-btn" :class="filters.type === 'expense' ? 'btn-danger' : 'btn-outline-danger'" @click="filters.type = 'expense'; fetchData()">
+            {{ $t('common.expense') }}
           </button>
         </div>
       </div>
@@ -95,8 +147,8 @@
       <!-- Expandable Mobile Filter Drawer -->
       <div v-if="showMobileFilterDrawer" class="mobile-filter-drawer mb-3">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-sliders me-1"></i>Filter Transaksi</h6>
-          <button class="btn btn-sm btn-link text-muted p-0 text-decoration-none" @click="showMobileFilterDrawer = false"><i class="bi bi-x-lg"></i></button>
+          <h6 class="fw-semibold mb-0 text-primary"><i class="bi bi-sliders me-1" aria-hidden="true"></i>Filter Transaksi</h6>
+          <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Close filter drawer" @click="showMobileFilterDrawer = false"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         </div>
         <div class="row g-2">
           <div class="col-6">
@@ -187,8 +239,24 @@
               <div class="flex-grow-1 min-w-0">
                 <div class="d-flex justify-content-between align-items-baseline">
                   <h6 class="tx-title mb-0 text-truncate">
-                    {{ tx.category?.name || tx.description || 'Umum' }}
-                    <span v-if="tx.receipt_url" class="ms-1 text-info" style="cursor:pointer" title="Lihat Struk" @click.stop="openReceiptLightbox(tx)">📎</span>
+                    <button
+                      type="button"
+                      class="btn btn-link p-0 text-start text-decoration-none fw-semibold text-body"
+                      :aria-expanded="expandedTxId === tx.id"
+                      @click.stop="toggleExpandTx(tx.id)"
+                    >
+                      {{ tx.category?.name || tx.description || 'Umum' }}
+                    </button>
+                    <button
+                      v-if="tx.receipt_url"
+                      type="button"
+                      class="btn btn-link btn-sm p-0 ms-1 align-baseline"
+                      :aria-label="localeStore.currentLocale === 'id' ? 'Lihat Struk' : 'View receipt'"
+                      title="View receipt"
+                      @click.stop="openReceiptLightbox(tx)"
+                    >
+                      <i class="bi bi-paperclip" aria-hidden="true"></i>
+                    </button>
                   </h6>
                   <div class="tx-amount ms-2" :class="getAmountClass(tx)">
                     {{ formatAmountWithSign(tx) }}
@@ -199,8 +267,8 @@
                     {{ tx.description || tx.account?.name || '-' }}
                   </div>
                   <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                    <span class="badge bg-secondary bg-opacity-25 text-dark border px-1" style="font-size:0.65rem">{{ getTransactionModule(tx) }}</span>
-                    <i class="bi text-muted ms-1" :class="expandedTxId === tx.id ? 'bi-chevron-up' : 'bi-chevron-down'" style="font-size:0.75rem"></i>
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis border px-1" style="font-size:0.65rem">{{ getTransactionModule(tx) }}</span>
+                    <i class="bi text-muted ms-1" :class="expandedTxId === tx.id ? 'bi-chevron-up' : 'bi-chevron-down'" style="font-size:0.75rem" aria-hidden="true"></i>
                   </div>
                 </div>
                 <div class="d-flex align-items-center gap-2 mt-1 text-muted" style="font-size:0.72rem">
@@ -249,8 +317,24 @@
             <div class="flex-grow-1 min-w-0">
               <div class="d-flex justify-content-between align-items-baseline">
                 <h6 class="tx-title mb-0 text-truncate">
-                  {{ tx.category?.name || tx.description || 'Umum' }}
-                  <span v-if="tx.receipt_url" class="ms-1 text-info" style="cursor:pointer" title="Lihat Struk" @click.stop="openReceiptLightbox(tx)">📎</span>
+                  <button
+                    type="button"
+                    class="btn btn-link p-0 text-start text-decoration-none fw-semibold text-body"
+                    :aria-expanded="expandedTxId === tx.id"
+                    @click.stop="toggleExpandTx(tx.id)"
+                  >
+                    {{ tx.category?.name || tx.description || 'Umum' }}
+                  </button>
+                  <button
+                    v-if="tx.receipt_url"
+                    type="button"
+                    class="btn btn-link btn-sm p-0 ms-1 align-baseline"
+                    :aria-label="localeStore.currentLocale === 'id' ? 'Lihat Struk' : 'View receipt'"
+                    title="View receipt"
+                    @click.stop="openReceiptLightbox(tx)"
+                  >
+                    <i class="bi bi-paperclip" aria-hidden="true"></i>
+                  </button>
                 </h6>
                 <div class="tx-amount ms-2" :class="getAmountClass(tx)">
                   {{ formatAmountWithSign(tx) }}
@@ -261,8 +345,8 @@
                   {{ tx.description || tx.account?.name || '-' }}
                 </div>
                 <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                  <span class="badge bg-secondary bg-opacity-25 text-dark border px-1" style="font-size:0.65rem">{{ getTransactionModule(tx) }}</span>
-                  <i class="bi text-muted ms-1" :class="expandedTxId === tx.id ? 'bi-chevron-up' : 'bi-chevron-down'" style="font-size:0.75rem"></i>
+                  <span class="badge bg-secondary-subtle text-secondary-emphasis border px-1" style="font-size:0.65rem">{{ getTransactionModule(tx) }}</span>
+                  <i class="bi text-muted ms-1" :class="expandedTxId === tx.id ? 'bi-chevron-up' : 'bi-chevron-down'" style="font-size:0.75rem" aria-hidden="true"></i>
                 </div>
               </div>
               <div class="d-flex align-items-center justify-content-between mt-1 text-muted" style="font-size:0.72rem">
@@ -314,17 +398,17 @@
       <div class="card-header">
         <div class="row g-2 align-items-end">
           <div class="col-md-3">
-            <input v-model="filters.search" class="form-control form-control-sm" :placeholder="$t('transactions.searchPlaceholder')" @input="debouncedFetch" />
+            <input v-model="filters.search" type="search" class="form-control form-control-sm" :aria-label="$t('transactions.searchPlaceholder')" :placeholder="$t('transactions.searchPlaceholder')" @input="debouncedFetch" />
           </div>
           <div class="col-md-2">
-            <select v-model="filters.type" class="form-select form-select-sm" @change="fetchData">
+            <select v-model="filters.type" class="form-select form-select-sm" :aria-label="$t('common.type')" @change="fetchData">
               <option value="">{{ $t('common.all') }} {{ $t('common.type') }}</option>
               <option value="income">{{ $t('common.income') }}</option>
               <option value="expense">{{ $t('common.expense') }}</option>
             </select>
           </div>
           <div class="col-md-2">
-            <select v-model="filters.category_id" class="form-select form-select-sm" @change="fetchData">
+            <select v-model="filters.category_id" class="form-select form-select-sm" :aria-label="$t('common.category')" @change="fetchData">
               <option value="">{{ $t('transactions.allCategories') }}</option>
               <optgroup :label="$t('common.income')" v-if="incomeCategories.length">
                 <option v-for="c in incomeCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
@@ -335,7 +419,7 @@
             </select>
           </div>
           <div class="col-md-2">
-            <select v-model="filters.member_id" class="form-select form-select-sm" @change="fetchData">
+            <select v-model="filters.member_id" class="form-select form-select-sm" :aria-label="$t('common.member')" @change="fetchData">
               <option value="">{{ $t('transactions.allMembers') }}</option>
               <template v-for="m in members" :key="m.id">
                 <option v-if="m.is_active || m.id === filters.member_id" :value="m.id">{{ m.name }}</option>
@@ -343,7 +427,7 @@
             </select>
           </div>
           <div class="col-md-2">
-            <select v-model="filters.account_id" class="form-select form-select-sm" @change="fetchData">
+            <select v-model="filters.account_id" class="form-select form-select-sm" :aria-label="$t('common.account')" @change="fetchData">
               <option value="">{{ $t('transactions.allAccounts') }}</option>
               <optgroup v-for="(group, type) in groupedAccounts" :key="type" :label="translateAccountType(type)">
                 <option v-for="a in group" :key="a.id" :value="a.id">{{ a.name }}</option>
@@ -351,13 +435,13 @@
             </select>
           </div>
           <div class="col-md-2">
-            <input v-model="filters.date_from" type="date" class="form-control form-control-sm" @change="fetchData" />
+            <input v-model="filters.date_from" type="date" class="form-control form-control-sm" aria-label="From date" @change="fetchData" />
           </div>
           <div class="col-md-2">
-            <input v-model="filters.date_to" type="date" class="form-control form-control-sm" @change="fetchData" />
+            <input v-model="filters.date_to" type="date" class="form-control form-control-sm" aria-label="To date" @change="fetchData" />
           </div>
           <div class="col-auto">
-            <select v-model="filters.per_page" class="form-select form-select-sm" @change="fetchData">
+            <select v-model="filters.per_page" class="form-select form-select-sm" aria-label="Rows per page" @change="fetchData">
               <option value="15">15 {{ localeStore.currentLocale === 'id' ? 'baris' : 'rows' }}</option>
               <option value="25">25 {{ localeStore.currentLocale === 'id' ? 'baris' : 'rows' }}</option>
               <option value="50">50 {{ localeStore.currentLocale === 'id' ? 'baris' : 'rows' }}</option>
@@ -365,7 +449,7 @@
             </select>
           </div>
           <div class="col-auto">
-            <button class="btn btn-sm btn-outline-secondary" @click="resetFilters"><i class="bi bi-x-lg"></i> {{ $t('transactions.clearFilters') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @click="resetFilters"><i class="bi bi-x-lg" aria-hidden="true"></i> {{ $t('transactions.clearFilters') }}</button>
           </div>
         </div>
       </div>
@@ -374,13 +458,23 @@
         <table class="table table-hover mb-0">
           <thead>
             <tr>
-              <th @click="sort('transaction_date')" style="cursor:pointer">{{ $t('common.date') }} <i class="bi bi-arrow-down-up small"></i></th>
+              <th>
+                <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold text-muted d-inline-flex align-items-center gap-1" style="font-size: inherit;" @click="sort('transaction_date')">
+                  <span>{{ $t('common.date') }}</span>
+                  <i class="bi bi-arrow-down-up small" aria-hidden="true"></i>
+                </button>
+              </th>
               <th>{{ $t('common.member') }}</th>
               <th>{{ $t('common.account') }}</th>
               <th>{{ $t('common.category') }}</th>
               <th>{{ $t('common.type') }}</th>
               <th>{{ localeStore.currentLocale === 'id' ? 'Modul' : 'Module' }}</th>
-              <th @click="sort('amount')" style="cursor:pointer">{{ $t('common.amount') }} <i class="bi bi-arrow-down-up small"></i></th>
+              <th>
+                <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold text-muted d-inline-flex align-items-center gap-1" style="font-size: inherit;" @click="sort('amount')">
+                  <span>{{ $t('common.amount') }}</span>
+                  <i class="bi bi-arrow-down-up small" aria-hidden="true"></i>
+                </button>
+              </th>
               <th>{{ $t('common.description') }}</th>
               <th>{{ $t('common.actions') }}</th>
             </tr>
@@ -403,21 +497,30 @@
                 <span class="badge" :class="'badge-' + tx.type">{{ $t('common.' + tx.type) }}</span>
               </td>
               <td>
-                <span class="badge bg-secondary bg-opacity-25 text-dark border">{{ getTransactionModule(tx) }}</span>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis border">{{ getTransactionModule(tx) }}</span>
               </td>
               <td class="fw-semibold" :class="getAmountClass(tx)">
                 {{ formatAmountWithSign(tx) }}
               </td>
               <td>
                 {{ tx.description || '-' }}
-                <span v-if="tx.receipt_url" class="ms-1 text-muted" style="cursor:pointer" :title="localeStore.currentLocale === 'id' ? 'Lihat struk' : 'View receipt'" @click="openReceiptLightbox(tx)">📎</span>
+                <button
+                  v-if="tx.receipt_url"
+                  type="button"
+                  class="btn btn-link btn-sm p-0 ms-1 align-baseline"
+                  :aria-label="localeStore.currentLocale === 'id' ? 'Lihat struk' : 'View receipt'"
+                  :title="localeStore.currentLocale === 'id' ? 'Lihat struk' : 'View receipt'"
+                  @click="openReceiptLightbox(tx)"
+                >
+                  <i class="bi bi-paperclip" aria-hidden="true"></i>
+                </button>
               </td>
               <td>
-                <div class="btn-group btn-group-sm">
-                  <button v-if="tx.shopping_plans && tx.shopping_plans.length" class="btn btn-outline-info" @click="goToShoppingDetail(tx.shopping_plans[0].id)" title="View Shopping Plan"><i class="bi bi-cart"></i></button>
-                  <button class="btn btn-outline-success" @click="openDuplicate(tx)" title="Duplicate" :disabled="getTransactionModule(tx) === 'Transfer' || getTransactionModule(tx) === 'Shopping List'"><i class="bi bi-copy"></i></button>
-                  <button class="btn btn-outline-primary" @click="openEdit(tx)" :title="$t('common.edit')" :disabled="getTransactionModule(tx) === 'Transfer'"><i class="bi bi-pencil"></i></button>
-                  <button class="btn btn-outline-danger" @click="confirmDelete(tx)" :title="$t('common.delete')"><i class="bi bi-trash"></i></button>
+                <div class="d-flex gap-1">
+                  <button v-if="tx.shopping_plans && tx.shopping_plans.length" type="button" class="btn btn-sm btn-outline-info" aria-label="View Shopping Plan" title="View Shopping Plan" @click="goToShoppingDetail(tx.shopping_plans[0].id)"><i class="bi bi-cart" aria-hidden="true"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-success" aria-label="Duplicate transaction" title="Duplicate" :disabled="getTransactionModule(tx) === 'Transfer' || getTransactionModule(tx) === 'Shopping List'" @click="openDuplicate(tx)"><i class="bi bi-copy" aria-hidden="true"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-primary" :aria-label="$t('common.edit')" :title="$t('common.edit')" :disabled="getTransactionModule(tx) === 'Transfer'" @click="openEdit(tx)"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" :aria-label="$t('common.delete')" :title="$t('common.delete')" @click="confirmDelete(tx)"><i class="bi bi-trash" aria-hidden="true"></i></button>
                 </div>
               </td>
             </tr>
@@ -428,16 +531,16 @@
       <!-- Pagination -->
       <div v-if="meta.last_page > 1" class="card-footer d-flex justify-content-between align-items-center">
         <small class="text-muted">Showing {{ meta.from }}-{{ meta.to }} of {{ meta.total }}</small>
-        <nav>
+        <nav aria-label="Transactions pagination">
           <ul class="pagination pagination-sm mb-0">
             <li class="page-item" :class="{ disabled: meta.current_page <= 1 }">
-              <a class="page-link" href="#" @click.prevent="goToPage(meta.current_page - 1)">‹</a>
+              <button type="button" class="page-link" aria-label="Previous page" :disabled="meta.current_page <= 1" @click="goToPage(meta.current_page - 1)">‹</button>
             </li>
             <li v-for="p in meta.last_page" :key="p" class="page-item" :class="{ active: p === meta.current_page }">
-              <a class="page-link" href="#" @click.prevent="goToPage(p)">{{ p }}</a>
+              <button type="button" class="page-link" @click="goToPage(p)">{{ p }}</button>
             </li>
             <li class="page-item" :class="{ disabled: meta.current_page >= meta.last_page }">
-              <a class="page-link" href="#" @click.prevent="goToPage(meta.current_page + 1)">›</a>
+              <button type="button" class="page-link" aria-label="Next page" :disabled="meta.current_page >= meta.last_page" @click="goToPage(meta.current_page + 1)">›</button>
             </li>
           </ul>
         </nav>
@@ -445,24 +548,23 @@
     </div>
 
     <!-- ===== Vue-Native: Create/Edit Modal ===== -->
-    <div v-if="showTxModal" class="vue-modal-backdrop" @mousedown.self="showTxModal = false">
+    <div v-if="showTxModal" class="vue-modal-backdrop" role="dialog" aria-modal="true" @mousedown.self="showTxModal = false">
       <div class="vue-modal">
         <div class="modal-header">
           <h5 class="modal-title">{{ editingId ? $t('transactions.editTransaction') : $t('transactions.addTransaction') }}</h5>
-          <button type="button" class="btn-close" @click="showTxModal = false"></button>
+          <button type="button" class="btn-close" :aria-label="$t('common.close')" @click="showTxModal = false"></button>
         </div>
         <form @submit.prevent="saveTransaction">
           <div class="modal-body">
-            <div v-if="formError" class="alert alert-danger small">{{ formError }}</div>
+            <div v-if="formError" class="alert alert-danger small" role="alert">{{ formError }}</div>
 
-            <!-- ✅ Duplicate detection warning -->
             <div v-if="possibleDuplicate" class="alert alert-warning d-flex align-items-start gap-2 small py-2 mb-3">
-              <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
+              <i class="bi bi-exclamation-triangle mt-1 flex-shrink-0" aria-hidden="true"></i>
               <div>
                 <strong>{{ localeStore.currentLocale === 'id' ? 'Kemungkinan duplikat' : 'Possible duplicate' }}</strong><br />
                 {{ localeStore.currentLocale === 'id'
-                  ? `Transaksi serupa sudah ada: ${possibleDuplicate.description} — ${possibleDuplicate.amount} pada ${possibleDuplicate.date}`
-                  : `A similar transaction already exists: ${possibleDuplicate.description} — ${possibleDuplicate.amount} on ${possibleDuplicate.date}` }}
+                  ? `Transaksi serupa sudah ada: ${possibleDuplicate.description} (${possibleDuplicate.amount}) pada ${possibleDuplicate.date}`
+                  : `A similar transaction already exists: ${possibleDuplicate.description} (${possibleDuplicate.amount}) on ${possibleDuplicate.date}` }}
               </div>
             </div>
 
@@ -556,29 +658,45 @@
 
             <!-- Receipt image preview (scanned or already saved) -->
             <div v-if="pendingReceiptFile || form.receipt_url" class="mb-3">
-              <label class="form-label"><i class="bi bi-image me-1"></i>{{ localeStore.currentLocale === 'id' ? 'Foto Struk' : 'Receipt Image' }}</label>
+              <span class="form-label d-block"><i class="bi bi-image me-1" aria-hidden="true"></i>{{ localeStore.currentLocale === 'id' ? 'Foto Struk' : 'Receipt Image' }}</span>
               <div class="d-flex align-items-center gap-3">
-                <img
+                <button
                   v-if="pendingReceiptPreview"
-                  :src="pendingReceiptPreview"
-                  alt="Receipt preview"
-                  class="rounded border"
-                  style="height:80px;width:60px;object-fit:cover;cursor:pointer"
+                  type="button"
+                  class="btn p-0 border-0 bg-transparent"
+                  aria-label="Enlarge receipt preview"
                   @click="receiptLightboxUrl = pendingReceiptPreview; showReceiptLightbox = true"
-                />
-                <img
+                >
+                  <img
+                    :src="pendingReceiptPreview"
+                    alt="Receipt preview"
+                    width="60"
+                    height="80"
+                    class="rounded border"
+                    style="height:80px;width:60px;object-fit:cover"
+                  />
+                </button>
+                <button
                   v-else-if="form.receipt_url && savedReceiptSignedUrl"
-                  :src="savedReceiptSignedUrl"
-                  alt="Receipt"
-                  class="rounded border"
-                  style="height:80px;width:60px;object-fit:cover;cursor:pointer"
+                  type="button"
+                  class="btn p-0 border-0 bg-transparent"
+                  aria-label="Enlarge saved receipt"
                   @click="receiptLightboxUrl = savedReceiptSignedUrl; showReceiptLightbox = true"
-                />
-                <div v-else class="text-muted small"><span class="spinner-border spinner-border-sm"></span> Loading...</div>
+                >
+                  <img
+                    :src="savedReceiptSignedUrl"
+                    alt="Saved receipt"
+                    width="60"
+                    height="80"
+                    class="rounded border"
+                    style="height:80px;width:60px;object-fit:cover"
+                  />
+                </button>
+                <div v-else class="text-muted small"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Loading...</div>
                 <div>
-                  <div class="small text-muted mb-1">{{ localeStore.currentLocale === 'id' ? 'Klik gambar untuk tampilkan penuh' : 'Click image to enlarge' }}</div>
+                  <div class="small text-muted mb-1">{{ localeStore.currentLocale === 'id' ? 'Pilih gambar untuk tampilkan penuh' : 'Select image to enlarge' }}</div>
                   <button type="button" class="btn btn-sm btn-outline-danger" @click="clearReceiptImage">
-                    <i class="bi bi-x-lg me-1"></i>{{ localeStore.currentLocale === 'id' ? 'Hapus Foto' : 'Remove Photo' }}
+                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>{{ localeStore.currentLocale === 'id' ? 'Hapus Foto' : 'Remove Photo' }}
                   </button>
                 </div>
               </div>
@@ -618,16 +736,16 @@
                   <div v-for="(item, idx) in scannedItems" :key="idx" class="p-1 mb-1 bg-white rounded border shadow-sm">
                     <div class="d-flex align-items-center gap-1">
                       <span class="badge bg-secondary px-1" style="font-size:0.68rem;">{{ idx + 1 }}</span>
-                      <input v-model="item.name" class="form-control form-control-sm border-0 fw-semibold" style="flex: 1; min-width: 0;" :placeholder="localeStore.currentLocale === 'id' ? 'Nama Item' : 'Item Name'" />
+                      <input v-model="item.name" class="form-control form-control-sm border-0 fw-semibold" style="flex: 1; min-width: 0;" :aria-label="`Item ${idx + 1} name`" :placeholder="localeStore.currentLocale === 'id' ? 'Nama Item' : 'Item Name'" />
                       <div class="input-group input-group-sm flex-shrink-0" style="width: 60px;">
-                        <input type="number" min="1" v-model.number="item.qty" class="form-control px-1 text-center" style="font-size:0.8rem;" title="Qty" />
+                        <input type="number" min="1" v-model.number="item.qty" class="form-control px-1 text-center" style="font-size:0.8rem;" :aria-label="`Item ${idx + 1} quantity`" title="Qty" />
                       </div>
                       <div class="input-group input-group-sm flex-shrink-0" style="width: 95px;">
                         <span class="input-group-text px-1 text-muted" style="font-size:0.68rem;">Rp</span>
-                        <input type="number" v-model.number="item.price" class="form-control px-1 text-end fw-bold text-primary" style="font-size:0.8rem;" placeholder="Harga" />
+                        <input type="number" v-model.number="item.price" class="form-control px-1 text-end fw-bold text-primary" style="font-size:0.8rem;" :aria-label="`Item ${idx + 1} price`" placeholder="Harga" />
                       </div>
-                      <button type="button" class="btn btn-sm btn-outline-danger border-0 p-1 flex-shrink-0" @click="scannedItems.splice(idx, 1)">
-                        <i class="bi bi-x-lg"></i>
+                      <button type="button" class="btn btn-sm btn-outline-danger p-1 flex-shrink-0" :aria-label="`Remove item ${idx + 1}`" @click="scannedItems.splice(idx, 1)">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
                       </button>
                     </div>
                     <div class="d-flex justify-content-between align-items-center px-1 mt-1 text-muted" style="font-size:0.7rem;">
@@ -663,11 +781,11 @@
     </div>
 
     <!-- ===== Vue-Native: Transfer Modal ===== -->
-    <div v-if="showTransferModal" class="vue-modal-backdrop" @mousedown.self="showTransferModal = false">
+    <div v-if="showTransferModal" class="vue-modal-backdrop" role="dialog" aria-modal="true" @mousedown.self="showTransferModal = false">
       <div class="vue-modal">
         <div class="modal-header">
           <h5 class="modal-title">{{ $t('common.transfer') }}</h5>
-          <button type="button" class="btn-close" @click="showTransferModal = false"></button>
+          <button type="button" class="btn-close" :aria-label="$t('common.close')" @click="showTransferModal = false"></button>
         </div>
         <form @submit.prevent="saveTransfer">
           <div class="modal-body">
@@ -721,11 +839,11 @@
     </div>
 
     <!-- ===== Vue-Native: Delete Confirm Modal ===== -->
-    <div v-if="showDeleteModal" class="vue-modal-backdrop" @mousedown.self="showDeleteModal = false">
+    <div v-if="showDeleteModal" class="vue-modal-backdrop" role="dialog" aria-modal="true" @mousedown.self="showDeleteModal = false">
       <div class="vue-modal" style="max-width:420px">
         <div class="modal-header border-0 pb-0">
-          <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-2"></i>{{ $t('common.delete') }} {{ $t('common.transaction') }}</h5>
-          <button type="button" class="btn-close" @click="showDeleteModal = false"></button>
+          <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>{{ $t('common.delete') }} {{ $t('common.transaction') }}</h5>
+          <button type="button" class="btn-close" :aria-label="$t('common.close')" @click="showDeleteModal = false"></button>
         </div>
         <div class="modal-body">
           <p class="mb-0">{{ $t('common.confirmDelete') }}</p>
@@ -741,13 +859,13 @@
     </div>
 
     <!-- ===== Budget Over-Budget Confirmation Modal ===== -->
-    <div v-if="showBudgetConfirm" class="vue-modal-backdrop" @mousedown.self="showBudgetConfirm = false">
+    <div v-if="showBudgetConfirm" class="vue-modal-backdrop" role="dialog" aria-modal="true" @mousedown.self="showBudgetConfirm = false">
       <div class="vue-modal" style="max-width:460px">
         <div class="modal-header border-0 pb-0">
           <h5 class="modal-title text-warning">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ $t('transactions.budgetLimit') }} {{ localeStore.currentLocale === 'id' ? 'Terlampaui' : 'Exceeded' }}
+            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>{{ $t('transactions.budgetLimit') }} {{ localeStore.currentLocale === 'id' ? 'Terlampaui' : 'Exceeded' }}
           </h5>
-          <button type="button" class="btn-close" @click="showBudgetConfirm = false"></button>
+          <button type="button" class="btn-close" :aria-label="$t('common.close')" @click="showBudgetConfirm = false"></button>
         </div>
         <div class="modal-body">
           <p class="mb-3">
@@ -785,13 +903,13 @@
   </div>
 
   <!-- ===== Receipt Image Lightbox ===== -->
-  <div v-if="showReceiptLightbox" class="vue-modal-backdrop" style="z-index:2000;background:rgba(0,0,0,0.92)" @mousedown.self="showReceiptLightbox = false">
+  <div v-if="showReceiptLightbox" class="vue-modal-backdrop" role="dialog" aria-modal="true" style="z-index:2000;background:rgba(0,0,0,0.92)" @mousedown.self="showReceiptLightbox = false">
     <div class="d-flex flex-column align-items-center justify-content-center h-100 position-relative p-3">
-      <button class="btn btn-outline-light btn-sm position-absolute top-0 end-0 m-3" @click="showReceiptLightbox = false">
-        <i class="bi bi-x-lg"></i>
+      <button type="button" class="btn btn-outline-light btn-sm btn-close-lightbox position-absolute top-0 end-0 m-3" :aria-label="$t('common.close')" @click="showReceiptLightbox = false">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
-      <img :src="receiptLightboxUrl" alt="Receipt" class="rounded shadow" style="max-width:90vw;max-height:85vh;object-fit:contain" />
-      <p class="text-white-50 small mt-2 mb-0">{{ localeStore.currentLocale === 'id' ? 'Klik di luar gambar untuk menutup' : 'Click outside to close' }}</p>
+      <img :src="receiptLightboxUrl" alt="Receipt image" width="600" height="800" class="rounded" style="max-width:90vw;max-height:85vh;width:auto;height:auto;object-fit:contain" />
+      <p class="text-white-50 small mt-2 mb-0">{{ localeStore.currentLocale === 'id' ? 'Klik di luar gambar atau tekan Escape untuk menutup' : 'Click outside or press Escape to close' }}</p>
     </div>
   </div>
 
@@ -820,6 +938,7 @@ import { useBudgetStore } from '../stores/budgets';
 import { useLocaleStore } from '../stores/locale';
 import { useAuthStore } from '../stores/auth';
 import { pushDispatcherService } from '../services/pushDispatcherService';
+import { whatsappService } from '../services/whatsappService';
 
 const transactions = ref([]);
 const meta = ref({});
@@ -827,6 +946,7 @@ const members = ref([]);
 const accounts = ref([]);
 const categories = ref([]);
 const loading = ref(false);
+const loadError = ref('');
 const saving = ref(false);
 const deleting = ref(false);
 const formError = ref('');
@@ -987,7 +1107,7 @@ function getCategoryIconClass(tx) {
     return 'bi bi-fuel-pump-fill text-danger';
   }
   if (name.includes('tagihan') || name.includes('bill') || name.includes('listrik') || name.includes('air') || name.includes('wifi') || name.includes('pulsa')) {
-    return 'bi bi-lightning-charge-fill text-warning';
+    return 'bi bi-receipt-cutoff text-warning';
   }
   if (name.includes('gaji') || name.includes('salary') || name.includes('bonus')) {
     return 'bi bi-cash-stack text-success';
@@ -1096,14 +1216,17 @@ function debouncedFetch() {
 
 async function fetchData() {
   loading.value = true;
+  loadError.value = '';
   try {
     const params = {};
     Object.entries(filters.value).forEach(([k, v]) => {
       if (v !== '' && v !== null) params[k] = v;
     });
     const { data } = await transactionService.list(params);
-    transactions.value = data.data;
+    transactions.value = data.data || [];
     meta.value = data.meta || {};
+  } catch (e) {
+    loadError.value = e.response?.data?.message || e.message || localeStore.t('common.error');
   } finally {
     loading.value = false;
   }
@@ -1386,7 +1509,7 @@ function openDuplicate(tx) {
   showTxModal.value = true;
 }
 
-// Called when user clicks Save button — runs budget pre-check for new expenses
+// Run budget pre-check before saving new expenses
 async function saveTransaction() {
   if (saving.value) return;
   saving.value = true;
@@ -1420,13 +1543,13 @@ async function saveTransaction() {
           wasBudgetExceeded.value = true;
           showBudgetConfirm.value = true;
           saving.value = false; // release lock to allow confirmation modal action
-          return; // Stop here — wait for user to confirm
+          return; // Wait for user to confirm before saving
         }
       }
-    } catch { /* ignore budget fetch errors — allow save */ }
+    } catch { /* ignore budget fetch errors and allow save */ }
   }
 
-  // No budget issue (or editing) — save directly
+  // Save directly when no budget issue applies
   await doSaveTransaction();
 }
 
@@ -1517,7 +1640,7 @@ async function doSaveTransaction() {
           pct: budgetConfirmData.value.pct || '100'
         },
         url: '/transactions'
-      }).catch(() => {}); // fire-and-forget — never interrupt WhatsApp alert
+      }).catch(() => {}); // fire-and-forget so WhatsApp alert is not blocked
       await sendBudgetAlertWhatsApp(budgetConfirmData.value);
       wasBudgetExceeded.value = false;
     }
@@ -1598,27 +1721,21 @@ async function sendBudgetAlertWhatsApp(alertData) {
     }
 
     const memberName = members.value.find(m => m.id === form.value.member_id)?.name || 'Someone';
+    const isId = localeStore.currentLocale === 'id';
 
-    const message = `🚨 *BUDGET ALERT* 🚨\n*========================*\n\nHi Family! 👋\n${memberName} just logged a new transaction that pushed the *${alertData.category}* category over budget!\n\n💸 *Added:* ${alertData.addingFmt}\n📊 *Total Spent:* ${alertData.totalFmt}\n⛔ *Monthly Limit:* ${alertData.limitFmt}\n\n*⚠️ You are currently at ${alertData.pct}% of this budget!*\n\n*------------------------*\nOpen the FamFin app to review this transaction!`;
+    const message = isId
+      ? `🚨 *PERINGATAN ANGGARAN* 🚨\n*========================*\n\nHalo Keluarga! 👋\n${memberName} baru saja mencatat transaksi yang membuat kategori *${alertData.category}* melebihi anggaran!\n\n💸 *Ditambahkan:* ${alertData.addingFmt}\n📊 *Total Terpakai:* ${alertData.totalFmt}\n⛔ *Batas Bulanan:* ${alertData.limitFmt}\n\n*⚠️ Pemakaian anggaran saat ini mencapai ${alertData.pct}%!*\n\n*------------------------*\nBuka aplikasi FamFin untuk meninjau transaksi ini!`
+      : `🚨 *BUDGET ALERT* 🚨\n*========================*\n\nHi Family! 👋\n${memberName} just logged a new transaction that pushed the *${alertData.category}* category over budget!\n\n💸 *Added:* ${alertData.addingFmt}\n📊 *Total Spent:* ${alertData.totalFmt}\n⛔ *Monthly Limit:* ${alertData.limitFmt}\n\n*⚠️ You are currently at ${alertData.pct}% of this budget!*\n\n*------------------------*\nOpen the FamFin app to review this transaction!`;
 
-    toast.info('Sending Budget Alert to WhatsApp Group...');
+    toast.info(isId ? 'Mengirim peringatan anggaran ke antrean WhatsApp Hermes...' : 'Queueing Budget Alert via Hermes WhatsApp...');
 
-    const response = await fetch('https://finance-family-3ac25ba9b522.herokuapp.com/api/notify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': import.meta.env.VITE_WA_API_KEY
-      },
-      body: JSON.stringify({
-        groupId: family.whatsapp_group_id,
-        message: message
-      })
+    await whatsappService.queueMessage({
+      eventType: 'budget_alert',
+      groupId: family.whatsapp_group_id,
+      message
     });
 
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Failed to send message');
-    
-    toast.success('Budget Alert Sent to WhatsApp! 🚀');
+    toast.success(isId ? 'Peringatan anggaran masuk antrean WhatsApp Hermes! 🚀' : 'Budget Alert queued for Hermes WhatsApp! 🚀');
   } catch (err) {
     console.error('WhatsApp Budget Alert Error:', err);
     toast.error(`WhatsApp Alert Error: ${err.message}`);
@@ -1627,22 +1744,31 @@ async function sendBudgetAlertWhatsApp(alertData) {
 
 
 const { startTour, startAutoTour } = useTour('transactions');
+const handleTxTour = () => startTour(transactionsTourSteps);
+
+function handleTxEscape(e) {
+  if (e.key === 'Escape' && showReceiptLightbox.value) {
+    showReceiptLightbox.value = false;
+  }
+}
 
 onMounted(async () => {
+  window.addEventListener('keydown', handleTxEscape);
   const [, memRes, accRes, catRes] = await Promise.all([
     fetchData(),
-    memberService.list(),
-    accountService.list(),
-    categoryService.list(),
+    memberService.list().catch(() => ({ data: { data: [] } })),
+    accountService.list().catch(() => ({ data: { data: [] } })),
+    categoryService.list().catch(() => ({ data: { data: [] } })),
   ]);
-  members.value = memRes.data.data;
-  accounts.value = accRes.data.data;
-  categories.value = catRes.data.data;
+  members.value = memRes.data.data || [];
+  accounts.value = accRes.data.data || [];
+  categories.value = catRes.data.data || [];
   startAutoTour(transactionsTourSteps);
-  window.addEventListener('start-transactions-tour', () => startTour(transactionsTourSteps));
+  window.addEventListener('start-transactions-tour', handleTxTour);
 });
 
 onUnmounted(() => {
-  window.removeEventListener('start-transactions-tour', () => startTour(transactionsTourSteps));
+  window.removeEventListener('keydown', handleTxEscape);
+  window.removeEventListener('start-transactions-tour', handleTxTour);
 });
 </script>

@@ -1,3 +1,61 @@
+# Tasks Checklist: Antislop UI Rewrite (December 2026)
+
+- [x] **1. Design Direction & Design System**
+  - [x] Create `DESIGN.md` defining Family Ledger Book palette, typography, dials (`ENERGY 2 / RHYTHM 2 / MOTION 1`), and decision log
+  - [x] Rewrite `frontend/src/style.css` tokens, light/dark Bootstrap bridge, `.ledger-total`, focus rings, and 44px touch targets
+  - [x] Verify WCAG AA contrast ratios via `antislop-human/contrast-check.py`
+
+- [x] **2. Full Vue UI Rewrite (51 `.vue` Files)**
+  - [x] Update `App.vue` (global `Escape` modal dismissal) and `DashboardLayout.vue` (skip link, initial badge, keyboard/ARIA)
+  - [x] Restyle 5 shared components (`AppToast`, `GoalNotificationModal`, `InstallPwa`, `PushNotificationToggle`, `SkeletonLoader`)
+  - [x] Restyle all 19 route pages (`Login`, `Register`, `Dashboard`, `Transactions`, `Accounts`, `Budgets`, `Categories`, `Goals`, `Members`, `Ai`, `Calendar`, `ProjectPockets`, `Recurring`, `Reports`, `Settings`, `Shopping`, `ShoppingDetail`, `Assets`, `Scheduler`, `Meals`, `IconsGem`)
+  - [x] Restyle 7 `components/assets/*`, 12 `components/scheduler/*`, and 5 `components/meals/*` modules
+
+- [x] **3. Copy, Comment & Repository Hygiene**
+  - [x] Clean all em dashes and decorative emojis from `frontend/src/locales/en.json`, `frontend/src/locales/id.json`, and `TransactionsPage.vue` comments
+  - [x] Delete 8 obsolete root patch scripts (`fix-brace.js`, `patch-*.js`) after verifying changes live in source
+  - [x] Confirm 0 remaining antislop tells via regex scan and valid JSON parsing
+
+- [x] **4. Verification, Documentation & Git**
+  - [x] Pass `npx vite build` (827 modules + PWA `dist/sw.js`)
+  - [x] Complete browser click-through verification across Desktop (`1440x900`), Tablet (`768x1024`), and Mobile (`375x812`) in light & dark themes and `EN`/`ID` locales with 0 console errors
+  - [x] Update `graphify update .`, archive plan, sync docs, create `docs/walkthrough_antislop_ui_rewrite.md`, and make clean incremental commits
+
+---
+
+# Tasks Checklist: Hermes WhatsApp 2-Way Integration (Local PC / Zero-Domain)
+
+- [x] **1. Phase 1: Discovery & Planning**
+  - [x] Inspect existing FamFin WhatsApp touchpoints (Vue pages, Supabase migrations, Web Push impact)
+  - [x] Inspect local Hermes v0.23.2 installation, Baileys bridge auth, Plugin API, and Gateway Hook API
+  - [x] Archive previous `implementation_plan.md` and publish combined plan
+
+- [x] **2. Phase 2: Database Migration (Supabase)**
+  - [x] Create `supabase/migrations/000041_whatsapp_outbox_queue.sql` (`whatsapp_outbox` table, strict family RLS, 24h TTL)
+  - [x] Add `service_role`-only RPCs (`claim_pending_whatsapp_outbox`, `complete_whatsapp_outbox`)
+  - [x] Upgrade `generate_summary_notifications()` to enqueue Weekly/Monthly summaries into `whatsapp_outbox`
+
+- [x] **3. Phase 3: Frontend Refactor (Vue 3)**
+  - [x] Create `frontend/src/services/whatsappService.js`
+  - [x] Refactor `ShoppingPage.vue`, `ShoppingDetailPage.vue`, and `TransactionsPage.vue` to use `whatsappService`
+  - [x] Update `SettingsPage.vue` with Hermes WhatsApp test button & recent delivery queue status
+  - [x] Add bilingual localization strings in `frontend/src/locales/en.json` and `id.json`
+
+- [x] **4. Phase 4: Hermes Agent Plugin, Gateway Hook & Skill**
+  - [x] Build `hermes/plugins/famfin/` (`plugin.yaml`, `__init__.py`, `supabase_client.py`, `tools.py`, `outbox_worker.py`)
+  - [x] Build `hermes/hooks/famfin-outbox/` (`HOOK.yaml`, `handler.py`) for automatic startup inside `hermes gateway`
+  - [x] Write `hermes/skills/famfin-whatsapp/SKILL.md` for natural 2-way ID/EN WhatsApp finance chat
+  - [x] Write `hermes/install-local.ps1` and `hermes/README.md`
+  - [x] Write and verify 13 Python unit tests (`hermes/plugins/famfin/tests/test_famfin_plugin.py`)
+
+- [x] **5. Phase 5: Verification, Local Install & Documentation**
+  - [x] Run `npm run build` in `frontend/` (verified clean production & PWA build)
+  - [x] Install plugin/hook/skill into `%LOCALAPPDATA%\hermes\` and patch `platform_toolsets.whatsapp`
+  - [x] Validate `plugin.yaml` and `HOOK.yaml` via Hermes v0.23.2 native loaders
+  - [x] Synchronize `docs/task.md`, `docs/implementation_plan.md`, write `docs/walkthrough_hermes_whatsapp_integration.md`, and update Graphify
+
+---
+
 # Tasks Checklist: Shopping Plan Quantity (Qty) & Unit Support
 
 - [x] **1. Database Schema & Migration**

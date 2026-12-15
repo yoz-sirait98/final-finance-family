@@ -1,41 +1,48 @@
 <template>
-  <div v-if="show" class="vue-modal-backdrop" @mousedown.self="close">
+  <div
+    v-if="show"
+    class="vue-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ai-recipe-modal-title"
+    @mousedown.self="close"
+  >
     <div class="vue-modal ai-modal-container">
       <!-- Modal Header -->
-      <div class="modal-header border-0 pb-2 ai-header">
+      <div class="modal-header border-bottom pb-3 ai-header">
         <div class="d-flex align-items-center gap-3">
-          <div class="ai-sparkle-avatar">
-            <i class="bi bi-stars"></i>
+          <div class="ai-chef-avatar" aria-hidden="true">
+            <i class="bi bi-journal-richtext"></i>
           </div>
           <div>
-            <h5 class="modal-title fw-bold mb-0 text-gradient">
-              {{ isId ? 'Masak Apa Dari Kulkas?' : 'Smart AI Chef & Recipe Lab' }}
-            </h5>
+            <h2 id="ai-recipe-modal-title" class="h5 modal-title fw-bold mb-0">
+              {{ isId ? 'Masak Apa Dari Kulkas?' : 'Pantry Recipe Generator' }}
+            </h2>
             <span class="text-muted small">
-              {{ isId ? 'Kreasikan menu lezat dari stok yang ada agar tidak mubazir' : 'Zero-waste recipe generator using your kitchen stock' }}
+              {{ isId ? 'Susun ide masakan dari stok dapur yang tersedia' : 'Create recipes from ingredients already in your kitchen' }}
             </span>
           </div>
         </div>
-        <button type="button" class="btn-close" @click="close"></button>
+        <button type="button" class="btn-close" aria-label="Close dialog" @click="close"></button>
       </div>
 
-      <div class="modal-body py-2">
+      <div class="modal-body py-3">
         <!-- Stock Snapshot Card -->
-        <div class="pantry-summary-card p-3 rounded-3 mb-3">
+        <div class="pantry-summary-card p-3 mb-3">
           <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-bold small text-muted text-uppercase">
-              <i class="bi bi-box-seam me-1"></i>
-              {{ isId ? 'Bahan Tersedia Saat Ini' : 'Available Ingredients' }}
+            <span class="fw-semibold small text-muted">
+              <i class="bi bi-box-seam me-1" aria-hidden="true"></i>
+              {{ isId ? 'Bahan tersedia saat ini' : 'Available ingredients' }}
             </span>
-            <span class="badge bg-primary-subtle text-primary">
-              {{ pantryItems.length }} {{ isId ? 'bahan terdeteksi' : 'items detected' }}
+            <span class="badge bg-primary-subtle text-primary tabular-nums">
+              {{ pantryItems.length }} {{ isId ? 'bahan tercatat' : 'items in stock' }}
             </span>
           </div>
 
           <div v-if="expiringSoonCount > 0" class="alert alert-warning py-1 px-2 mb-2 d-flex align-items-center gap-2 small">
-            <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+            <i class="bi bi-exclamation-triangle-fill text-warning" aria-hidden="true"></i>
             <span>
-              <strong>{{ expiringSoonCount }}</strong> {{ isId ? 'bahan mendekati batas kadaluarsa (< 4 hari)!' : 'items expiring soon (< 4 days)!' }}
+              <strong>{{ expiringSoonCount }}</strong> {{ isId ? 'bahan mendekati tanggal kedaluwarsa (< 4 hari)' : 'items expiring within 4 days' }}
             </span>
           </div>
 
@@ -56,19 +63,20 @@
 
         <!-- Preferences & Prompts -->
         <div class="mb-3">
-          <label class="form-label small fw-bold">
-            {{ isId ? 'Pilihan Kreasi Koki' : 'Chef Preferences' }}
-          </label>
-          <div class="d-flex flex-wrap gap-2 mb-2">
+          <span class="form-label small fw-bold d-block">
+            {{ isId ? 'Filter Gaya Masakan' : 'Recipe Style' }}
+          </span>
+          <div class="d-flex flex-wrap gap-2 mb-2" role="group" aria-label="Recipe style preferences">
             <button
               v-for="opt in preferenceOptions"
               :key="opt.id"
               type="button"
               class="btn btn-sm pref-chip-btn"
-              :class="{ 'btn-primary text-white': selectedPref === opt.id, 'btn-outline-secondary': selectedPref !== opt.id }"
+              :class="selectedPref === opt.id ? 'btn-primary' : 'btn-outline-secondary'"
+              :aria-pressed="selectedPref === opt.id"
               @click="selectedPref = opt.id"
             >
-              {{ opt.icon }} {{ isId ? opt.labelId : opt.labelEn }}
+              {{ isId ? opt.labelId : opt.labelEn }}
             </button>
           </div>
 
@@ -81,17 +89,21 @@
               id="prioritizeExpiringCheck"
             />
             <label class="form-check-label small fw-medium" for="prioritizeExpiringCheck">
-              <i class="bi bi-alarm text-warning me-1"></i>
-              {{ isId ? 'Fokus habiskan bahan yang segera kedaluwarsa lebih dulu' : 'Prioritize ingredients nearing expiration date' }}
+              <i class="bi bi-alarm text-warning me-1" aria-hidden="true"></i>
+              {{ isId ? 'Utamakan bahan yang mendekati kedaluwarsa' : 'Prioritize ingredients nearing expiration date' }}
             </label>
           </div>
 
           <!-- Custom note -->
+          <label for="ai-recipe-custom-notes" class="visually-hidden">
+            {{ isId ? 'Catatan masakan khusus' : 'Special cooking requests' }}
+          </label>
           <input
+            id="ai-recipe-custom-notes"
             v-model="customNotes"
             type="text"
             class="form-control form-control-sm"
-            :placeholder="isId ? 'Catatan khusus (misal: kurangi santan, manis gurih, untuk 4 porsi)...' : 'Special requests (e.g. kid-friendly, under 20 mins, high protein)...'"
+            :placeholder="isId ? 'Catatan khusus (misal: kurangi santan, manis gurih, untuk 4 porsi)...' : 'Special requests (kid-friendly, under 20 mins, high protein)...'"
           />
         </div>
 
@@ -99,30 +111,30 @@
         <div class="d-grid mb-3">
           <button
             type="button"
-            class="btn btn-primary btn-generate py-2 fw-bold d-flex align-items-center justify-content-center gap-2"
+            class="btn btn-primary py-2 fw-semibold d-flex align-items-center justify-content-center gap-2"
             :disabled="generating"
             @click="generateRecipes"
           >
-            <span v-if="generating" class="spinner-border spinner-border-sm"></span>
-            <i v-else class="bi bi-magic"></i>
-            <span>{{ generating ? (isId ? 'Koki AI Sedang Meracik...' : 'Chef AI is Cooking...') : (isId ? 'Kreasikan 3 Ide Resep Ajaib' : 'Generate 3 Magic Recipes') }}</span>
+            <span v-if="generating" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <i v-else class="bi bi-egg-fried" aria-hidden="true"></i>
+            <span>{{ generating ? (isId ? 'Menyusun ide resep...' : 'Drafting recipes...') : (isId ? 'Susun 3 Ide Resep' : 'Suggest 3 Recipes') }}</span>
           </button>
         </div>
 
         <!-- Generated Recipes Output -->
         <div v-if="generatedRecipes.length > 0" class="recipes-result-container d-flex flex-column gap-3 mb-2">
           <div class="d-flex justify-content-between align-items-center">
-            <h6 class="fw-bold mb-0 text-success">
-              <i class="bi bi-check-circle-fill me-1"></i>
-              {{ isId ? 'Rekomendasi Menu Spesial Kulkasmu' : 'Tailored Recipes from Your Pantry' }}
-            </h6>
-            <span class="badge bg-success-subtle text-success">{{ generatedRecipes.length }} {{ isId ? 'Pilihan' : 'Options' }}</span>
+            <h3 class="h6 fw-bold mb-0 text-success">
+              <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>
+              {{ isId ? 'Rekomendasi Menu dari Stok Dapur' : 'Recipes Matched to Your Pantry' }}
+            </h3>
+            <span class="badge bg-success-subtle text-success tabular-nums">{{ generatedRecipes.length }} {{ isId ? 'pilihan' : 'options' }}</span>
           </div>
 
           <div
             v-for="(recipe, rIdx) in generatedRecipes"
             :key="rIdx"
-            class="recipe-card p-3 rounded-3 border"
+            class="recipe-card p-3"
           >
             <!-- Card Header -->
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
@@ -131,18 +143,18 @@
                   <span class="badge rounded-pill" :class="getCategoryBadgeClass(recipe.category)">
                     {{ getCategoryLabel(recipe.category) }}
                   </span>
-                  <span class="badge bg-secondary-subtle text-muted">
+                  <span class="badge bg-secondary-subtle text-muted text-capitalize">
                     {{ recipe.difficulty || 'easy' }}
                   </span>
                 </div>
-                <h5 class="fw-bold mb-1 recipe-title">{{ recipe.name }}</h5>
+                <h4 class="h6 fw-bold mb-1 recipe-title">{{ recipe.name }}</h4>
                 <p class="text-muted small mb-0">{{ recipe.description }}</p>
               </div>
-              <div class="text-end text-nowrap time-badge p-2 rounded text-center">
+              <div class="text-end text-nowrap time-badge p-2 text-center tabular-nums">
                 <div class="fw-bold small">
-                  <i class="bi bi-stopwatch text-warning me-1"></i>{{ (recipe.prep_time_minutes || 10) + (recipe.cook_time_minutes || 15) }}m
+                  <i class="bi bi-stopwatch text-warning me-1" aria-hidden="true"></i>{{ (recipe.prep_time_minutes || 10) + (recipe.cook_time_minutes || 15) }}m
                 </div>
-                <div class="text-muted" style="font-size: 0.7rem;">
+                <div class="text-muted" style="font-size: 0.72rem;">
                   {{ recipe.servings || 4 }} {{ isId ? 'porsi' : 'servings' }}
                 </div>
               </div>
@@ -151,7 +163,7 @@
             <!-- Ingredients breakdown -->
             <div class="mb-2">
               <span class="fw-bold small text-muted d-block mb-1">
-                {{ isId ? 'Bahan-Bahan:' : 'Ingredients:' }}
+                {{ isId ? 'Bahan-bahan:' : 'Ingredients:' }}
               </span>
               <div class="d-flex flex-wrap gap-1">
                 <span
@@ -160,7 +172,7 @@
                   class="badge recipe-ing-pill"
                   :class="ing.in_pantry !== false ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'"
                 >
-                  <i class="bi" :class="ing.in_pantry !== false ? 'bi-check2' : 'bi-cart-plus'"></i>
+                  <i class="bi me-1" :class="ing.in_pantry !== false ? 'bi-check2' : 'bi-cart-plus'" aria-hidden="true"></i>
                   {{ ing.name }} <span class="opacity-75">({{ ing.quantity }} {{ ing.unit }})</span>
                 </span>
               </div>
@@ -171,20 +183,21 @@
               <button
                 type="button"
                 class="btn-toggle-steps small fw-semibold d-inline-flex align-items-center gap-1"
+                :aria-expanded="!!recipe._showSteps"
                 @click="recipe._showSteps = !recipe._showSteps"
               >
-                <i class="bi" :class="recipe._showSteps ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                <i class="bi" :class="recipe._showSteps ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i>
                 <span>{{ recipe._showSteps ? (isId ? 'Sembunyikan Cara Masak' : 'Hide Instructions') : (isId ? 'Lihat Langkah Memasak' : 'View Cooking Steps') }}</span>
               </button>
 
-              <div v-if="recipe._showSteps" class="steps-box p-3 mt-2 rounded-3 small">
+              <div v-if="recipe._showSteps" class="steps-box p-3 mt-2 small">
                 <ol class="mb-0 ps-3 steps-list">
                   <li v-for="(step, sIdx) in recipe.instructions" :key="sIdx" class="mb-2 step-item-text">
                     {{ step }}
                   </li>
                 </ol>
-                <div v-if="recipe.tips" class="mt-3 p-2 rounded-3 recipe-tips-box small">
-                  <i class="bi bi-lightbulb-fill me-1"></i><strong>Tips:</strong> {{ recipe.tips }}
+                <div v-if="recipe.tips" class="mt-3 p-2 recipe-tips-box small">
+                  <i class="bi bi-lightbulb-fill me-1" aria-hidden="true"></i><strong>Tips:</strong> {{ recipe.tips }}
                 </div>
               </div>
             </div>
@@ -196,7 +209,7 @@
                 class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
                 @click="scheduleRecipe(recipe)"
               >
-                <i class="bi bi-calendar-plus"></i>
+                <i class="bi bi-calendar-plus" aria-hidden="true"></i>
                 <span>{{ isId ? 'Jadwalkan Menu' : 'Add to Plan' }}</span>
               </button>
 
@@ -206,7 +219,7 @@
                 @click="saveToRecipeBox(recipe)"
                 :disabled="recipe._saved"
               >
-                <i class="bi" :class="recipe._saved ? 'bi-bookmark-check-fill text-success' : 'bi-bookmark-plus'"></i>
+                <i class="bi" :class="recipe._saved ? 'bi-bookmark-check-fill text-success' : 'bi-bookmark-plus'" aria-hidden="true"></i>
                 <span>{{ recipe._saved ? (isId ? 'Tersimpan' : 'Saved') : (isId ? 'Simpan Resep' : 'Save Recipe') }}</span>
               </button>
 
@@ -216,7 +229,7 @@
                 class="btn btn-sm btn-outline-warning d-flex align-items-center gap-1 ms-auto"
                 @click="openExportToShopping(recipe)"
               >
-                <i class="bi bi-cart-plus"></i>
+                <i class="bi bi-cart-plus" aria-hidden="true"></i>
                 <span>{{ isId ? 'Beli Bahan Kurang' : 'Shop Missing' }}</span>
               </button>
             </div>
@@ -225,7 +238,7 @@
       </div>
 
       <div class="modal-footer border-0 pt-0">
-        <button type="button" class="btn btn-secondary px-3" @click="close">
+        <button type="button" class="btn btn-outline-secondary px-3" @click="close">
           {{ isId ? 'Tutup' : 'Close' }}
         </button>
       </div>
@@ -257,11 +270,11 @@ const selectedPref = ref('all');
 const generatedRecipes = ref([]);
 
 const preferenceOptions = [
-  { id: 'all', labelId: 'Semua Selera', labelEn: 'All-Round', icon: '🍽️' },
-  { id: 'quick', labelId: 'Cepat & Praktis', labelEn: 'Under 20m', icon: '⚡' },
-  { id: 'healthy', labelId: 'Sehat & Segar', labelEn: 'Healthy Veg', icon: '🥗' },
-  { id: 'kids', labelId: 'Favorit Anak', labelEn: 'Kids Friendly', icon: '👶' },
-  { id: 'budget', labelId: 'Hemat Pengeluaran', labelEn: 'Budget Saver', icon: '💰' }
+  { id: 'all', labelId: 'Semua Selera', labelEn: 'All-Round' },
+  { id: 'quick', labelId: 'Cepat (< 20m)', labelEn: 'Under 20m' },
+  { id: 'healthy', labelId: 'Sayur & Segar', labelEn: 'Vegetable Focus' },
+  { id: 'kids', labelId: 'Ramah Anak', labelEn: 'Kid-Friendly' },
+  { id: 'budget', labelId: 'Hemat Biaya', labelEn: 'Low Cost' }
 ];
 
 const previewItems = computed(() => props.pantryItems.slice(0, 8));
@@ -339,7 +352,7 @@ function getCategoryLabel(cat) {
       default: return 'Camilan';
     }
   }
-  return cat ? cat.toUpperCase() : 'MEAL';
+  return cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : 'Meal';
 }
 
 function hasMissingIngredients(recipe) {
@@ -372,34 +385,26 @@ function close() {
 }
 
 .ai-header {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
+  background: var(--surface-2);
 }
 
-.ai-sparkle-avatar {
+.ai-chef-avatar {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #ffffff;
+  border-radius: var(--radius-control);
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.35);
-}
-
-.text-gradient {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-size: 1.3rem;
 }
 
 .pantry-summary-card {
-  background: var(--input-bg);
-  border: 1px solid var(--card-border);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
 }
 
 .pantry-pill {
@@ -408,113 +413,83 @@ function close() {
   padding: 4px 8px;
 }
 
-.btn-generate {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.btn-generate:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.45);
-}
-
 .recipe-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(10px);
-  border-color: var(--card-border) !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  transition: border-color 0.15s ease;
 }
 
 .recipe-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--card-shadow-hover);
+  border-color: var(--brand);
 }
 
 .recipe-title {
-  color: var(--text-color);
+  color: var(--ink);
 }
 
 .time-badge {
-  background: var(--input-bg);
-  border: 1px solid var(--card-border);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
 }
 
 .recipe-ing-pill {
   font-size: 0.75rem;
-  padding: 3px 6px;
+  padding: 3px 8px;
   font-weight: 500;
 }
 
 .btn-toggle-steps {
   background: transparent;
   border: none;
-  color: var(--primary-color, #667eea);
-  padding: 4px 0;
+  color: var(--brand);
+  padding: 6px 0;
   cursor: pointer;
   font-size: 0.85rem;
-  transition: all 0.2s ease;
 }
 
 .btn-toggle-steps:hover {
-  color: var(--primary-hover, #764ba2);
+  color: var(--brand-hover);
   text-decoration: underline;
 }
 
-[data-theme="dark"] .btn-toggle-steps {
-  color: #a78bfa !important;
-}
-
-[data-theme="dark"] .btn-toggle-steps:hover {
-  color: #c4b5fd !important;
-}
-
 .steps-box {
-  background: var(--input-bg);
-  border: 1px solid var(--card-border);
-  color: var(--text-color) !important;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink);
   line-height: 1.6;
 }
 
-.steps-list {
-  color: var(--text-color) !important;
-}
-
+.steps-list,
 .step-item-text {
-  color: var(--text-color) !important;
+  color: var(--ink);
 }
 
 .step-item-text::marker {
-  color: #667eea;
+  color: var(--brand);
   font-weight: 700;
 }
 
-[data-theme="dark"] .step-item-text::marker {
-  color: #a78bfa;
-}
-
 .recipe-tips-box {
-  background: rgba(14, 165, 233, 0.1);
-  border: 1px solid rgba(14, 165, 233, 0.25);
-  color: #0369a1;
-}
-
-[data-theme="dark"] .recipe-tips-box {
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #7dd3fc !important;
+  background: var(--brand-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink);
 }
 
 @media (max-width: 576px) {
   .pref-chip-btn {
-    font-size: 0.75rem;
-    padding: 0.3rem 0.6rem;
+    font-size: 0.78rem;
+    min-height: 38px;
+    padding: 0.35rem 0.7rem;
   }
 
   .recipe-card .btn-sm {
-    font-size: 0.78rem;
-    padding: 0.35rem 0.6rem;
+    font-size: 0.8rem;
+    min-height: 38px;
+    padding: 0.35rem 0.65rem;
   }
 }
 </style>

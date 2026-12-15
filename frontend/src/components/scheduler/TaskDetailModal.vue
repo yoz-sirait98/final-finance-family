@@ -1,75 +1,88 @@
 <template>
-  <div v-if="isOpen && task" class="modal-backdrop-custom" @click.self="$emit('close')">
+  <div
+    v-if="isOpen && task"
+    class="modal-backdrop-custom"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="task-detail-modal-title"
+    @click.self="$emit('close')"
+  >
     <div class="modal-dialog-custom">
       <div class="modal-content-custom">
         <!-- Header -->
         <div class="modal-header-custom d-flex justify-content-between align-items-center">
           <div class="d-flex align-items-center gap-2">
-            <span class="badge" :class="priorityBadgeClass">
+            <span class="badge text-capitalize" :class="priorityBadgeClass">
               {{ task.priority }}
             </span>
             <span v-if="task.status === 'completed'" class="badge bg-success-subtle text-success">
-              <i class="bi bi-check-circle me-1"></i> Completed
+              <i class="bi bi-check-circle me-1" aria-hidden="true"></i> Completed
             </span>
           </div>
-          <button class="btn-close-custom" @click="$emit('close')">
-            <i class="bi bi-x-lg"></i>
+          <button type="button" class="btn-close-custom" aria-label="Close dialog" @click="$emit('close')">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
 
         <!-- Body -->
         <div class="modal-body-custom">
-          <h4
-            class="task-detail-title mb-2"
+          <h2
+            id="task-detail-modal-title"
+            class="h4 task-detail-title mb-2"
             :class="{ 'text-decoration-line-through text-muted': task.status === 'completed' }"
           >
             {{ task.title }}
-          </h4>
+          </h2>
 
-          <p v-if="task.description" class="task-detail-desc text-muted mb-4 whitespace-pre-wrap">
+          <p v-if="task.description" class="task-detail-desc text-muted mb-4">
             {{ task.description }}
           </p>
 
           <!-- Detail List -->
           <div class="list-group list-group-flush mb-4 rounded-3 border">
             <!-- Date & Time -->
-            <div class="list-group-item d-flex align-items-center justify-content-between py-2.5">
-              <span class="text-muted small"><i class="bi bi-calendar3 me-2"></i>Date & Time</span>
-              <span class="fw-semibold small">
+            <div class="list-group-item d-flex align-items-center justify-content-between py-2">
+              <span class="text-muted small"><i class="bi bi-calendar3 me-2" aria-hidden="true"></i>Date & Time</span>
+              <span class="fw-semibold small tabular-nums">
                 {{ formattedDate }}
-                <template v-if="task.is_all_day"> (All Day)</template>
+                <template v-if="task.is_all_day"> (All day)</template>
                 <template v-else-if="task.start_time"> at {{ task.start_time }}</template>
               </span>
             </div>
 
             <!-- Category -->
-            <div v-if="task.category" class="list-group-item d-flex align-items-center justify-content-between py-2.5">
-              <span class="text-muted small"><i class="bi bi-tag me-2"></i>Category</span>
-              <span class="badge" :style="{ backgroundColor: task.category.color }">
+            <div v-if="task.category" class="list-group-item d-flex align-items-center justify-content-between py-2">
+              <span class="text-muted small"><i class="bi bi-tag me-2" aria-hidden="true"></i>Category</span>
+              <span class="d-inline-flex align-items-center gap-2 fw-semibold small">
+                <span
+                  class="cat-dot-detail"
+                  :style="{ backgroundColor: task.category.color }"
+                  aria-hidden="true"
+                ></span>
                 {{ task.category.name }}
               </span>
             </div>
 
             <!-- Assigned Member -->
-            <div v-if="assignedMember" class="list-group-item d-flex align-items-center justify-content-between py-2.5">
-              <span class="text-muted small"><i class="bi bi-person me-2"></i>Assigned To</span>
+            <div v-if="assignedMember" class="list-group-item d-flex align-items-center justify-content-between py-2">
+              <span class="text-muted small"><i class="bi bi-person me-2" aria-hidden="true"></i>Assigned To</span>
               <span class="badge bg-primary-subtle text-primary">
                 {{ assignedMember.name }} ({{ assignedMember.role }})
               </span>
             </div>
 
             <!-- Reminders -->
-            <div v-if="task.reminders && task.reminders.length > 0" class="list-group-item d-flex align-items-center justify-content-between py-2.5">
-              <span class="text-muted small"><i class="bi bi-bell me-2"></i>Reminder</span>
+            <div v-if="task.reminders && task.reminders.length > 0" class="list-group-item d-flex align-items-center justify-content-between py-2">
+              <span class="text-muted small"><i class="bi bi-bell me-2" aria-hidden="true"></i>Reminder</span>
               <span class="fw-semibold small text-warning">
                 {{ formatReminderText(task.reminders[0]) }}
               </span>
             </div>
 
             <!-- Google Calendar Link -->
-            <div v-if="task.external_provider === 'google' || task.external_event_link" class="list-group-item d-flex align-items-center justify-content-between py-2.5">
+            <div v-if="task.external_provider === 'google' || task.external_event_link" class="list-group-item d-flex align-items-center justify-content-between py-2">
               <span class="text-muted small">
-                <i class="bi bi-google me-2 text-primary"></i>Google Calendar
+                <i class="bi bi-google me-2 text-primary" aria-hidden="true"></i>Google Calendar
               </span>
               <a
                 :href="task.external_event_link || 'https://calendar.google.com'"
@@ -78,7 +91,7 @@
                 class="btn btn-sm btn-link p-0 text-decoration-none fw-semibold small d-flex align-items-center gap-1"
               >
                 <span>Open in Google</span>
-                <i class="bi bi-box-arrow-up-right" style="font-size: 0.75rem;"></i>
+                <i class="bi bi-box-arrow-up-right" style="font-size: 0.75rem;" aria-hidden="true"></i>
               </a>
             </div>
           </div>
@@ -92,9 +105,8 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn-outline-secondary btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
-                title="Add to Google Calendar directly in browser"
               >
-                <svg viewBox="0 0 24 24" width="13" height="13">
+                <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
                   <path fill="#EA4335" d="M12 5c1.54 0 2.93.57 4.02 1.5l3.01-3.01C17.2 1.77 14.77 1 12 1 7.42 1 3.53 3.59 1.63 7.36l3.66 2.84C6.18 7.35 8.84 5 12 5z" />
                   <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.16-2 3.71-4.94 3.71-8.7z" />
                   <path fill="#FBBC05" d="M5.29 14.8c-.24-.72-.38-1.49-.38-2.3s.14-1.58.38-2.3L1.63 7.36C.59 9.44 0 11.66 0 14s.59 4.56 1.63 6.64l3.66-2.84z" />
@@ -106,29 +118,29 @@
                 type="button"
                 class="btn btn-outline-secondary btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
                 @click="downloadIcs"
-                title="Download .ics for Outlook, Apple Calendar, or Google Calendar"
               >
-                <i class="bi bi-file-earmark-arrow-down text-primary"></i>
+                <i class="bi bi-file-earmark-arrow-down text-primary" aria-hidden="true"></i>
                 <span>Download .ics</span>
               </button>
             </div>
 
             <!-- Toggle Complete Button -->
             <button
-              class="btn btn-lg w-100 fw-bold"
+              type="button"
+              class="btn btn-lg w-100 fw-semibold"
               :class="task.status === 'completed' ? 'btn-outline-secondary' : 'btn-success'"
               @click="$emit('toggle-status', task)"
             >
-              <i class="bi" :class="task.status === 'completed' ? 'bi-arrow-counterclockwise me-1' : 'bi-check2-circle me-1'"></i>
+              <i class="bi" :class="task.status === 'completed' ? 'bi-arrow-counterclockwise me-1' : 'bi-check2-circle me-1'" aria-hidden="true"></i>
               {{ task.status === 'completed' ? 'Mark Incomplete' : 'Mark as Completed' }}
             </button>
 
             <div class="d-flex gap-2">
-              <button class="btn btn-outline-primary flex-fill" @click="$emit('edit', task)">
-                <i class="bi bi-pencil me-1"></i> Edit Task
+              <button type="button" class="btn btn-outline-primary flex-fill" @click="$emit('edit', task)">
+                <i class="bi bi-pencil me-1" aria-hidden="true"></i> Edit Task
               </button>
-              <button class="btn btn-outline-danger flex-fill" @click="handleDelete">
-                <i class="bi bi-trash me-1"></i> Delete
+              <button type="button" class="btn btn-outline-danger flex-fill" @click="handleDelete">
+                <i class="bi bi-trash me-1" aria-hidden="true"></i> Delete
               </button>
             </div>
           </div>
@@ -218,8 +230,7 @@ function handleDelete() {
   position: fixed;
   inset: 0;
   z-index: 1050;
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(4px);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -232,25 +243,32 @@ function handleDelete() {
 }
 
 .modal-content-custom {
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   overflow: hidden;
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-pop);
 }
 
 .modal-header-custom {
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  padding: 1.15rem 1.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .btn-close-custom {
   background: transparent;
   border: none;
   font-size: 1.1rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--muted);
   cursor: pointer;
-  padding: 0.25rem;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: var(--radius-control);
+}
+
+.btn-close-custom:hover {
+  color: var(--ink);
+  background: var(--surface-2);
 }
 
 .modal-body-custom {
@@ -259,7 +277,7 @@ function handleDelete() {
 
 .task-detail-title {
   font-weight: 700;
-  color: var(--text-primary, #1e293b);
+  color: var(--ink);
   line-height: 1.3;
 }
 
@@ -267,5 +285,11 @@ function handleDelete() {
   font-size: 0.92rem;
   line-height: 1.5;
   white-space: pre-line;
+}
+
+.cat-dot-detail {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 </style>

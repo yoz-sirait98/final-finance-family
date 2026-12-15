@@ -25,18 +25,18 @@
     "semantic_hash": ""
   },
   "frontend/src/App.vue": {
-    "mtime": 1784608237.8042946,
-    "ast_hash": "23da38e6b3bdacc7a64ca5d8aa2d600f",
+    "mtime": 1797301609.4740393,
+    "ast_hash": "60cfa73dbe628f1473d854cdddcb1dea",
     "semantic_hash": ""
   },
   "frontend/src/components/AppToast.vue": {
-    "mtime": 1780644717.7471037,
-    "ast_hash": "8bd1cfb3dc909297bba6a78d8d48cfc5",
+    "mtime": 1797300402.6115034,
+    "ast_hash": "f6991c6cf2fa806589c4dd8179786179",
     "semantic_hash": ""
   },
   "frontend/src/components/GoalNotificationModal.vue": {
-    "mtime": 1780891690.5933585,
-    "ast_hash": "ec58133f1349118f8269aebcc7067ad6",
+    "mtime": 1797300402.9794793,
+    "ast_hash": "a09f100b4df99513ca4a38bac043ae23",
     "semantic_hash": ""
   },
   "frontend/src/composables/useDashboard.js": {
@@ -50,8 +50,8 @@
     "semantic_hash": ""
   },
   "frontend/src/layouts/DashboardLayout.vue": {
-    "mtime": 1791866400.294673,
-    "ast_hash": "eab62d16c24dba61387dc59ea314c3e6",
+    "mtime": 1797300116.9288988,
+    "ast_hash": "585e9f286ae49a008f7c10d61fca6816",
     "semantic_hash": ""
   },
   "frontend/src/lib/realtime.js": {
@@ -65,13 +65,13 @@
     "semantic_hash": ""
   },
   "frontend/src/locales/en.json": {
-    "mtime": 1791882567.2054253,
-    "ast_hash": "3b8bb72f45a8f2c844fbf68ae26d487e",
+    "mtime": 1797318983.250893,
+    "ast_hash": "b1bd16ff092f15f6c4fc83a4f21d2b8a",
     "semantic_hash": ""
   },
   "frontend/src/locales/id.json": {
-    "mtime": 1791882567.2054253,
-    "ast_hash": "6724cfad666c4be35e167734efcd0153",
+    "mtime": 1797318983.4546752,
+    "ast_hash": "0a552a45ee8fe23b75aa3ae4684a7273",
     "semantic_hash": ""
   },
   "frontend/src/main.js": {
@@ -80,68 +80,68 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/AccountsPage.vue": {
-    "mtime": 1791797478.0649922,
-    "ast_hash": "6e9d57bd30240520bb590566755ec4f5",
+    "mtime": 1797300348.1545446,
+    "ast_hash": "e11fb57cddfd2e8ae16369b9f3d82940",
     "semantic_hash": ""
   },
   "frontend/src/pages/BudgetsPage.vue": {
-    "mtime": 1791797662.4535012,
-    "ast_hash": "7fd0bc2bcffafaa7bdc6eafcb09a0240",
+    "mtime": 1797300348.275247,
+    "ast_hash": "de44ba7fde777b1abc5904537023d449",
     "semantic_hash": ""
   },
   "frontend/src/pages/CategoriesPage.vue": {
-    "mtime": 1791797517.9163184,
-    "ast_hash": "b19b81a10138fd02092ddbd88fa9a4d2",
+    "mtime": 1797300348.402964,
+    "ast_hash": "9b4e1243b2cfbe87aa3df1a56853dc9e",
     "semantic_hash": ""
   },
   "frontend/src/pages/DashboardPage.vue": {
-    "mtime": 1791866477.0879638,
-    "ast_hash": "b6bec47ece99ff2c472ddcff152a8680",
+    "mtime": 1797300348.038996,
+    "ast_hash": "42fedbc5c783723a5d1eb3ee26062de8",
     "semantic_hash": ""
   },
   "frontend/src/pages/GoalsPage.vue": {
-    "mtime": 1791797679.901114,
-    "ast_hash": "40df045ea4f25721e86767e38395610d",
+    "mtime": 1797300348.517728,
+    "ast_hash": "e1f0ed5839dea2b0ef44a1e46e405ab9",
     "semantic_hash": ""
   },
   "frontend/src/pages/IconsGemPage.vue": {
-    "mtime": 1781250621.288102,
-    "ast_hash": "7b8a66c3ff9a02ea61f10116c82517b4",
+    "mtime": 1797300347.730298,
+    "ast_hash": "112779560d80f85db44e002281e9aeb9",
     "semantic_hash": ""
   },
   "frontend/src/pages/LoginPage.vue": {
-    "mtime": 1791797984.5593581,
-    "ast_hash": "944094d9d5926654628c62d9b40aed9c",
+    "mtime": 1797300347.0297525,
+    "ast_hash": "3f0ffa09c0e4483b6ce9d780e490fe80",
     "semantic_hash": ""
   },
   "frontend/src/pages/MembersPage.vue": {
-    "mtime": 1791797918.7882214,
-    "ast_hash": "8ac5392bb7cdce05e99127eb0b089f50",
+    "mtime": 1797300348.6304598,
+    "ast_hash": "d877ddae97f296c7545045b713f6bd59",
     "semantic_hash": ""
   },
   "frontend/src/pages/RecurringPage.vue": {
-    "mtime": 1791797763.0534184,
-    "ast_hash": "24f736946f8c5e9fb47e51131a0c2dd8",
+    "mtime": 1797300643.3485146,
+    "ast_hash": "f151f97e500e25daf38a40b23278fc51",
     "semantic_hash": ""
   },
   "frontend/src/pages/RegisterPage.vue": {
-    "mtime": 1791797996.2256444,
-    "ast_hash": "b5a6b794b2338dd8ef7c7a29890031a8",
+    "mtime": 1797300347.406307,
+    "ast_hash": "0a91583c967a395eaa8080fbdd66a216",
     "semantic_hash": ""
   },
   "frontend/src/pages/ReportsPage.vue": {
-    "mtime": 1785393461.3863652,
-    "ast_hash": "faecd7d36a8b2cbcf142a3ce509157ab",
+    "mtime": 1797300822.2579525,
+    "ast_hash": "d6a100808371aa08b0402ff502b8d293",
     "semantic_hash": ""
   },
   "frontend/src/pages/SettingsPage.vue": {
-    "mtime": 1791797970.228074,
-    "ast_hash": "16289fbef25806b2a3315689efa813aa",
+    "mtime": 1797300822.7937102,
+    "ast_hash": "b13f3a89815f02b56955560c23dd5774",
     "semantic_hash": ""
   },
   "frontend/src/pages/TransactionsPage.vue": {
-    "mtime": 1791797437.385884,
-    "ast_hash": "c6a88e81084a7245bee15b0f997fa611",
+    "mtime": 1797318983.6578412,
+    "ast_hash": "8a3c62ab0bce74d941b27a2d27cc6afc",
     "semantic_hash": ""
   },
   "frontend/src/router/index.js": {
@@ -380,13 +380,13 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ShoppingPage.vue": {
-    "mtime": 1791797783.7869704,
-    "ast_hash": "f820837f4fe4e637442bd03b79289f5b",
+    "mtime": 1797300823.3618104,
+    "ast_hash": "c5173e97d86ac5e66828832b07e85d49",
     "semantic_hash": ""
   },
   "frontend/src/services/shoppingService.js": {
-    "mtime": 1780914814.8863099,
-    "ast_hash": "df29bfbd7a33b3b648e16e042da240e9",
+    "mtime": 1794277430.278117,
+    "ast_hash": "c9bd87ef219ad629c8c63ed26d363d51",
     "semantic_hash": ""
   },
   "supabase/migrations/000012_shopping_items.sql": {
@@ -395,8 +395,8 @@
     "semantic_hash": ""
   },
   "docs/implementation_plan.md": {
-    "mtime": 1791797384.3219197,
-    "ast_hash": "011fef92dd96d9c9ccd51e7889cc8c6a",
+    "mtime": 1797319674.981123,
+    "ast_hash": "9567ac6e31265601fe7ae7be5d20c34b",
     "semantic_hash": ""
   },
   "docs/supabase-setup-guide.md": {
@@ -405,8 +405,8 @@
     "semantic_hash": ""
   },
   "docs/task.md": {
-    "mtime": 1791866829.146055,
-    "ast_hash": "b20574f2279d3e5bdb2da236e33be330",
+    "mtime": 1797319675.141929,
+    "ast_hash": "44520e12daf5e3d83dfd6e1218f14922",
     "semantic_hash": ""
   },
   "docs/walkthrough_graphify.md": {
@@ -490,13 +490,13 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ShoppingDetailPage.vue": {
-    "mtime": 1791797870.0281022,
-    "ast_hash": "7c1a27333e9d7b236ab73acc68488046",
+    "mtime": 1797301063.5539134,
+    "ast_hash": "69463333ffc0ea9eb966321c52988f77",
     "semantic_hash": ""
   },
   "frontend/src/services/shoppingPlanService.js": {
-    "mtime": 1785837626.7720115,
-    "ast_hash": "b2a1dd6667b7b99dd2016e001b202fac",
+    "mtime": 1794277437.2188106,
+    "ast_hash": "90ec8623ddcf844e879971e6e30dcc0e",
     "semantic_hash": ""
   },
   "supabase/migrations/000013_shopping_plans_overhaul.sql": {
@@ -530,8 +530,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ProjectPocketsPage.vue": {
-    "mtime": 1791797712.532792,
-    "ast_hash": "bf474e2cc0a3d117a12d6948cf256874",
+    "mtime": 1797300642.8839622,
+    "ast_hash": "a1028433536cab0bc6fe166f7674b40e",
     "semantic_hash": ""
   },
   "supabase/migrations/000016_project_pockets_schema.sql": {
@@ -570,8 +570,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/AiPage.vue": {
-    "mtime": 1787131870.9963107,
-    "ast_hash": "42df8c8ebb004cf32d3d7c9269a3faf2",
+    "mtime": 1797300641.9554038,
+    "ast_hash": "7752f897f8cb92c99175b48bb118df39",
     "semantic_hash": ""
   },
   "frontend/src/services/aiService.js": {
@@ -600,8 +600,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/CalendarPage.vue": {
-    "mtime": 1784608237.8082888,
-    "ast_hash": "16f5380845d472cf6821343d29bc499f",
+    "mtime": 1797300642.4160204,
+    "ast_hash": "8e94e0d422d0a62fb63981aac075c558",
     "semantic_hash": ""
   },
   "frontend/src/services/storageService.js": {
@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/InstallPwa.vue": {
-    "mtime": 1784608237.8052888,
-    "ast_hash": "5f4dbd9041dc00ca20120b9c81f38cbe",
+    "mtime": 1797300403.3449056,
+    "ast_hash": "ebef5ffbade3ea7dbab1d6b7a21c8adc",
     "semantic_hash": ""
   },
   "supabase/migrations/000031_system_settings.sql": {
@@ -705,8 +705,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/SkeletonLoader.vue": {
-    "mtime": 1784608237.8052888,
-    "ast_hash": "789b0139e10b32ea5b7ced9052aba2f0",
+    "mtime": 1797300403.8994026,
+    "ast_hash": "11ff6eb85311999bc19c883b990b5f73",
     "semantic_hash": ""
   },
   "frontend/src/composables/useCountUp.js": {
@@ -790,8 +790,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/PushNotificationToggle.vue": {
-    "mtime": 1785393461.3803582,
-    "ast_hash": "bea3872379589a1ff8143f40bccf8314",
+    "mtime": 1797300403.7342172,
+    "ast_hash": "ed916ecb0f99d07663e3cb5565927ba4",
     "semantic_hash": ""
   },
   "frontend/src/services/pushDispatcherService.js": {
@@ -890,48 +890,48 @@
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/AgendaView.vue": {
-    "mtime": 1789973882.0635154,
-    "ast_hash": "859dca383d3b0a64c367d644fb8fcff4",
+    "mtime": 1797301611.946204,
+    "ast_hash": "7f5d0217311cd55a8eb569ebabf23cfb",
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/AlarmModal.vue": {
-    "mtime": 1789973830.914271,
-    "ast_hash": "d1e48cecedda2f2ad5dd278e714e7c14",
+    "mtime": 1797301612.1261835,
+    "ast_hash": "286ae28edd5dc1019daaa664436b4ca7",
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/CategoryManageModal.vue": {
-    "mtime": 1791798054.033252,
-    "ast_hash": "b75e160fc02eb6def0749a269b9d0292",
+    "mtime": 1797301612.2822158,
+    "ast_hash": "6be364d676f3a8f74d5d13d53ad04c31",
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/DayView.vue": {
-    "mtime": 1790130712.0325575,
-    "ast_hash": "65a2d7a1ed03f5611fc1316dd23bd24f",
+    "mtime": 1797301841.6523247,
+    "ast_hash": "8a2f8d2e9e943e8f4898bce032bd4019",
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/MonthView.vue": {
-    "mtime": 1789973872.7193847,
-    "ast_hash": "552f9ebb0d1dfcc11035c04d1e1d17fa",
+    "mtime": 1797301842.2784586,
+    "ast_hash": "45042aabe9a35d0053f8ae4668394590",
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/TaskCard.vue": {
-    "mtime": 1790130720.9793737,
-    "ast_hash": "198172702a845d1fbfb73fa0006f1de2",
+    "mtime": 1797301842.7886848,
+    "ast_hash": "0864ba19c7034fa171a3c1725dc6fee6",
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/TaskDetailModal.vue": {
-    "mtime": 1789975482.8835995,
-    "ast_hash": "a34cf099ce44379f7833efc36af5835c",
+    "mtime": 1797301843.0429704,
+    "ast_hash": "5be255a4ef4d5a6c4dc682c962039cba",
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/TaskFormModal.vue": {
-    "mtime": 1791798034.58177,
-    "ast_hash": "b20914f7f15e0ecdf0c764e653a67aec",
+    "mtime": 1797301843.295411,
+    "ast_hash": "2856f55bc1414dcbf562d182e3153364",
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/WeekView.vue": {
-    "mtime": 1789973864.4287553,
-    "ast_hash": "4a2705e8c2ddd45a859e25ec9c61a8f8",
+    "mtime": 1797301841.9031136,
+    "ast_hash": "3ca87d3a82abf87e78f7d7b482e4d642",
     "semantic_hash": ""
   },
   "frontend/src/db/categoryRepository.js": {
@@ -955,8 +955,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SchedulerPage.vue": {
-    "mtime": 1791798125.4228394,
-    "ast_hash": "b82ea292e38cf6b79a061e83dd07ea15",
+    "mtime": 1797301611.0118878,
+    "ast_hash": "5f08af93bee4ee86b03200b1b214ff36",
     "semantic_hash": ""
   },
   "frontend/src/services/scheduler/audioService.js": {
@@ -1010,13 +1010,13 @@
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/GoogleCalendarModal.vue": {
-    "mtime": 1789974931.2537074,
-    "ast_hash": "f2b788e24a6e28c869eaab035087c9ac",
+    "mtime": 1797301842.5332086,
+    "ast_hash": "b0ae44a0fb03e08f92f60eee8671ab94",
     "semantic_hash": ""
   },
   "frontend/src/components/scheduler/NotificationBanner.vue": {
-    "mtime": 1789975522.5464754,
-    "ast_hash": "6d362e4c69f4fc15dc3d3c7778a1f20f",
+    "mtime": 1797301612.4247298,
+    "ast_hash": "8e5c6f66ee9b5a5d867e5782ff45bfab",
     "semantic_hash": ""
   },
   "frontend/src/services/scheduler/googleCalendarService.js": {
@@ -1040,38 +1040,38 @@
     "semantic_hash": ""
   },
   "frontend/src/components/meals/AiRecipeModal.vue": {
-    "mtime": 1791798222.846709,
-    "ast_hash": "9f4162b9b21581a1245c94ff212a62f2",
+    "mtime": 1797302137.9542196,
+    "ast_hash": "b2702c34932212ef28f0ab07f4f96363",
     "semantic_hash": ""
   },
   "frontend/src/components/meals/ExportShoppingModal.vue": {
-    "mtime": 1791798209.3141377,
-    "ast_hash": "4de1e4fb90718a6216ec64eba9625b2d",
+    "mtime": 1797302138.239702,
+    "ast_hash": "8088f9d8c3f131ac2794cca056b82385",
     "semantic_hash": ""
   },
   "frontend/src/components/meals/MealPlanModal.vue": {
-    "mtime": 1791798195.1568549,
-    "ast_hash": "e4d7161d15d52f2c41d87364adfade56",
+    "mtime": 1797302138.5135832,
+    "ast_hash": "31e5573679a790ea7a3d6d28ac0f87ae",
     "semantic_hash": ""
   },
   "frontend/src/components/meals/PantryItemModal.vue": {
-    "mtime": 1791798160.839688,
-    "ast_hash": "2092a063ea23334cbd993d19dc449a68",
+    "mtime": 1797302138.9386327,
+    "ast_hash": "73ccebea33e0685645a8f11440729ec1",
     "semantic_hash": ""
   },
   "frontend/src/components/meals/RecipeDetailModal.vue": {
-    "mtime": 1790129866.3904283,
-    "ast_hash": "5e4320c242ad392d3789a0ab488f42db",
+    "mtime": 1797302139.3510222,
+    "ast_hash": "39e25a09d9ab930c89ed377dcb2023f4",
     "semantic_hash": ""
   },
   "frontend/src/pages/MealsPage.vue": {
-    "mtime": 1791884703.9173765,
-    "ast_hash": "57a80f12f55cf6e0472b5c5998261b65",
+    "mtime": 1797318983.0762563,
+    "ast_hash": "d4fcec2f371c35ef25394d002b02f307",
     "semantic_hash": ""
   },
   "frontend/src/services/mealPlanService.js": {
-    "mtime": 1790059531.223003,
-    "ast_hash": "5b06df34825139f138b8e2a43caaad51",
+    "mtime": 1794277448.724291,
+    "ast_hash": "7b119b5265324621b43513e93ea93ad2",
     "semantic_hash": ""
   },
   "frontend/src/services/pantryService.js": {
@@ -1140,43 +1140,43 @@
     "semantic_hash": ""
   },
   "frontend/src/components/assets/AssetCard.vue": {
-    "mtime": 1791866742.58577,
-    "ast_hash": "00d9368b1694a6954fd07fe100d32cf6",
+    "mtime": 1797301262.5945761,
+    "ast_hash": "bb7fcc0fccc34277e279106bf6dbe0fc",
     "semantic_hash": ""
   },
   "frontend/src/components/assets/AssetDetailModal.vue": {
-    "mtime": 1791866763.0479631,
-    "ast_hash": "d98e5f5008cac43ec0b48404e64898f5",
+    "mtime": 1797301262.8708484,
+    "ast_hash": "f41c5dad5905a470f550f52c2f3d2d52",
     "semantic_hash": ""
   },
   "frontend/src/components/assets/AssetFilterBar.vue": {
-    "mtime": 1791866728.019222,
-    "ast_hash": "40cb7388748f7e7565896a61c2457b5a",
+    "mtime": 1797301262.7331364,
+    "ast_hash": "a95a7a6e642679ebb620706f3187becd",
     "semantic_hash": ""
   },
   "frontend/src/components/assets/AssetModal.vue": {
-    "mtime": 1791866105.149069,
-    "ast_hash": "3e93dcb9c2ede75b46b8ad4d71e0d103",
+    "mtime": 1797301263.0289216,
+    "ast_hash": "22467606ef49e941f3faff348fa834e8",
     "semantic_hash": ""
   },
   "frontend/src/components/assets/MaintenanceLogModal.vue": {
-    "mtime": 1791882582.8361416,
-    "ast_hash": "2ea78ae7cb90e0a81ae5ad5cbf72e85d",
+    "mtime": 1797301263.1824174,
+    "ast_hash": "9bb65f7770e7b2aad9e0cc25cd187ff8",
     "semantic_hash": ""
   },
   "frontend/src/components/assets/MaintenanceScheduleModal.vue": {
-    "mtime": 1791866170.0953524,
-    "ast_hash": "3fb10db5710e838e34e67458a8370de0",
+    "mtime": 1797301263.311745,
+    "ast_hash": "3bd08a1ef7408e78ad743f401dd27355",
     "semantic_hash": ""
   },
   "frontend/src/components/assets/WarrantyModal.vue": {
-    "mtime": 1791866233.077693,
-    "ast_hash": "6f9f10e421da67a6ce912583655f0da6",
+    "mtime": 1797301263.4432828,
+    "ast_hash": "a9258ba61cc7f4a528e563dc909e4f53",
     "semantic_hash": ""
   },
   "frontend/src/pages/AssetsPage.vue": {
-    "mtime": 1791866715.700792,
-    "ast_hash": "f2da8b6bc6f7089e99f5dcb577c3943d",
+    "mtime": 1797301313.2304583,
+    "ast_hash": "5db26771adaca4eddac729c83c9e9ea6",
     "semantic_hash": ""
   },
   "frontend/src/services/assetService.js": {
@@ -1197,6 +1197,36 @@
   "docs/walkthrough_household_assets_and_maintenance.md": {
     "mtime": 1791866643.5740688,
     "ast_hash": "d1498729b47cf7ab2630db93bcf30575",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/000040_add_qty_and_unit_to_shopping_items.sql": {
+    "mtime": 1794277399.0303638,
+    "ast_hash": "11db16e5dab4fecd063348c0aa45c43b",
+    "semantic_hash": ""
+  },
+  "docs/walkthrough_shopping_item_qty.md": {
+    "mtime": 1794277699.726803,
+    "ast_hash": "81f4fc69498baa4e6d6faf1071ca9583",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/whatsappService.js": {
+    "mtime": 1795146754.559487,
+    "ast_hash": "1fcd3358fb2f1d7f96f730207bd0e994",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/000041_whatsapp_outbox_queue.sql": {
+    "mtime": 1795146705.3046944,
+    "ast_hash": "81dfc7cb77f45837cf29e5977c8290f2",
+    "semantic_hash": ""
+  },
+  "docs/walkthrough_hermes_whatsapp_integration.md": {
+    "mtime": 1795148170.39932,
+    "ast_hash": "8f07586f03e05821d0a778ca338c2bfb",
+    "semantic_hash": ""
+  },
+  "docs/walkthrough_antislop_ui_rewrite.md": {
+    "mtime": 1797319675.6343453,
+    "ast_hash": "4423e49fc41c56dd4e53ab2239715e1b",
     "semantic_hash": ""
   }
 }

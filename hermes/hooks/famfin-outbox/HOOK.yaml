@@ -1,0 +1,4 @@
+name: famfin-outbox
+description: Start the Final Finance Family (FamFin) Supabase whatsapp_outbox delivery worker when Hermes Gateway boots.
+events:
+  - gateway:startup

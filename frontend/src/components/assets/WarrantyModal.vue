@@ -1,5 +1,5 @@
 <template>
-  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background-color: rgba(16, 19, 23, 0.5);" @mousedown.self="$emit('close')">
     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
       <div class="modal-content custom-modal">
         <!-- Header -->
@@ -8,7 +8,7 @@
             <i class="bi bi-shield-check text-warning"></i>
             <span>{{ isEdit ? ($t('assets.editWarranty') || 'Ubah Garansi') : ($t('assets.addWarranty') || 'Tambah Kartu & Data Garansi') }}</span>
           </h5>
-          <button type="button" class="btn-close" @click="$emit('close')"></button>
+          <button type="button" class="btn-close" aria-label="Close" @click="$emit('close')"></button>
         </div>
 
         <!-- Body -->
@@ -130,14 +130,17 @@
               <div v-if="previewUrl || form.document_url" class="mt-2 position-relative d-inline-block">
                 <img
                   :src="previewUrl || form.document_url"
-                  alt="Warranty Document"
-                  class="rounded border object-fit-cover shadow-sm"
+                  alt="Warranty document preview"
+                  width="80"
+                  height="80"
+                  class="rounded border object-fit-cover"
                   style="width: 80px; height: 80px;"
                 />
                 <button
                   type="button"
                   class="btn btn-sm btn-danger position-absolute top-0 end-0 rounded-circle p-0"
-                  style="width: 20px; height: 20px; transform: translate(30%, -30%); line-height: 1;"
+                  style="width: 24px; height: 24px; min-height: 24px; transform: translate(30%, -30%); line-height: 1;"
+                  aria-label="Remove warranty document"
                   @click="clearImage"
                 >
                   &times;

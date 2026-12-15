@@ -1,5 +1,5 @@
 <template>
-  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background-color: rgba(16, 19, 23, 0.5);" @mousedown.self="$emit('close')">
     <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
       <div class="modal-content custom-modal">
         <!-- Header -->
@@ -27,7 +27,7 @@
               <i class="bi bi-pencil"></i>
               <span class="d-none d-sm-inline">{{ $t('common.edit') || 'Ubah' }}</span>
             </button>
-            <button type="button" class="btn-close" @click="$emit('close')"></button>
+            <button type="button" class="btn-close" aria-label="Close" @click="$emit('close')"></button>
           </div>
         </div>
 
@@ -38,7 +38,7 @@
             <div class="col-6 col-md-3">
               <div class="kpi-card p-3 rounded border">
                 <span class="text-muted small d-block mb-1">{{ $t('assets.estimatedValue') || 'Taksiran Nilai' }}</span>
-                <h6 class="fw-bold mb-0 text-success">Rp {{ formattedValuation }}</h6>
+                <h6 class="fw-bold mb-0 text-success"><span class="ledger-total">Rp {{ formattedValuation }}</span></h6>
               </div>
             </div>
             <div class="col-6 col-md-3">
@@ -112,7 +112,7 @@
             <div class="row g-4">
               <div v-if="resolvedImageUrl" class="col-12 col-md-5">
                 <div class="asset-preview-container rounded border overflow-hidden">
-                  <img :src="resolvedImageUrl" alt="Asset" class="w-100 object-fit-cover" style="max-height: 280px;" />
+                  <img :src="resolvedImageUrl" :alt="asset.name" width="420" height="280" class="w-100 object-fit-cover" style="max-height: 280px;" />
                 </div>
               </div>
               <div :class="resolvedImageUrl ? 'col-12 col-md-7' : 'col-12'">
@@ -228,10 +228,11 @@
 
                     <button
                       type="button"
-                      class="btn btn-sm text-danger p-0 border-0"
+                      class="btn btn-sm btn-outline-danger"
+                      aria-label="Delete warranty"
                       @click="$emit('delete-warranty', w.id)"
                     >
-                      <i class="bi bi-trash"></i>
+                      <i class="bi bi-trash" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
@@ -308,10 +309,11 @@
 
                     <button
                       type="button"
-                      class="btn btn-sm text-danger p-0 border-0 ms-auto"
+                      class="btn btn-sm btn-outline-danger ms-auto"
+                      aria-label="Delete schedule"
                       @click="$emit('delete-schedule', s.id)"
                     >
-                      <i class="bi bi-trash"></i>
+                      <i class="bi bi-trash" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
@@ -380,22 +382,24 @@
                       <span v-else class="text-muted small">-</span>
                     </td>
                     <td class="text-center">
-                      <div class="d-flex justify-content-center gap-2">
+                      <div class="d-flex justify-content-center gap-1">
                         <button
                           v-if="l.invoice_url"
                           type="button"
-                          class="btn btn-sm btn-outline-secondary p-1"
+                          class="btn btn-sm btn-outline-secondary"
+                          aria-label="View invoice"
                           title="Lihat Nota"
                           @click="viewDocument(l.invoice_url)"
                         >
-                          <i class="bi bi-receipt"></i>
+                          <i class="bi bi-receipt" aria-hidden="true"></i>
                         </button>
                         <button
                           type="button"
-                          class="btn btn-sm text-danger p-1 border-0"
+                          class="btn btn-sm btn-outline-danger"
+                          aria-label="Delete service log"
                           @click="$emit('delete-log', l.id)"
                         >
-                          <i class="bi bi-trash"></i>
+                          <i class="bi bi-trash" aria-hidden="true"></i>
                         </button>
                       </div>
                     </td>
@@ -626,8 +630,8 @@ function scheduleUrgencyLabel(s) {
 }
 
 .nav-tabs .nav-link.active {
-  color: var(--primary-color, #667eea);
-  border-bottom: 2px solid var(--primary-color, #667eea);
+  color: var(--brand);
+  border-bottom: 2px solid var(--brand);
   background: transparent;
 }
 </style>

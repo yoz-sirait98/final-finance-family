@@ -1,30 +1,45 @@
 <template>
   <div class="icons-gem-page fade-in">
-    <div class="page-header text-center mt-4">
-      <h2 class="fw-bold text-gradient"><i class="bi bi-gem text-primary me-2"></i> Hidden Gem: Icon Library</h2>
-      <p class="text-muted">Click any icon to copy its class name to your clipboard!</p>
-      
-      <div class="mx-auto mt-4" style="max-width: 400px;">
-        <input v-model="search" type="text" class="form-control form-control-lg text-center shadow-sm" placeholder="Search icons (e.g., bank, food, car)..." />
+    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+      <div>
+        <h4>Bootstrap Icon Reference</h4>
+        <p>Select any icon below to copy its class name for accounts or categories.</p>
+      </div>
+      <div style="min-width: 260px;">
+        <label for="iconSearchInput" class="form-label small mb-1">Filter icons</label>
+        <input
+          id="iconSearchInput"
+          v-model="search"
+          type="search"
+          class="form-control"
+          placeholder="e.g. bank, cart, house"
+        />
       </div>
     </div>
 
-    <div v-if="copied" class="alert alert-success text-center mx-auto mt-4 shadow-sm" style="max-width: 400px;">
-      <i class="bi bi-check-circle-fill me-2"></i> Copied <strong>{{ copied }}</strong> to clipboard!
+    <div v-if="copied" class="alert alert-success small py-2 px-3 mb-3" role="status">
+      <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+      Copied <strong>{{ copied }}</strong> to clipboard.
     </div>
 
-    <div class="row g-2 g-md-3 mt-4">
-      <div v-for="icon in filteredIcons" :key="icon" class="col-4 col-sm-3 col-md-2 col-lg-2">
-        <div class="stat-card text-center cursor-pointer icon-card p-2 p-md-3" @click="copyIcon(icon)">
-          <div class="mb-1 mb-md-2" style="font-size: 1.5rem; color: var(--primary-color);">
+    <div v-if="filteredIcons.length === 0" class="stat-card state-block">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <span>No icons match "{{ search }}".</span>
+    </div>
+
+    <div v-else class="row g-2 g-md-3">
+      <div v-for="icon in filteredIcons" :key="icon" class="col-4 col-sm-3 col-md-2">
+        <button
+          type="button"
+          class="stat-card icon-card w-100 text-center p-3"
+          :aria-label="`Copy icon class ${icon}`"
+          @click="copyIcon(icon)"
+        >
+          <div class="mb-2" style="font-size: 1.4rem; color: var(--brand);" aria-hidden="true">
             <i :class="icon"></i>
           </div>
-          <div class="text-muted font-monospace text-truncate" style="font-size: 0.7rem;" :title="icon">{{ icon }}</div>
-        </div>
-      </div>
-      
-      <div v-if="filteredIcons.length === 0" class="col-12 text-center text-muted py-5">
-        No icons found matching "{{ search }}"
+          <div class="text-muted text-truncate" style="font-size: 0.74rem;" :title="icon">{{ icon }}</div>
+        </button>
       </div>
     </div>
   </div>
@@ -36,18 +51,17 @@ import { ref, computed } from 'vue';
 const search = ref('');
 const copied = ref('');
 
-// A curated list of common/useful Bootstrap Icons for Finance Apps
 const allIcons = [
-  'bi-bank', 'bi-wallet', 'bi-wallet2', 'bi-cash', 'bi-cash-coin', 'bi-coin', 'bi-credit-card', 
+  'bi-bank', 'bi-wallet', 'bi-wallet2', 'bi-cash', 'bi-cash-coin', 'bi-coin', 'bi-credit-card',
   'bi-currency-dollar', 'bi-currency-euro', 'bi-currency-pound', 'bi-currency-yen', 'bi-currency-bitcoin',
   'bi-piggy-bank', 'bi-safe', 'bi-receipt', 'bi-cart', 'bi-cart-check', 'bi-basket', 'bi-bag',
   'bi-shop', 'bi-house', 'bi-house-door', 'bi-building', 'bi-car-front', 'bi-airplane', 'bi-bicycle',
   'bi-train-freight-front', 'bi-bus-front', 'bi-fuel-pump', 'bi-ev-station',
   'bi-cup-hot', 'bi-cup-straw', 'bi-egg-fried', 'bi-cake',
   'bi-controller', 'bi-dpad', 'bi-film', 'bi-music-note', 'bi-headphones', 'bi-ticket',
-  'bi-heart-pulse', 'bi-bandaid', 'bi-hospital', 'bi-prescription', 
+  'bi-heart-pulse', 'bi-bandaid', 'bi-hospital', 'bi-prescription',
   'bi-book', 'bi-mortarboard', 'bi-laptop', 'bi-phone', 'bi-tv', 'bi-smartwatch',
-  'bi-plug', 'bi-lightning-charge', 'bi-droplet', 'bi-fire', 'bi-wrench', 'bi-tools', 'bi-hammer',
+  'bi-plug', 'bi-droplet', 'bi-fire', 'bi-wrench', 'bi-tools', 'bi-hammer',
   'bi-scissors', 'bi-brush', 'bi-palette', 'bi-camera', 'bi-gift', 'bi-balloon', 'bi-tree', 'bi-flower1',
   'bi-airplane-engines', 'bi-briefcase', 'bi-clipboard', 'bi-file-earmark-text', 'bi-gear', 'bi-shield-lock',
   'bi-person', 'bi-people', 'bi-person-workspace', 'bi-send', 'bi-envelope'
@@ -67,16 +81,12 @@ function copyIcon(icon) {
 </script>
 
 <style scoped>
-.cursor-pointer { cursor: pointer; }
-.icon-card { transition: all 0.2s ease; border: 2px solid transparent; }
-.icon-card:hover { 
-  transform: translateY(-5px); 
-  box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
-  border-color: var(--primary-color); 
+.icon-card {
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.text-gradient { 
-  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); 
-  -webkit-background-clip: text; 
-  -webkit-text-fill-color: transparent; 
+
+.icon-card:hover {
+  background: var(--surface-2);
+  border-color: var(--brand);
 }
 </style>

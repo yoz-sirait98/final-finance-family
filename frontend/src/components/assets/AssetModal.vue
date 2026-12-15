@@ -1,5 +1,5 @@
 <template>
-  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background-color: rgba(16, 19, 23, 0.5);" @mousedown.self="$emit('close')">
     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
       <div class="modal-content custom-modal">
         <!-- Header -->
@@ -8,7 +8,7 @@
             <i :class="isEdit ? 'bi bi-pencil-square text-primary' : 'bi bi-plus-circle text-primary'"></i>
             <span>{{ isEdit ? ($t('assets.editAsset') || 'Ubah Aset') : ($t('assets.addAsset') || 'Tambah Aset Baru') }}</span>
           </h5>
-          <button type="button" class="btn-close" @click="$emit('close')"></button>
+          <button type="button" class="btn-close" aria-label="Close" @click="$emit('close')"></button>
         </div>
 
         <!-- Body -->
@@ -199,14 +199,17 @@
               <div v-if="previewUrl || form.image_url" class="mt-2 position-relative d-inline-block">
                 <img
                   :src="previewUrl || form.image_url"
-                  alt="Preview"
-                  class="rounded border object-fit-cover shadow-sm"
+                  alt="Asset preview"
+                  width="90"
+                  height="90"
+                  class="rounded border object-fit-cover"
                   style="width: 90px; height: 90px;"
                 />
                 <button
                   type="button"
                   class="btn btn-sm btn-danger position-absolute top-0 end-0 rounded-circle p-0"
-                  style="width: 20px; height: 20px; transform: translate(30%, -30%); line-height: 1;"
+                  style="width: 24px; height: 24px; min-height: 24px; transform: translate(30%, -30%); line-height: 1;"
+                  aria-label="Remove asset photo"
                   @click="clearImage"
                 >
                   &times;
@@ -387,12 +390,7 @@ async function handleSubmit() {
 }
 
 .vehicle-specs-box {
-  background: rgba(99, 102, 241, 0.05);
-  border-color: rgba(99, 102, 241, 0.2) !important;
-}
-
-[data-theme="dark"] .vehicle-specs-box {
-  background: rgba(99, 102, 241, 0.1);
-  border-color: rgba(99, 102, 241, 0.3) !important;
+  background: var(--brand-soft);
+  border-color: var(--brand-border) !important;
 }
 </style>

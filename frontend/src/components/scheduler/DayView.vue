@@ -2,43 +2,46 @@
   <div class="day-view-wrapper">
     <!-- All Day Section -->
     <div v-if="allDayTasks.length > 0" class="all-day-banner p-3 mb-3">
-      <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold small text-uppercase">
-        <i class="bi bi-sun"></i>
-        <span>All-Day Tasks ({{ allDayTasks.length }})</span>
+      <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-semibold small">
+        <i class="bi bi-sun" aria-hidden="true"></i>
+        <span>All-day tasks ({{ allDayTasks.length }})</span>
       </div>
       <div class="d-flex flex-column gap-2">
-        <div
+        <button
           v-for="task in allDayTasks"
           :key="task.id"
-          class="all-day-item"
+          type="button"
+          class="all-day-item text-start"
           @click="$emit('select-task', task)"
         >
-          <div class="d-flex align-items-center gap-2">
+          <span class="d-flex align-items-center gap-2">
             <span
               v-if="task.category"
               class="cat-indicator"
               :style="{ backgroundColor: task.category.color }"
+              aria-hidden="true"
             ></span>
             <span :class="{ 'text-decoration-line-through text-muted': task.status === 'completed' }">
               {{ task.title }}
             </span>
-          </div>
-          <span class="badge bg-secondary-subtle text-secondary small">ALL DAY</span>
-        </div>
+          </span>
+          <span class="badge bg-secondary-subtle text-secondary small">All day</span>
+        </button>
       </div>
     </div>
 
     <!-- 24-Hour Timeline -->
     <div class="timeline-container">
-      <!-- Live NOW line -->
+      <!-- Live current-time line (marks real live time) -->
       <div
         v-if="isViewingToday && currentTimeTopPercent >= 0 && currentTimeTopPercent <= 100"
         class="now-indicator"
         :style="{ top: `${currentTimeTopPercent}%` }"
+        aria-hidden="true"
       >
         <span class="now-dot"></span>
         <span class="now-line"></span>
-        <span class="now-badge">NOW</span>
+        <span class="now-badge">Now</span>
       </div>
 
       <div
@@ -46,32 +49,41 @@
         :key="slot.hour"
         class="timeline-slot"
       >
-        <div class="slot-time-label">
+        <div class="slot-time-label tabular-nums">
           {{ slot.timeString }}
         </div>
 
-        <div class="slot-content" @click="handleSlotClick(slot.timeString)">
+        <div class="slot-content">
           <!-- Tasks in this slot -->
-          <div
+          <button
             v-for="task in slot.tasks"
             :key="task.id"
-            class="slot-task-pill"
+            type="button"
+            class="slot-task-pill text-start"
             :class="{ 'is-done': task.status === 'completed' }"
-            @click.stop="$emit('select-task', task)"
+            @click="$emit('select-task', task)"
           >
             <span
               v-if="task.category"
               class="cat-indicator me-1"
               :style="{ backgroundColor: task.category.color }"
+              aria-hidden="true"
             ></span>
             <span class="slot-task-title fw-semibold">{{ task.title }}</span>
-            <span v-if="task.end_time" class="text-muted small ms-1">({{ task.start_time }} - {{ task.end_time }})</span>
-          </div>
+            <span v-if="task.end_time" class="text-muted small ms-1 tabular-nums">({{ task.start_time }} - {{ task.end_time }})</span>
+          </button>
 
-          <!-- Empty slot hint on hover -->
-          <span v-if="slot.tasks.length === 0" class="slot-empty-hint">
-            <i class="bi bi-plus-circle me-1"></i> Add event
-          </span>
+          <!-- Accessible add-event slot action -->
+          <button
+            type="button"
+            class="slot-add-btn"
+            :class="{ 'has-tasks': slot.tasks.length > 0 }"
+            :aria-label="'Add task at ' + slot.timeString"
+            @click="handleSlotClick(slot.timeString)"
+          >
+            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+            <span>Add task</span>
+          </button>
         </div>
       </div>
     </div>
@@ -156,26 +168,30 @@ function handleSlotClick(timeString) {
 }
 
 .all-day-banner {
-  background: var(--primary-subtle, rgba(79, 70, 229, 0.08));
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 1rem;
+  background: var(--brand-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .all-day-item {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.6rem 0.85rem;
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 0.75rem;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .all-day-item:hover {
-  border-color: var(--primary, #4f46e5);
+  border-color: var(--brand);
+  background: var(--surface-2);
 }
 
 .cat-indicator {
@@ -183,13 +199,14 @@ function handleSlotClick(timeString) {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .timeline-container {
   position: relative;
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 
@@ -204,50 +221,49 @@ function handleSlotClick(timeString) {
 }
 
 .now-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #ef4444;
-  margin-left: -5px;
-  box-shadow: 0 0 0 2px #ffffff;
+  background: var(--expense);
+  margin-left: -4px;
 }
 
 .now-line {
   flex: 1;
-  height: 2px;
-  background: #ef4444;
+  height: 1.5px;
+  background: var(--expense);
 }
 
 .now-badge {
-  background: #ef4444;
+  background: var(--expense);
   color: #ffffff;
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 0.15rem 0.4rem;
-  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-pill);
   margin-right: 0.5rem;
 }
 
 .timeline-slot {
   display: flex;
   min-height: 52px;
-  border-bottom: 1px solid var(--border-color, rgba(226, 232, 240, 0.6));
-  transition: background 0.15s;
+  border-bottom: 1px solid var(--line);
 }
 
-.timeline-slot:hover {
-  background: rgba(148, 163, 184, 0.04);
+.timeline-slot:last-child {
+  border-bottom: none;
 }
 
 .slot-time-label {
-  width: 65px;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-muted, #94a3b8);
-  border-right: 1px solid var(--border-color, rgba(226, 232, 240, 0.6));
+  width: 68px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-right: 1px solid var(--line);
   text-align: right;
   user-select: none;
+  flex-shrink: 0;
 }
 
 .slot-content {
@@ -255,49 +271,70 @@ function handleSlotClick(timeString) {
   padding: 0.35rem 0.6rem;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.35rem;
-  cursor: pointer;
   position: relative;
 }
 
-.slot-empty-hint {
-  display: none;
-  font-size: 0.75rem;
-  color: var(--text-muted, #94a3b8);
+.slot-add-btn {
+  width: 100%;
+  min-height: 38px;
+  display: inline-flex;
   align-items: center;
-  padding: 0.25rem;
+  background: transparent;
+  border: 1px dashed transparent;
+  border-radius: var(--radius-control);
+  font-size: 0.78rem;
+  color: var(--muted);
+  padding: 0.25rem 0.5rem;
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.slot-content:hover .slot-empty-hint {
-  display: inline-flex;
+.slot-add-btn.has-tasks {
+  width: auto;
+  min-height: 30px;
+}
+
+.timeline-slot:hover .slot-add-btn,
+.slot-add-btn:focus-visible {
+  opacity: 1;
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+@media (hover: none) {
+  .slot-add-btn:not(.has-tasks) {
+    opacity: 0.75;
+  }
 }
 
 .slot-task-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.3rem 0.6rem;
-  background: rgba(79, 70, 229, 0.1);
-  border: 1px solid rgba(79, 70, 229, 0.2);
-  border-radius: 0.6rem;
-  font-size: 0.82rem;
+  min-height: 36px;
+  padding: 0.35rem 0.65rem;
+  background: var(--brand-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  font-size: 0.84rem;
   cursor: pointer;
-  transition: all 0.2s;
-  color: var(--text-primary, #1e293b);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  color: var(--ink);
   max-width: 100%;
 }
 
 .slot-task-pill:hover {
-  border-color: var(--primary, #4f46e5);
-  background: rgba(79, 70, 229, 0.15);
+  border-color: var(--brand);
 }
 
 .slot-task-pill.is-done {
-  opacity: 0.6;
+  opacity: 0.65;
   text-decoration: line-through;
 }
 
 .slot-task-title {
-  max-width: 250px;
+  max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
