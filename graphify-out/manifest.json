@@ -395,8 +395,8 @@
     "semantic_hash": ""
   },
   "docs/implementation_plan.md": {
-    "mtime": 1795148162.3316495,
-    "ast_hash": "ac040ad6d72aa7a2909f6318cecb2f4b",
+    "mtime": 1797319674.981123,
+    "ast_hash": "9567ac6e31265601fe7ae7be5d20c34b",
     "semantic_hash": ""
   },
   "docs/supabase-setup-guide.md": {
@@ -405,8 +405,8 @@
     "semantic_hash": ""
   },
   "docs/task.md": {
-    "mtime": 1795148164.4304223,
-    "ast_hash": "a9865092dd727d0a1f6d270f27deb376",
+    "mtime": 1797319675.141929,
+    "ast_hash": "44520e12daf5e3d83dfd6e1218f14922",
     "semantic_hash": ""
   },
   "docs/walkthrough_graphify.md": {
@@ -1222,6 +1222,11 @@
   "docs/walkthrough_hermes_whatsapp_integration.md": {
     "mtime": 1795148170.39932,
     "ast_hash": "8f07586f03e05821d0a778ca338c2bfb",
+    "semantic_hash": ""
+  },
+  "docs/walkthrough_antislop_ui_rewrite.md": {
+    "mtime": 1797319675.6343453,
+    "ast_hash": "4423e49fc41c56dd4e53ab2239715e1b",
     "semantic_hash": ""
   }
 }
