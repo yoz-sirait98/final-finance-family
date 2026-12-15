@@ -26,8 +26,8 @@ export default defineConfig(({ mode }) => ({
         name: 'Family Finance',
         short_name: 'FamFin',
         description: 'Family Finance Management',
-        theme_color: '#667eea',
-        background_color: '#ffffff',
+        theme_color: '#22405e',
+        background_color: '#f6f4ee',
         display: 'standalone',
         icons: [
           {

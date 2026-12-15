@@ -14,6 +14,7 @@
   - **Dark mode:** Charcoal paper `#15181c`, Surface `#1d2126`, Surface-2 `#252a30`, Ink `#eceae4`, Muted `#a7adb4`, Brand `#8fb3d9`, Marigold accent `#e9b44c`.
 - **Signatures & Guards:**
   - `.ledger-total` marigold double-underline (`border-bottom: 3px double var(--accent)`) applied exclusively to focal financial/household totals.
+  - **Family Home Ledger Brand Mark (Option B):** Applied to [`favicon.svg`](file:///c:/Projects/final-finance-family/frontend/public/favicon.svg), 32x32 RGBA [`favicon.ico`](file:///c:/Projects/final-finance-family/frontend/public/favicon.ico), PWA manifest & browser `theme-color` (`#22405e` / `#f6f4ee`), `DashboardLayout.vue`, `LoginPage.vue`, and `RegisterPage.vue`.
   - Visible 2px `:focus-visible` rings in both light and dark modes (zero `outline: none`).
   - `cursor: pointer` on enabled controls, `cursor: not-allowed` on disabled controls, `min-height: 44px` interactive hit boxes on auth & mobile controls, and global `@media (prefers-reduced-motion: reduce)` override.
 

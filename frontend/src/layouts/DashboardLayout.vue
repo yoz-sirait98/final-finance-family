@@ -16,7 +16,13 @@
     <!-- Sidebar -->
     <aside id="app-sidebar" class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileOpen }">
       <router-link to="/" class="sidebar-brand" @click="closeMobile" @dblclick="router.push('/gem')">
-        <i class="bi bi-journal-bookmark brand-icon" aria-hidden="true"></i>
+        <svg class="brand-icon" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="1" y="1" width="62" height="62" rx="13.5" fill="#22405E" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+          <path d="M32 11 L54 30 Q55 31 53.5 31 L48 31 L48 50 Q48 52 46 52 L18 52 Q16 52 16 50 L16 31 L10.5 31 Q9 31 10 30 Z" fill="#F6F4EE"/>
+          <rect x="23" y="34" width="18" height="2.8" rx="1.4" fill="#22405E"/>
+          <rect x="23" y="40.5" width="18" height="2.8" rx="1.4" fill="#D49A1F"/>
+          <rect x="23" y="45.5" width="18" height="2.8" rx="1.4" fill="#D49A1F"/>
+        </svg>
         <span class="brand-text">{{ $t('nav.brand') }}</span>
       </router-link>
 
