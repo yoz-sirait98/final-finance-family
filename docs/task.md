@@ -15,6 +15,7 @@
   - [x] Clean all em dashes and decorative emojis from `frontend/src/locales/en.json`, `frontend/src/locales/id.json`, and `TransactionsPage.vue` comments
   - [x] Delete 8 obsolete root patch scripts (`fix-brace.js`, `patch-*.js`) after verifying changes live in source
   - [x] Confirm 0 remaining antislop tells via regex scan and valid JSON parsing
+  - [x] Apply owner-selected Option B (Family Home Ledger) icon to `favicon.svg`, `favicon.ico`, PWA manifest / `theme-color`, `DashboardLayout.vue`, `LoginPage.vue`, and `RegisterPage.vue`
 
 - [x] **4. Verification, Documentation & Git**
   - [x] Pass `npx vite build` (827 modules + PWA `dist/sw.js`)

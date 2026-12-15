@@ -50,9 +50,10 @@ Category colours chosen by users (task categories, pie-chart slices) are user da
 - One focal point per screen: on the dashboard it is the total balance on the ledger double rule.
 - Mobile first: 44px minimum tap targets, the desktop table and the mobile card list are both maintained (`d-none d-md-block` / `d-md-none`).
 
-## Icons
+## Icons & Brand Mark
 
-Bootstrap Icons, chosen per meaning (wallet, cart, calendar). No sparkle, stars, magic or lightning glyphs as decoration; the AI advisor uses a chat glyph because it is a chat.
+- **Brand mark (`favicon.svg`, `favicon.ico`, auth & sidebar mark):** Family Home Ledger (Option B, chosen by owner). Warm paper house silhouette (`#F6F4EE`) on a ledger-ink navy rounded tile (`#22405E`), carrying one navy ledger entry rule and the marigold double-rule total (`#D49A1F`). Browser & PWA `theme-color` is `#22405E` with `#F6F4EE` paper background.
+- **UI icons:** Bootstrap Icons, chosen per meaning (wallet, cart, calendar). No sparkle, stars, magic or lightning glyphs as decoration; the AI advisor uses a chat glyph because it is a chat.
 
 ## Copy
 
