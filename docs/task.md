@@ -1,3 +1,28 @@
+# Tasks Checklist: Antislop UI Rewrite (December 2026)
+
+- [x] **1. Design Direction & Design System**
+  - [x] Create `DESIGN.md` defining Family Ledger Book palette, typography, dials (`ENERGY 2 / RHYTHM 2 / MOTION 1`), and decision log
+  - [x] Rewrite `frontend/src/style.css` tokens, light/dark Bootstrap bridge, `.ledger-total`, focus rings, and 44px touch targets
+  - [x] Verify WCAG AA contrast ratios via `antislop-human/contrast-check.py`
+
+- [x] **2. Full Vue UI Rewrite (51 `.vue` Files)**
+  - [x] Update `App.vue` (global `Escape` modal dismissal) and `DashboardLayout.vue` (skip link, initial badge, keyboard/ARIA)
+  - [x] Restyle 5 shared components (`AppToast`, `GoalNotificationModal`, `InstallPwa`, `PushNotificationToggle`, `SkeletonLoader`)
+  - [x] Restyle all 19 route pages (`Login`, `Register`, `Dashboard`, `Transactions`, `Accounts`, `Budgets`, `Categories`, `Goals`, `Members`, `Ai`, `Calendar`, `ProjectPockets`, `Recurring`, `Reports`, `Settings`, `Shopping`, `ShoppingDetail`, `Assets`, `Scheduler`, `Meals`, `IconsGem`)
+  - [x] Restyle 7 `components/assets/*`, 12 `components/scheduler/*`, and 5 `components/meals/*` modules
+
+- [x] **3. Copy, Comment & Repository Hygiene**
+  - [x] Clean all em dashes and decorative emojis from `frontend/src/locales/en.json`, `frontend/src/locales/id.json`, and `TransactionsPage.vue` comments
+  - [x] Delete 8 obsolete root patch scripts (`fix-brace.js`, `patch-*.js`) after verifying changes live in source
+  - [x] Confirm 0 remaining antislop tells via regex scan and valid JSON parsing
+
+- [x] **4. Verification, Documentation & Git**
+  - [x] Pass `npx vite build` (827 modules + PWA `dist/sw.js`)
+  - [x] Complete browser click-through verification across Desktop (`1440x900`), Tablet (`768x1024`), and Mobile (`375x812`) in light & dark themes and `EN`/`ID` locales with 0 console errors
+  - [x] Update `graphify update .`, archive plan, sync docs, create `docs/walkthrough_antislop_ui_rewrite.md`, and make clean incremental commits
+
+---
+
 # Tasks Checklist: Hermes WhatsApp 2-Way Integration (Local PC / Zero-Domain)
 
 - [x] **1. Phase 1: Discovery & Planning**

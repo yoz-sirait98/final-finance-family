@@ -1,5 +1,20 @@
 # Implementation Plan
 
+## Antislop UI Rewrite: Family Ledger Book Design System (December 2026)
+
+### Direction & Scope
+
+- **Brand & Aesthetics ([DESIGN.md](file:///c:/Projects/final-finance-family/DESIGN.md))**: Established the "Family Ledger Book" direction (`Dial: ENERGY 2 / RHYTHM 2 / MOTION 1`), warm paper (`#f6f4ee`) and white card surface (`#ffffff`) in light mode, ledger slate (`#15181c` / `#1d2126`) in dark mode, ledger ink navy brand (`#22405e` light / `#8fb3d9` dark), and marigold double-rule focal motif (`#d49a1f` light / `#e9b44c` dark, `.ledger-total`). Typography pairs Fraunces headings with Inter (`tabular-nums`) data tables and balances.
+- **Configuration Preservation**: Preserved all Pinia store business logic, service modules, Supabase PostgreSQL migrations/RLS/edge functions, `hermes/`, `deploy/`, `.github/`, `vite.config.js`, `package.json`, `index.html`, and `.env*` files unchanged.
+
+### Changes Applied
+
+1. **Design Tokens & Global Stylesheet ([style.css](file:///c:/Projects/final-finance-family/frontend/src/style.css))**: Rewrote tokens, Bootstrap CSS variable bridge for light/dark parity, WCAG AA contrast pairings, `:focus-visible` outlines, base `cursor: pointer`/`not-allowed`, 44px mobile & auth touch targets, `.ledger-total` double-rule motif, `.state-block` loading/error containers, and `@media (prefers-reduced-motion: reduce)`.
+2. **All 51 Vue UI Templates (`App.vue`, `DashboardLayout.vue`, 5 shared components, 19 pages, 7 asset components, 12 scheduler components, 6 meal components)**: Removed purple/rainbow gradients, `backdrop-filter` glass blurs, infinite pulse/bounce keyframe loops, decorative AI icons (`bi-stars`/`bi-magic`/`bi-gem`/`bi-robot`/`bi-lightning`), decorative arrows, em dashes, unlabeled form fields, clickable `div`/`span` elements, and `outline: none`; added semantic buttons, explicit `<label for>` / `aria-label` attributes, global `Escape` dialog dismissal, dark-mode chart color tokens, `width`/`height`/`alt` on media, and explicit loading/error/empty states.
+3. **Bilingual Copy & Workspace Hygiene**: Replaced all 20 em dashes (`--` / prose separators), decorative tour emojis, and UI arrows in [en.json](file:///c:/Projects/final-finance-family/frontend/src/locales/en.json) and [id.json](file:///c:/Projects/final-finance-family/frontend/src/locales/id.json); removed 8 obsolete root patch scripts (`fix-brace.js`, `patch-*.js`).
+
+---
+
 ## Hermes WhatsApp 2-Way Integration — Local PC / Zero-Domain (November 2026)
 
 ### Problem Area & Target Architecture
