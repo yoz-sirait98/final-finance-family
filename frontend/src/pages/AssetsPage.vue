@@ -1,118 +1,114 @@
 <template>
   <div class="assets-page-container pb-5">
-    <!-- Hero Header -->
-    <div class="assets-hero mb-4 p-4 rounded-4 position-relative overflow-hidden shadow-sm">
+    <!-- Header -->
+    <div class="assets-hero stat-card mb-4 p-4">
       <div class="row align-items-center g-3">
         <div class="col-12 col-lg-7">
-          <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-            <span class="badge rounded-pill bg-primary bg-opacity-20 text-primary fw-bold px-3 py-2">
-              <i class="bi bi-house-gear-fill me-1"></i>
-              {{ isId ? 'Aset & Pemeliharaan Rumah' : 'Household Assets & Maintenance' }}
+          <div v-if="assetStore.overdueSchedulesCount > 0 || assetStore.dueSoonSchedulesCount > 0 || assetStore.expiringWarrantiesCount > 0" class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+            <span v-if="assetStore.overdueSchedulesCount > 0" class="badge bg-danger">
+              <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+              {{ assetStore.overdueSchedulesCount }} {{ isId ? 'servis terlambat' : 'maintenance overdue' }}
             </span>
-            <span v-if="assetStore.overdueSchedulesCount > 0" class="badge rounded-pill bg-danger text-white px-2 py-1 pulse-badge">
-              <i class="bi bi-exclamation-triangle-fill me-1"></i>
-              {{ assetStore.overdueSchedulesCount }} {{ isId ? 'servis terlambat!' : 'maintenance overdue!' }}
-            </span>
-            <span v-else-if="assetStore.dueSoonSchedulesCount > 0" class="badge rounded-pill bg-warning text-dark px-2 py-1">
-              <i class="bi bi-clock-history me-1"></i>
+            <span v-else-if="assetStore.dueSoonSchedulesCount > 0" class="badge bg-warning">
+              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
               {{ assetStore.dueSoonSchedulesCount }} {{ isId ? 'servis jatuh tempo minggu ini' : 'due soon this week' }}
             </span>
-            <span v-if="assetStore.expiringWarrantiesCount > 0" class="badge rounded-pill bg-warning-subtle text-warning-emphasis border px-2 py-1">
-              <i class="bi bi-shield-exclamation me-1"></i>
+            <span v-if="assetStore.expiringWarrantiesCount > 0" class="badge bg-warning-subtle text-warning-emphasis border">
+              <i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i>
               {{ assetStore.expiringWarrantiesCount }} {{ isId ? 'garansi segera habis (<30 hari)' : 'warranties expiring soon' }}
             </span>
           </div>
 
-          <h2 class="fw-bold mb-2 text-gradient">
+          <h4 class="font-display fw-semibold mb-1">
             {{ isId ? 'Inventaris Aset & Jadwal Servis' : 'Family Assets, Maintenance & Warranty' }}
-          </h2>
+          </h4>
           <p class="text-muted mb-0">
-            {{ isId ? 'Pantau kendaraan, elektronik, dan fasilitas rumah. Jadwalkan servis rutin berkala serta simpan arsip garansi agar perlindungan selalu siap.' : 'Track household vehicles, appliances, and fixtures. Schedule recurring maintenance and safeguard warranties with linked expense tracking.' }}
+            {{ isId ? 'Pantau kendaraan, elektronik, dan fasilitas rumah. Jadwalkan servis berkala dan simpan arsip garansi.' : 'Track household vehicles, appliances, and fixtures. Schedule recurring maintenance and keep warranty records linked to expenses.' }}
           </p>
         </div>
 
         <div class="col-12 col-lg-5 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
           <button
             type="button"
-            class="btn btn-success d-flex align-items-center gap-2 px-3 py-2 fw-semibold shadow-sm"
+            class="btn btn-success d-flex align-items-center gap-2"
             @click="openLogModal()"
           >
-            <i class="bi bi-tools"></i>
+            <i class="bi bi-tools" aria-hidden="true"></i>
             <span>{{ isId ? 'Catat Servis' : 'Log Service' }}</span>
           </button>
           <button
             type="button"
-            class="btn btn-outline-primary d-flex align-items-center gap-2 px-3 py-2 fw-semibold"
+            class="btn btn-outline-primary d-flex align-items-center gap-2"
             @click="openScheduleModal()"
           >
-            <i class="bi bi-calendar-plus"></i>
+            <i class="bi bi-calendar-plus" aria-hidden="true"></i>
             <span>{{ isId ? 'Jadwalkan Servis' : 'Add Schedule' }}</span>
           </button>
           <button
             type="button"
-            class="btn btn-primary d-flex align-items-center gap-2 px-3 py-2 fw-semibold shadow-sm"
+            class="btn btn-primary d-flex align-items-center gap-2"
             @click="openAssetModal()"
           >
-            <i class="bi bi-plus-lg"></i>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
             <span>{{ isId ? 'Tambah Aset' : 'Add Asset' }}</span>
           </button>
         </div>
       </div>
 
       <!-- Quick Metrics Counters -->
-      <div class="row g-2 mt-3 pt-3 border-top border-light-subtle">
-        <div class="col-6 col-md-3 col-xl">
-          <div class="metric-card p-2 rounded-3 d-flex align-items-center gap-2" @click="activeTab = 'assets'">
-            <div class="metric-icon bg-primary-subtle text-primary"><i class="bi bi-cash-stack"></i></div>
-            <div>
-              <div class="fw-bold fs-6 mb-0 text-success">Rp {{ formattedValuation }}</div>
-              <div class="text-muted xsmall">{{ isId ? 'Total Taksiran Nilai' : 'Total Asset Value' }}</div>
-            </div>
-          </div>
+      <div class="row g-2 mt-3 pt-3 border-top">
+        <div class="col-6 col-md-4 col-xl">
+          <button type="button" class="metric-card w-100 text-start p-2 rounded d-flex align-items-center gap-2" @click="activeTab = 'assets'">
+            <span class="metric-icon bg-primary-subtle text-primary" aria-hidden="true"><i class="bi bi-cash-stack"></i></span>
+            <span>
+              <span class="fw-bold fs-6 d-block text-success"><span class="ledger-total">Rp {{ formattedValuation }}</span></span>
+              <span class="text-muted xsmall d-block">{{ isId ? 'Total Taksiran Nilai' : 'Total Asset Value' }}</span>
+            </span>
+          </button>
         </div>
 
-        <div class="col-6 col-md-3 col-xl">
-          <div class="metric-card p-2 rounded-3 d-flex align-items-center gap-2" @click="activeTab = 'assets'">
-            <div class="metric-icon bg-info-subtle text-info"><i class="bi bi-box-seam"></i></div>
-            <div>
-              <div class="fw-bold fs-5 mb-0">{{ assetStore.totalAssetCount }}</div>
-              <div class="text-muted xsmall">{{ isId ? 'Total Aset Terdaftar' : 'Registered Assets' }}</div>
-            </div>
-          </div>
+        <div class="col-6 col-md-4 col-xl">
+          <button type="button" class="metric-card w-100 text-start p-2 rounded d-flex align-items-center gap-2" @click="activeTab = 'assets'">
+            <span class="metric-icon bg-info-subtle text-info-emphasis" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+            <span>
+              <span class="fw-bold fs-5 d-block">{{ assetStore.totalAssetCount }}</span>
+              <span class="text-muted xsmall d-block">{{ isId ? 'Total Aset Terdaftar' : 'Registered Assets' }}</span>
+            </span>
+          </button>
         </div>
 
-        <div class="col-6 col-md-3 col-xl">
-          <div class="metric-card p-2 rounded-3 d-flex align-items-center gap-2" @click="activeTab = 'schedules'; assetStore.filterScheduleStatus = 'overdue'">
-            <div class="metric-icon" :class="assetStore.overdueSchedulesCount > 0 ? 'bg-danger-subtle text-danger' : 'bg-secondary-subtle text-secondary'">
+        <div class="col-6 col-md-4 col-xl">
+          <button type="button" class="metric-card w-100 text-start p-2 rounded d-flex align-items-center gap-2" @click="activeTab = 'schedules'; assetStore.filterScheduleStatus = 'overdue'">
+            <span class="metric-icon" :class="assetStore.overdueSchedulesCount > 0 ? 'bg-danger-subtle text-danger' : 'bg-secondary-subtle text-secondary'" aria-hidden="true">
               <i class="bi bi-calendar-event"></i>
-            </div>
-            <div>
-              <div class="fw-bold fs-5 mb-0" :class="{ 'text-danger': assetStore.overdueSchedulesCount > 0 }">
+            </span>
+            <span>
+              <span class="fw-bold fs-5 d-block" :class="{ 'text-danger': assetStore.overdueSchedulesCount > 0 }">
                 {{ assetStore.overdueSchedulesCount }}
-              </div>
-              <div class="text-muted xsmall">{{ isId ? 'Servis Terlambat' : 'Overdue Maintenance' }}</div>
-            </div>
-          </div>
+              </span>
+              <span class="text-muted xsmall d-block">{{ isId ? 'Servis Terlambat' : 'Overdue Maintenance' }}</span>
+            </span>
+          </button>
         </div>
 
-        <div class="col-6 col-md-3 col-xl">
-          <div class="metric-card p-2 rounded-3 d-flex align-items-center gap-2" @click="activeTab = 'warranties'; assetStore.filterWarrantyStatus = 'expiring_soon'">
-            <div class="metric-icon bg-warning-subtle text-warning"><i class="bi bi-shield-check"></i></div>
-            <div>
-              <div class="fw-bold fs-5 mb-0 text-warning-emphasis">{{ assetStore.expiringWarrantiesCount }}</div>
-              <div class="text-muted xsmall">{{ isId ? 'Garansi Segera Habis' : 'Expiring Warranties' }}</div>
-            </div>
-          </div>
+        <div class="col-6 col-md-6 col-xl">
+          <button type="button" class="metric-card w-100 text-start p-2 rounded d-flex align-items-center gap-2" @click="activeTab = 'warranties'; assetStore.filterWarrantyStatus = 'expiring_soon'">
+            <span class="metric-icon bg-warning-subtle text-warning-emphasis" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+            <span>
+              <span class="fw-bold fs-5 d-block text-warning">{{ assetStore.expiringWarrantiesCount }}</span>
+              <span class="text-muted xsmall d-block">{{ isId ? 'Garansi Segera Habis' : 'Expiring Warranties' }}</span>
+            </span>
+          </button>
         </div>
 
-        <div class="col-6 col-md-3 col-xl">
-          <div class="metric-card p-2 rounded-3 d-flex align-items-center gap-2" @click="activeTab = 'logs'">
-            <div class="metric-icon bg-success-subtle text-success"><i class="bi bi-receipt-cutoff"></i></div>
-            <div>
-              <div class="fw-bold fs-6 mb-0 text-danger">Rp {{ Number(assetStore.totalMaintenanceSpent || 0).toLocaleString('id-ID') }}</div>
-              <div class="text-muted xsmall">{{ isId ? 'Total Biaya Servis' : 'Total Service Spent' }}</div>
-            </div>
-          </div>
+        <div class="col-12 col-md-6 col-xl">
+          <button type="button" class="metric-card w-100 text-start p-2 rounded d-flex align-items-center gap-2" @click="activeTab = 'logs'">
+            <span class="metric-icon bg-success-subtle text-success" aria-hidden="true"><i class="bi bi-receipt-cutoff"></i></span>
+            <span>
+              <span class="fw-bold fs-6 d-block text-danger">Rp {{ Number(assetStore.totalMaintenanceSpent || 0).toLocaleString('id-ID') }}</span>
+              <span class="text-muted xsmall d-block">{{ isId ? 'Total Biaya Servis' : 'Total Service Spent' }}</span>
+            </span>
+          </button>
         </div>
       </div>
     </div>
@@ -170,12 +166,20 @@
       </ul>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="assetStore.loading" class="text-center py-5">
-      <div class="spinner-border text-primary" role="status">
+    <!-- Loading & Error States -->
+    <div v-if="assetStore.loading" class="stat-card state-block py-5">
+      <div class="spinner-border spinner-border-sm text-primary" role="status">
         <span class="visually-hidden">Loading...</span>
       </div>
-      <p class="text-muted mt-2 small">{{ isId ? 'Memuat data aset keluarga...' : 'Loading household assets...' }}</p>
+      <span class="small">{{ isId ? 'Memuat data aset keluarga...' : 'Loading household assets...' }}</span>
+    </div>
+
+    <div v-else-if="assetStore.error" class="stat-card state-block state-error py-5" role="alert">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+      <span>{{ assetStore.error }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger mt-1" @click="assetStore.fetchAll()">
+        {{ isId ? 'Coba Lagi' : 'Retry' }}
+      </button>
     </div>
 
     <div v-else>
@@ -338,19 +342,19 @@
                 </button>
 
                 <div class="dropdown ms-auto">
-                  <button class="btn btn-sm btn-light border dropdown-toggle no-caret" type="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-three-dots-vertical"></i>
+                  <button class="btn btn-sm btn-light border dropdown-toggle no-caret" type="button" data-bs-toggle="dropdown" aria-label="Schedule actions">
+                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                   </button>
-                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                  <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                      <a class="dropdown-item" href="#" @click.prevent="openScheduleModal(null, s)">
-                        <i class="bi bi-pencil me-2 text-primary"></i>{{ isId ? 'Ubah' : 'Edit' }}
-                      </a>
+                      <button type="button" class="dropdown-item" @click="openScheduleModal(null, s)">
+                        <i class="bi bi-pencil me-2 text-primary" aria-hidden="true"></i>{{ isId ? 'Ubah' : 'Edit' }}
+                      </button>
                     </li>
                     <li>
-                      <a class="dropdown-item text-danger" href="#" @click.prevent="confirmDeleteSchedule(s)">
-                        <i class="bi bi-trash me-2"></i>{{ isId ? 'Hapus' : 'Delete' }}
-                      </a>
+                      <button type="button" class="dropdown-item text-danger" @click="confirmDeleteSchedule(s)">
+                        <i class="bi bi-trash me-2" aria-hidden="true"></i>{{ isId ? 'Hapus' : 'Delete' }}
+                      </button>
                     </li>
                   </ul>
                 </div>
@@ -439,22 +443,24 @@
                     <span v-else class="text-muted small">-</span>
                   </td>
                   <td class="text-center">
-                    <div class="d-flex justify-content-center gap-2">
+                    <div class="d-flex justify-content-center gap-1">
                       <button
                         v-if="l.invoice_url"
                         type="button"
-                        class="btn btn-sm btn-outline-secondary p-1"
+                        class="btn btn-sm btn-outline-secondary"
+                        aria-label="View invoice"
                         title="Lihat Nota"
                         @click="viewInvoice(l.invoice_url)"
                       >
-                        <i class="bi bi-receipt"></i>
+                        <i class="bi bi-receipt" aria-hidden="true"></i>
                       </button>
                       <button
                         type="button"
-                        class="btn btn-sm text-danger p-1 border-0"
+                        class="btn btn-sm btn-outline-danger"
+                        aria-label="Delete service log"
                         @click="confirmDeleteLog(l)"
                       >
-                        <i class="bi bi-trash"></i>
+                        <i class="bi bi-trash" aria-hidden="true"></i>
                       </button>
                     </div>
                   </td>
@@ -571,19 +577,19 @@
                 <span v-else class="text-muted small fst-italic">Tanpa lampiran</span>
 
                 <div class="dropdown ms-auto">
-                  <button class="btn btn-sm btn-light border dropdown-toggle no-caret" type="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-three-dots-vertical"></i>
+                  <button class="btn btn-sm btn-light border dropdown-toggle no-caret" type="button" data-bs-toggle="dropdown" aria-label="Warranty actions">
+                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                   </button>
-                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                  <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                      <a class="dropdown-item" href="#" @click.prevent="openWarrantyModal(null, w)">
-                        <i class="bi bi-pencil me-2 text-primary"></i>{{ isId ? 'Ubah' : 'Edit' }}
-                      </a>
+                      <button type="button" class="dropdown-item" @click="openWarrantyModal(null, w)">
+                        <i class="bi bi-pencil me-2 text-primary" aria-hidden="true"></i>{{ isId ? 'Ubah' : 'Edit' }}
+                      </button>
                     </li>
                     <li>
-                      <a class="dropdown-item text-danger" href="#" @click.prevent="confirmDeleteWarranty(w)">
-                        <i class="bi bi-trash me-2"></i>{{ isId ? 'Hapus' : 'Delete' }}
-                      </a>
+                      <button type="button" class="dropdown-item text-danger" @click="confirmDeleteWarranty(w)">
+                        <i class="bi bi-trash me-2" aria-hidden="true"></i>{{ isId ? 'Hapus' : 'Delete' }}
+                      </button>
                     </li>
                   </ul>
                 </div>
@@ -983,51 +989,31 @@ function warrantyStatusLabel(w) {
 </script>
 
 <style scoped>
-.assets-hero {
-  background: var(--card-bg, rgba(255, 255, 255, 0.7));
-  border: var(--card-border, 1px solid rgba(226, 232, 240, 0.8));
-  backdrop-filter: blur(12px);
-}
-
-.text-gradient {
-  background: var(--primary-gradient, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
 .metric-card {
-  background: rgba(0, 0, 0, 0.02);
-  cursor: pointer;
-  transition: all 0.2s ease;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .metric-card:hover {
-  background: rgba(102, 126, 234, 0.08);
-  transform: translateY(-2px);
+  background: var(--brand-soft);
+  border-color: var(--brand);
 }
 
 .metric-icon {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
-  display: flex;
+  border-radius: var(--radius);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+  flex-shrink: 0;
 }
 
 .xsmall {
-  font-size: 0.72rem;
-}
-
-.pulse-badge {
-  animation: pulse-glow 2s infinite;
-}
-
-@keyframes pulse-glow {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.04); }
-  100% { transform: scale(1); }
+  font-size: 0.74rem;
 }
 
 .main-tabs-wrapper {
@@ -1037,32 +1023,31 @@ function warrantyStatusLabel(w) {
 }
 
 .main-tabs-pills {
-  background: var(--card-bg, rgba(255, 255, 255, 0.7));
-  border: var(--card-border, 1px solid rgba(226, 232, 240, 0.8));
+  background: var(--surface);
+  border: 1px solid var(--line);
   display: inline-flex;
 }
 
 .tab-pill-btn {
-  color: var(--text-color, #1e293b);
-  border-radius: 8px;
+  color: var(--ink-muted);
+  border-radius: var(--radius);
   font-weight: 500;
   padding: 0.5rem 1rem;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tab-pill-btn.active {
-  background: var(--primary-gradient, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .tab-pill-btn.active .badge {
-  background: rgba(255, 255, 255, 0.25) !important;
-  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: var(--on-brand) !important;
 }
 
 .empty-state-box {
-  background: var(--card-bg, rgba(255, 255, 255, 0.5));
+  background: var(--surface);
 }
 
 .no-caret::after {

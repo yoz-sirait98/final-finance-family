@@ -1,17 +1,21 @@
 <template>
   <div v-if="isSupported" class="push-toggle-wrapper">
     <button
+      type="button"
       class="toggle-btn position-relative"
       :class="{ 'text-primary': isSubscribed, 'text-muted': !isSubscribed }"
-      @click="togglePush"
       :disabled="loading"
-      :title="isSubscribed ? (isId ? 'Notifikasi PUSH Aktif' : 'PUSH Notifications Active') : (isId ? 'Aktifkan Notifikasi PUSH' : 'Enable PUSH Notifications')"
+      :aria-pressed="isSubscribed"
+      :aria-label="buttonLabel"
+      :title="buttonLabel"
+      @click="togglePush"
     >
-      <i class="bi" :class="isSubscribed ? 'bi-bell-fill' : 'bi-bell-slash'"></i>
+      <i class="bi" :class="isSubscribed ? 'bi-bell-fill' : 'bi-bell-slash'" aria-hidden="true"></i>
       <span
         v-if="isSubscribed"
         class="position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle"
         style="width: 8px; height: 8px;"
+        aria-hidden="true"
       ></span>
     </button>
   </div>
@@ -31,6 +35,11 @@ const isSubscribed = ref(false);
 const loading = ref(false);
 
 const isId = computed(() => localeStore.currentLocale === 'id');
+const buttonLabel = computed(() =>
+  isSubscribed.value
+    ? (isId.value ? 'Notifikasi push aktif' : 'Push notifications active')
+    : (isId.value ? 'Aktifkan notifikasi push' : 'Enable push notifications')
+);
 
 async function checkSubscriptionState() {
   isSupported.value = pushNotificationService.isSupported();
@@ -48,11 +57,11 @@ async function togglePush() {
     if (isSubscribed.value) {
       await pushNotificationService.unsubscribeUser();
       isSubscribed.value = false;
-      toast.info(isId.value ? 'Notifikasi PUSH dinonaktifkan.' : 'PUSH notifications disabled.');
+      toast.info(isId.value ? 'Notifikasi push dinonaktifkan.' : 'Push notifications disabled.');
     } else {
       await pushNotificationService.subscribeUser();
       isSubscribed.value = true;
-      toast.success(isId.value ? 'Notifikasi PUSH berhasil diaktifkan!' : 'PUSH notifications enabled successfully!');
+      toast.success(isId.value ? 'Notifikasi push diaktifkan.' : 'Push notifications enabled.');
     }
   } catch (err) {
     console.error('[PushToggle] Error toggling push:', err);

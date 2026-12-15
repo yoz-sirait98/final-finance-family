@@ -2,78 +2,88 @@
   <div
     class="task-card"
     :class="{ 'is-completed': task.status === 'completed', 'is-urgent': task.priority === 'urgent' }"
-    @click="$emit('click', task)"
   >
-    <!-- Left Checkbox -->
-    <div class="checkbox-wrapper" @click.stop="$emit('toggle', task)">
-      <div
+    <!-- Left Checkbox Button -->
+    <button
+      type="button"
+      class="checkbox-wrapper"
+      :aria-pressed="task.status === 'completed'"
+      :aria-label="task.status === 'completed' ? `Mark ${task.title} incomplete` : `Mark ${task.title} completed`"
+      @click.stop="$emit('toggle', task)"
+    >
+      <span
         class="custom-check"
         :class="{ checked: task.status === 'completed' }"
-        :title="task.status === 'completed' ? 'Mark incomplete' : 'Mark completed'"
+        aria-hidden="true"
       >
         <i v-if="task.status === 'completed'" class="bi bi-check-lg"></i>
-      </div>
-    </div>
+      </span>
+    </button>
 
-    <!-- Center Content -->
-    <div class="task-info flex-grow-1 min-w-0">
-      <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-        <span
-          class="task-title"
-          :class="{ 'text-decoration-line-through text-muted': task.status === 'completed' }"
-        >
-          {{ task.title }}
+    <!-- Center & Right Task Open Button -->
+    <button
+      type="button"
+      class="task-open-btn flex-grow-1 min-w-0 text-start"
+      @click="$emit('click', task)"
+    >
+      <span class="task-info flex-grow-1 min-w-0 d-block">
+        <span class="d-flex align-items-center gap-2 flex-wrap mb-1">
+          <span
+            class="task-title"
+            :class="{ 'text-decoration-line-through text-muted': task.status === 'completed' }"
+          >
+            {{ task.title }}
+          </span>
+
+          <!-- Priority Badge -->
+          <span class="badge priority-badge text-capitalize" :class="priorityClass">
+            {{ task.priority }}
+          </span>
         </span>
 
-        <!-- Priority Badge -->
-        <span class="badge priority-badge" :class="priorityClass">
-          {{ task.priority }}
-        </span>
-      </div>
-
-      <p v-if="task.description" class="task-desc text-muted mb-2 text-truncate">
-        {{ task.description }}
-      </p>
-
-      <!-- Metadata Badges -->
-      <div class="task-meta d-flex align-items-center gap-2 flex-wrap">
-        <!-- Time Badge -->
-        <span class="meta-pill">
-          <i class="bi bi-clock me-1"></i>
-          <template v-if="task.is_all_day">All Day</template>
-          <template v-else-if="task.start_time">
-            {{ task.start_time }}{{ task.end_time ? ` - ${task.end_time}` : '' }}
-          </template>
-          <template v-else>Anytime</template>
+        <span v-if="task.description" class="task-desc text-muted mb-2 text-truncate d-block">
+          {{ task.description }}
         </span>
 
-        <!-- Category Badge -->
-        <span
-          v-if="task.category"
-          class="meta-pill category-pill"
-          :style="{ borderColor: task.category.color, color: task.category.color }"
-        >
-          <span class="cat-dot" :style="{ backgroundColor: task.category.color }"></span>
-          {{ task.category.name }}
-        </span>
+        <!-- Metadata Badges -->
+        <span class="task-meta d-flex align-items-center gap-2 flex-wrap">
+          <!-- Time Badge -->
+          <span class="meta-pill tabular-nums">
+            <i class="bi bi-clock me-1" aria-hidden="true"></i>
+            <template v-if="task.is_all_day">All day</template>
+            <template v-else-if="task.start_time">
+              {{ task.start_time }}{{ task.end_time ? ` - ${task.end_time}` : '' }}
+            </template>
+            <template v-else>Anytime</template>
+          </span>
 
-        <!-- Assigned Member Badge -->
-        <span v-if="assignedMember" class="meta-pill member-pill">
-          <i class="bi bi-person-fill me-1"></i>
-          {{ assignedMember.name }} ({{ assignedMember.role }})
-        </span>
+          <!-- Category Badge -->
+          <span
+            v-if="task.category"
+            class="meta-pill category-pill"
+          >
+            <span class="cat-dot" :style="{ backgroundColor: task.category.color }" aria-hidden="true"></span>
+            {{ task.category.name }}
+          </span>
 
-        <!-- Reminder indicator -->
-        <span v-if="task.reminders && task.reminders.length > 0" class="meta-pill text-warning" title="Has active reminder">
-          <i class="bi bi-bell-fill"></i>
-        </span>
-      </div>
-    </div>
+          <!-- Assigned Member Badge -->
+          <span v-if="assignedMember" class="meta-pill member-pill">
+            <i class="bi bi-person-fill me-1" aria-hidden="true"></i>
+            {{ assignedMember.name }} ({{ assignedMember.role }})
+          </span>
 
-    <!-- Right Chevron Action -->
-    <div class="action-arrow text-muted ms-2">
-      <i class="bi bi-chevron-right"></i>
-    </div>
+          <!-- Reminder indicator -->
+          <span v-if="task.reminders && task.reminders.length > 0" class="meta-pill text-warning" title="Has active reminder">
+            <i class="bi bi-bell-fill" aria-hidden="true"></i>
+            <span class="visually-hidden">Has active reminder</span>
+          </span>
+        </span>
+      </span>
+
+      <span class="action-arrow text-muted ms-2" aria-hidden="true">
+        <i class="bi bi-chevron-right"></i>
+      </span>
+    </button>
   </div>
 </template>
 
@@ -117,82 +127,91 @@ const priorityClass = computed(() => {
 .task-card {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.9rem 1rem;
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 1rem;
-  margin-bottom: 0.65rem;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  margin-bottom: 0.6rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .task-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--primary, #4f46e5);
-  box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.15);
+  border-color: var(--brand);
 }
 
 .task-card.is-completed {
-  opacity: 0.68;
-  background: rgba(241, 245, 249, 0.4);
+  opacity: 0.72;
+  background: var(--surface-2);
 }
 
+/* Left stripe marks real urgent priority state (R-01 / R-31) */
 .task-card.is-urgent {
-  border-left: 4px solid #ef4444;
+  border-left: 3px solid var(--expense);
 }
 
 .checkbox-wrapper {
-  padding: 0.35rem;
-  min-width: 36px;
-  min-height: 36px;
+  padding: 0.4rem;
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-control);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+
+.checkbox-wrapper:hover .custom-check:not(.checked) {
+  border-color: var(--brand);
 }
 
 .custom-check {
   width: 22px;
   height: 22px;
-  border: 2px solid var(--border-color, #94a3b8);
+  border: 1.5px solid var(--line-strong);
   border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
-  background: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  background: var(--surface);
 }
 
 .custom-check.checked {
-  background: #10b981;
-  border-color: #10b981;
+  background: var(--income);
+  border-color: var(--income);
   color: #ffffff;
 }
 
-.custom-check:hover:not(.checked) {
-  border-color: var(--primary, #4f46e5);
+.task-open-btn {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0.35rem 0.25rem;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  cursor: pointer;
 }
 
 .task-title {
   font-weight: 600;
   font-size: 0.95rem;
-  color: var(--text-primary, #1e293b);
+  color: var(--ink);
 }
 
 .task-desc {
-  font-size: 0.8rem;
-  line-height: 1.3;
+  font-size: 0.82rem;
+  line-height: 1.35;
 }
 
 .priority-badge {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-size: 0.7rem;
   font-weight: 600;
-  padding: 0.25em 0.5em;
+  padding: 0.25em 0.55em;
   border-radius: 6px;
 }
 
@@ -200,34 +219,35 @@ const priorityClass = computed(() => {
   display: inline-flex;
   align-items: center;
   font-size: 0.75rem;
-  color: var(--text-muted, #64748b);
-  background: rgba(148, 163, 184, 0.1);
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-pill);
   font-weight: 500;
 }
 
 .category-pill {
-  border: 1px solid currentColor;
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
 }
 
 .cat-dot {
   display: inline-block;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  margin-right: 4px;
+  margin-right: 5px;
 }
 
 .member-pill {
-  background: rgba(59, 130, 246, 0.1);
-  color: #2563eb;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-color: transparent;
 }
 
 .action-arrow {
-  opacity: 0.4;
-  transition: opacity 0.2s;
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
 }
 
 .task-card:hover .action-arrow {

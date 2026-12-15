@@ -1,15 +1,22 @@
 <template>
-  <div v-if="isOpen" class="modal-backdrop-custom" @click.self="$emit('close')">
+  <div
+    v-if="isOpen"
+    class="modal-backdrop-custom"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="task-form-modal-title"
+    @click.self="$emit('close')"
+  >
     <div class="modal-dialog-custom">
       <div class="modal-content-custom">
         <!-- Header -->
         <div class="modal-header-custom d-flex justify-content-between align-items-center">
-          <h5 class="mb-0 fw-bold">
-            <i class="bi" :class="isEdit ? 'bi-pencil-square' : 'bi-plus-circle-fill text-primary'"></i>
+          <h2 id="task-form-modal-title" class="h5 mb-0 fw-bold">
+            <i class="bi me-2" :class="isEdit ? 'bi-pencil-square' : 'bi-plus-circle-fill text-primary'" aria-hidden="true"></i>
             {{ isEdit ? 'Edit Task' : 'New Family Task' }}
-          </h5>
-          <button class="btn-close-custom" @click="$emit('close')">
-            <i class="bi bi-x-lg"></i>
+          </h2>
+          <button type="button" class="btn-close-custom" aria-label="Close dialog" @click="$emit('close')">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
 
@@ -17,12 +24,13 @@
         <form @submit.prevent="handleSubmit" class="modal-body-custom">
           <!-- Title -->
           <div class="mb-3">
-            <label class="form-label small fw-bold">Task Title *</label>
+            <label for="sched-task-title" class="form-label small fw-bold">Task Title *</label>
             <input
+              id="sched-task-title"
               v-model="form.title"
               type="text"
               class="form-control"
-              placeholder="e.g., Pay electricity bill, Buy milk, Soccer practice"
+              placeholder="Pay electricity bill, Buy milk, Soccer practice"
               required
               autofocus
             />
@@ -30,8 +38,9 @@
 
           <!-- Description -->
           <div class="mb-3">
-            <label class="form-label small fw-bold">Description (Optional)</label>
+            <label for="sched-task-desc" class="form-label small fw-bold">Description (Optional)</label>
             <textarea
+              id="sched-task-desc"
               v-model="form.description"
               class="form-control"
               rows="2"
@@ -42,8 +51,9 @@
           <!-- Date & All-Day Toggle -->
           <div class="row g-2 mb-3">
             <div class="col-7">
-              <label class="form-label small fw-bold">Date *</label>
+              <label for="sched-task-date" class="form-label small fw-bold">Date *</label>
               <input
+                id="sched-task-date"
                 v-model="form.task_date"
                 type="date"
                 class="form-control"
@@ -59,7 +69,7 @@
                   id="allDaySwitch"
                 />
                 <label class="form-check-label small fw-semibold" for="allDaySwitch">
-                  All Day
+                  All day
                 </label>
               </div>
             </div>
@@ -68,16 +78,18 @@
           <!-- Time Inputs (if not all day) -->
           <div v-if="!form.is_all_day" class="row g-2 mb-3">
             <div class="col-6">
-              <label class="form-label small fw-bold">Start Time</label>
+              <label for="sched-task-start" class="form-label small fw-bold">Start Time</label>
               <input
+                id="sched-task-start"
                 v-model="form.start_time"
                 type="time"
                 class="form-control"
               />
             </div>
             <div class="col-6">
-              <label class="form-label small fw-bold">End Time</label>
+              <label for="sched-task-end" class="form-label small fw-bold">End Time</label>
               <input
+                id="sched-task-end"
                 v-model="form.end_time"
                 type="time"
                 class="form-control"
@@ -88,8 +100,8 @@
           <!-- Category & Assigned Member -->
           <div class="row g-2 mb-3">
             <div class="col-6">
-              <label class="form-label small fw-bold">Category</label>
-              <select v-model="form.category_id" class="form-select">
+              <label for="sched-task-category" class="form-label small fw-bold">Category</label>
+              <select id="sched-task-category" v-model="form.category_id" class="form-select">
                 <option :value="null">No Category</option>
                 <option
                   v-for="cat in categories"
@@ -101,8 +113,8 @@
               </select>
             </div>
             <div class="col-6">
-              <label class="form-label small fw-bold">Assign Member</label>
-              <select v-model="form.assigned_member_id" class="form-select">
+              <label for="sched-task-member" class="form-label small fw-bold">Assign Member</label>
+              <select id="sched-task-member" v-model="form.assigned_member_id" class="form-select">
                 <option :value="null">Unassigned</option>
                 <option
                   v-for="m in members"
@@ -117,14 +129,15 @@
 
           <!-- Priority Selection -->
           <div class="mb-3">
-            <label class="form-label small fw-bold mb-1">Priority</label>
-            <div class="d-flex gap-2">
+            <span class="form-label small fw-bold mb-1 d-block">Priority</span>
+            <div class="d-flex gap-2" role="group" aria-label="Task priority">
               <button
                 v-for="p in ['low', 'medium', 'high', 'urgent']"
                 :key="p"
                 type="button"
                 class="btn btn-sm flex-fill text-capitalize priority-btn"
                 :class="form.priority === p ? getPriorityBtnClass(p) : 'btn-outline-secondary'"
+                :aria-pressed="form.priority === p"
                 @click="form.priority = p"
               >
                 {{ p }}
@@ -133,11 +146,11 @@
           </div>
 
           <!-- Reminders -->
-          <div class="mb-3 p-3 reminder-card rounded-3">
+          <div class="mb-3 p-3 reminder-card">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="small fw-bold">
-                <i class="bi bi-bell me-1 text-warning"></i> Reminder / Alarm
-              </span>
+              <label for="reminderSwitch" class="small fw-bold mb-0">
+                <i class="bi bi-bell me-1 text-warning" aria-hidden="true"></i> Reminder / Alarm
+              </label>
               <div class="form-check form-switch mb-0">
                 <input
                   v-model="hasReminder"
@@ -150,7 +163,8 @@
 
             <div v-if="hasReminder" class="row g-2 mt-1">
               <div class="col-7">
-                <select v-model="reminderMinutes" class="form-select form-select-sm">
+                <label for="sched-reminder-mins" class="visually-hidden">Reminder lead time</label>
+                <select id="sched-reminder-mins" v-model="reminderMinutes" class="form-select form-select-sm">
                   <option :value="0">At time of event</option>
                   <option :value="5">5 minutes before</option>
                   <option :value="15">15 minutes before</option>
@@ -160,7 +174,8 @@
                 </select>
               </div>
               <div class="col-5">
-                <select v-model="reminderType" class="form-select form-select-sm">
+                <label for="sched-reminder-type" class="visually-hidden">Reminder notification type</label>
+                <select id="sched-reminder-type" v-model="reminderType" class="form-select form-select-sm">
                   <option value="both">Chime + Alert</option>
                   <option value="alarm">Chime Only</option>
                   <option value="notification">Alert Only</option>
@@ -170,16 +185,16 @@
           </div>
 
           <!-- Google Calendar Sync Option -->
-          <div v-if="googleStore.isConnected" class="mb-3 p-2.5 rounded-3 border d-flex align-items-center justify-content-between" style="background: rgba(66, 133, 244, 0.06);">
-            <div class="d-flex align-items-center gap-2">
-              <svg viewBox="0 0 24 24" width="16" height="16">
+          <div v-if="googleStore.isConnected" class="mb-3 p-3 rounded-3 border d-flex align-items-center justify-content-between gcal-sync-row">
+            <label for="syncGoogleSwitch" class="d-flex align-items-center gap-2 mb-0">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                 <path fill="#EA4335" d="M12 5c1.54 0 2.93.57 4.02 1.5l3.01-3.01C17.2 1.77 14.77 1 12 1 7.42 1 3.53 3.59 1.63 7.36l3.66 2.84C6.18 7.35 8.84 5 12 5z" />
                 <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.16-2 3.71-4.94 3.71-8.7z" />
                 <path fill="#FBBC05" d="M5.29 14.8c-.24-.72-.38-1.49-.38-2.3s.14-1.58.38-2.3L1.63 7.36C.59 9.44 0 11.66 0 14s.59 4.56 1.63 6.64l3.66-2.84z" />
                 <path fill="#34A853" d="M12 23c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.07.72-2.45 1.16-4.22 1.16-3.16 0-5.82-2.35-6.71-5.2L1.63 15.99C3.53 19.41 7.42 23 12 23z" />
               </svg>
               <span class="small fw-semibold">Sync with Google Calendar</span>
-            </div>
+            </label>
             <div class="form-check form-switch mb-0">
               <input
                 v-model="syncWithGoogle"
@@ -195,8 +210,8 @@
             <button type="button" class="btn btn-outline-secondary" @click="$emit('close')">
               Cancel
             </button>
-            <button type="submit" class="btn btn-primary px-4 fw-bold" :disabled="isSubmitting">
-              <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold" :disabled="isSubmitting">
+              <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
               {{ isEdit ? 'Save Changes' : 'Create Task' }}
             </button>
           </div>
@@ -352,8 +367,7 @@ function handleSubmit() {
   position: fixed;
   inset: 0;
   z-index: 1050;
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(4px);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -369,31 +383,34 @@ function handleSubmit() {
 }
 
 .modal-content-custom {
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   overflow: hidden;
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-pop);
   display: flex;
   flex-direction: column;
 }
 
 .modal-header-custom {
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  padding: 1.15rem 1.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .btn-close-custom {
   background: transparent;
   border: none;
   font-size: 1.1rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--muted);
   cursor: pointer;
-  padding: 0.25rem;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: var(--radius-control);
 }
 
 .btn-close-custom:hover {
-  color: var(--text-primary, #1e293b);
+  color: var(--ink);
+  background: var(--surface-2);
 }
 
 .modal-body-custom {
@@ -403,11 +420,16 @@ function handleSubmit() {
 
 .priority-btn {
   font-weight: 600;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
 }
 
 .reminder-card {
-  background: rgba(148, 163, 184, 0.08);
-  border: 1px solid var(--border-color, #e2e8f0);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.gcal-sync-row {
+  background: var(--brand-soft);
 }
 </style>

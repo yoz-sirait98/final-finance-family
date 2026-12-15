@@ -1,9 +1,9 @@
 <template>
   <div class="agenda-view-wrapper">
     <div v-if="groupedDays.length === 0" class="empty-state-card text-center p-5">
-      <i class="bi bi-calendar-x fs-1 text-muted mb-2 d-block"></i>
-      <h6 class="fw-bold text-muted">No upcoming tasks</h6>
-      <p class="text-muted small mb-0">Use the "+ New Task" button to schedule activities and family chores.</p>
+      <i class="bi bi-calendar-x fs-2 text-muted mb-2 d-block" aria-hidden="true"></i>
+      <h2 class="h6 fw-bold mb-1">No upcoming tasks</h2>
+      <p class="text-muted small mb-0">Use the New Task button above to schedule family chores and events.</p>
     </div>
 
     <div v-else class="agenda-groups">
@@ -20,10 +20,10 @@
           >
             {{ group.headerLabel }}
           </span>
-          <span class="text-muted small">
+          <span class="text-muted small tabular-nums">
             {{ group.tasks.length }} {{ group.tasks.length === 1 ? 'task' : 'tasks' }}
           </span>
-          <div class="flex-grow-1 border-bottom ms-2 opacity-25"></div>
+          <div class="flex-grow-1 border-bottom ms-2"></div>
         </div>
 
         <!-- Task List -->
@@ -101,15 +101,15 @@ const groupedDays = computed(() => {
 
 <style scoped>
 .empty-state-card {
-  background: var(--card-bg, #ffffff);
-  border: 1px dashed var(--border-color, #cbd5e1);
-  border-radius: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .date-label-badge {
   font-size: 0.82rem;
   font-weight: 600;
   padding: 0.35rem 0.65rem;
-  border-radius: 0.6rem;
+  border-radius: var(--radius-control);
 }
 </style>

@@ -1,28 +1,29 @@
 <template>
-  <div class="asset-card card h-100 shadow-sm transition-all" @click="$emit('view', asset)">
+  <div class="asset-card card h-100" @click="$emit('view', asset)">
     <!-- Card Media / Header Banner -->
     <div class="asset-card-media position-relative">
       <img
         v-if="resolvedImageUrl"
         :src="resolvedImageUrl"
         :alt="asset.name"
+        width="320"
+        height="140"
         class="asset-image w-100 object-fit-cover"
         @error="onImageError"
       />
-      <div v-else class="asset-placeholder-banner d-flex align-items-center justify-content-center" :class="categoryThemeClass">
-        <i :class="categoryIcon" class="display-5 text-white opacity-75"></i>
+      <div v-else class="asset-placeholder-banner d-flex align-items-center justify-content-center" aria-hidden="true">
+        <i :class="categoryIcon" class="display-5"></i>
       </div>
 
-      <!-- Category & Status Badges Overlay -->
       <div class="position-absolute top-0 start-0 m-2">
-        <span class="badge rounded-pill asset-category-badge shadow-sm" :class="categoryThemeClass">
-          <i :class="categoryIcon" class="me-1"></i>
+        <span class="badge asset-category-badge">
+          <i :class="categoryIcon" class="me-1" aria-hidden="true"></i>
           {{ categoryLabel }}
         </span>
       </div>
 
       <div class="position-absolute top-0 end-0 m-2">
-        <span class="badge rounded-pill asset-status-badge shadow-sm" :class="statusBadgeClass">
+        <span class="badge" :class="statusBadgeClass">
           {{ statusLabel }}
         </span>
       </div>
@@ -30,26 +31,25 @@
 
     <!-- Card Body -->
     <div class="card-body d-flex flex-column p-3">
-      <!-- Title & Brand -->
       <div class="mb-2">
-        <h6 class="card-title fw-bold mb-1 text-truncate" :title="asset.name">
+        <h6 class="card-title fw-semibold mb-1 text-truncate" :title="asset.name">
           {{ asset.name }}
         </h6>
         <div class="text-muted small text-truncate">
           <span v-if="asset.brand" class="fw-medium text-body">{{ asset.brand }}</span>
-          <span v-if="asset.brand && asset.model"> • </span>
+          <span v-if="asset.brand && asset.model"> &bull; </span>
           <span v-if="asset.model">{{ asset.model }}</span>
         </div>
       </div>
 
-      <!-- Vehicle Spec Chips (License plate & Odometer) -->
+      <!-- Vehicle Spec Chips -->
       <div v-if="asset.category === 'vehicle'" class="d-flex align-items-center gap-2 mb-2 flex-wrap">
         <span v-if="asset.license_plate" class="plate-badge">
-          <i class="bi bi-card-heading me-1"></i>
+          <i class="bi bi-card-heading me-1" aria-hidden="true"></i>
           {{ asset.license_plate }}
         </span>
         <span v-if="asset.current_odometer" class="spec-badge">
-          <i class="bi bi-speedometer2 me-1"></i>
+          <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>
           {{ Number(asset.current_odometer).toLocaleString('id-ID') }} km
         </span>
       </div>
@@ -57,11 +57,11 @@
       <!-- Location & Member Custodian -->
       <div class="d-flex align-items-center justify-content-between text-muted small mb-3 flex-wrap gap-1">
         <span v-if="asset.location" class="d-flex align-items-center gap-1">
-          <i class="bi bi-geo-alt text-primary"></i>
+          <i class="bi bi-geo-alt text-primary" aria-hidden="true"></i>
           <span>{{ asset.location }}</span>
         </span>
         <span v-if="asset.member" class="d-flex align-items-center gap-1 ms-auto">
-          <i class="bi bi-person-circle text-secondary"></i>
+          <i class="bi bi-person text-secondary" aria-hidden="true"></i>
           <span>{{ asset.member.name }}</span>
         </span>
       </div>
@@ -80,19 +80,19 @@
       <div class="d-flex align-items-center justify-content-between pt-2 border-top gap-2" @click.stop>
         <button
           type="button"
-          class="btn btn-sm btn-outline-primary flex-grow-1 d-flex align-items-center justify-content-center gap-1"
+          class="btn btn-sm btn-outline-primary flex-grow-1"
           @click="$emit('view', asset)"
         >
-          <i class="bi bi-info-circle"></i>
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
           <span>{{ $t('assets.details') || 'Detail' }}</span>
         </button>
 
         <button
           type="button"
-          class="btn btn-sm btn-outline-success flex-grow-1 d-flex align-items-center justify-content-center gap-1"
+          class="btn btn-sm btn-outline-success flex-grow-1"
           @click="$emit('log-service', asset)"
         >
-          <i class="bi bi-tools"></i>
+          <i class="bi bi-tools" aria-hidden="true"></i>
           <span>{{ $t('assets.logService') || 'Servis' }}</span>
         </button>
 
@@ -102,34 +102,35 @@
             type="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
+            :aria-label="`More actions for ${asset.name}`"
           >
-            <i class="bi bi-three-dots-vertical"></i>
+            <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+          <ul class="dropdown-menu dropdown-menu-end">
             <li>
-              <a class="dropdown-item d-flex align-items-center gap-2" href="#" @click.prevent="$emit('edit', asset)">
-                <i class="bi bi-pencil text-primary"></i>
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" @click="$emit('edit', asset)">
+                <i class="bi bi-pencil text-primary" aria-hidden="true"></i>
                 <span>{{ $t('common.edit') || 'Ubah' }}</span>
-              </a>
+              </button>
             </li>
             <li>
-              <a class="dropdown-item d-flex align-items-center gap-2" href="#" @click.prevent="$emit('add-schedule', asset)">
-                <i class="bi bi-calendar-plus text-info"></i>
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" @click="$emit('add-schedule', asset)">
+                <i class="bi bi-calendar-plus text-primary" aria-hidden="true"></i>
                 <span>{{ $t('assets.addSchedule') || 'Atur Jadwal Servis' }}</span>
-              </a>
+              </button>
             </li>
             <li>
-              <a class="dropdown-item d-flex align-items-center gap-2" href="#" @click.prevent="$emit('add-warranty', asset)">
-                <i class="bi bi-shield-plus text-warning"></i>
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" @click="$emit('add-warranty', asset)">
+                <i class="bi bi-shield-plus text-warning" aria-hidden="true"></i>
                 <span>{{ $t('assets.addWarranty') || 'Tambah Garansi' }}</span>
-              </a>
+              </button>
             </li>
             <li><hr class="dropdown-divider" /></li>
             <li>
-              <a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="#" @click.prevent="$emit('delete', asset)">
-                <i class="bi bi-trash"></i>
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2 text-danger" @click="$emit('delete', asset)">
+                <i class="bi bi-trash" aria-hidden="true"></i>
                 <span>{{ $t('common.delete') || 'Hapus' }}</span>
-              </a>
+              </button>
             </li>
           </ul>
         </div>
@@ -183,37 +184,20 @@ function onImageError() {
   resolvedImageUrl.value = null;
 }
 
-const categoryThemeClass = computed(() => {
-  switch (props.asset.category) {
-    case 'vehicle':
-      return 'bg-gradient-indigo';
-    case 'appliance':
-      return 'bg-gradient-teal';
-    case 'electronics':
-      return 'bg-gradient-blue';
-    case 'property':
-      return 'bg-gradient-orange';
-    case 'furniture':
-      return 'bg-gradient-amber';
-    default:
-      return 'bg-gradient-slate';
-  }
-});
-
 const categoryIcon = computed(() => {
   switch (props.asset.category) {
     case 'vehicle':
-      return 'bi bi-car-front-fill';
+      return 'bi bi-car-front';
     case 'appliance':
-      return 'bi bi-plug-fill';
+      return 'bi bi-plug';
     case 'electronics':
       return 'bi bi-laptop';
     case 'property':
-      return 'bi bi-house-gear-fill';
+      return 'bi bi-house-gear';
     case 'furniture':
-      return 'bi bi-lamp-fill';
+      return 'bi bi-lamp';
     default:
-      return 'bi bi-box-seam-fill';
+      return 'bi bi-box-seam';
   }
 });
 
@@ -225,15 +209,15 @@ const categoryLabel = computed(() => {
 const statusBadgeClass = computed(() => {
   switch (props.asset.status) {
     case 'active':
-      return 'bg-success text-white';
+      return 'bg-success';
     case 'under_repair':
-      return 'bg-warning text-dark';
+      return 'bg-warning';
     case 'disposed':
-      return 'bg-secondary text-white';
+      return 'bg-secondary';
     case 'sold':
-      return 'bg-info text-dark';
+      return 'bg-info';
     default:
-      return 'bg-light text-dark';
+      return 'bg-secondary';
   }
 });
 
@@ -265,96 +249,62 @@ const formattedValuation = computed(() => {
 <style scoped>
 .asset-card {
   cursor: pointer;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  border: var(--card-border, 1px solid rgba(226, 232, 240, 0.8));
-  background: var(--card-bg, rgba(255, 255, 255, 0.7));
-  backdrop-filter: blur(12px);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .asset-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--card-shadow-hover, 0 12px 30px rgba(0, 0, 0, 0.08)) !important;
+  border-color: var(--brand);
 }
 
 .asset-card-media {
   height: 140px;
   overflow: hidden;
-  background-color: #f1f5f9;
+  background-color: var(--brand-soft);
+  border-bottom: 1px solid var(--line);
 }
 
 .asset-image {
   height: 140px;
-  transition: transform 0.3s ease;
-}
-
-.asset-card:hover .asset-image {
-  transform: scale(1.05);
 }
 
 .asset-placeholder-banner {
   height: 140px;
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
-.bg-gradient-indigo {
-  background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
-  color: white;
-}
-
-.bg-gradient-teal {
-  background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
-  color: white;
-}
-
-.bg-gradient-blue {
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  color: white;
-}
-
-.bg-gradient-orange {
-  background: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
-  color: white;
-}
-
-.bg-gradient-amber {
-  background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
-  color: white;
-}
-
-.bg-gradient-slate {
-  background: linear-gradient(135deg, #64748b 0%, #334155 100%);
-  color: white;
+.asset-category-badge {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 
 .plate-badge {
-  background: #0f172a;
-  color: #f8fafc;
+  background: var(--ink);
+  color: var(--paper);
   padding: 0.15rem 0.5rem;
-  border-radius: 6px;
-  font-family: monospace;
+  border-radius: var(--radius-sm);
   font-weight: 700;
   font-size: 0.75rem;
-  letter-spacing: 0.5px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .spec-badge {
-  background: rgba(100, 116, 139, 0.1);
-  color: var(--text-color, #1e293b);
+  background: var(--surface-2);
+  color: var(--ink);
   padding: 0.15rem 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 0.75rem;
   font-weight: 500;
+  border: 1px solid var(--line);
 }
 
 .asset-valuation-box {
-  background: rgba(0, 0, 0, 0.03);
-  border: 1px dashed rgba(100, 116, 139, 0.2);
-}
-
-[data-theme="dark"] .asset-valuation-box {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }
 
 .no-caret::after {

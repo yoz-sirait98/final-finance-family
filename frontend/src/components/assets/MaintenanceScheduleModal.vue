@@ -1,5 +1,5 @@
 <template>
-  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background-color: rgba(16, 19, 23, 0.5);" @mousedown.self="$emit('close')">
     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
       <div class="modal-content custom-modal">
         <!-- Header -->
@@ -8,7 +8,7 @@
             <i class="bi bi-calendar-check text-primary"></i>
             <span>{{ isEdit ? ($t('assets.editSchedule') || 'Ubah Jadwal Servis') : ($t('assets.addSchedule') || 'Atur Jadwal Servis Baru') }}</span>
           </h5>
-          <button type="button" class="btn-close" @click="$emit('close')"></button>
+          <button type="button" class="btn-close" aria-label="Close" @click="$emit('close')"></button>
         </div>
 
         <!-- Body -->

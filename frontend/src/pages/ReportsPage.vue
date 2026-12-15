@@ -5,32 +5,52 @@
         <h4>{{ $t('reports.title') }}</h4>
         <p>{{ $t('reports.subtitle') }}</p>
       </div>
-      <!-- Export Buttons -->
       <div class="d-flex gap-2">
-        <button id="tour-reports-csv-btn" class="btn btn-outline-success btn-sm" @click="exportCSV" :disabled="exporting">
-          <i class="bi bi-filetype-csv me-1"></i>{{ exporting ? $t('reports.generating') : $t('reports.exportCsv') }}
+        <button id="tour-reports-csv-btn" type="button" class="btn btn-outline-success btn-sm" :disabled="exporting || loading" @click="exportCSV">
+          <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>{{ exporting ? $t('reports.generating') : $t('reports.exportCsv') }}
         </button>
-        <button id="tour-reports-pdf-btn" class="btn btn-outline-danger btn-sm" @click="exportPDF" :disabled="exporting">
-          <span v-if="exporting" class="spinner-border spinner-border-sm me-1"></span>
-          <i v-else class="bi bi-filetype-pdf me-1"></i>{{ exporting ? $t('reports.generating') : $t('reports.exportPdf') }}
+        <button id="tour-reports-pdf-btn" type="button" class="btn btn-outline-danger btn-sm" :disabled="exporting || loading" @click="exportPDF">
+          <span v-if="exporting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          <i v-else class="bi bi-filetype-pdf me-1" aria-hidden="true"></i>{{ exporting ? $t('reports.generating') : $t('reports.exportPdf') }}
         </button>
       </div>
     </div>
 
     <!-- Filter Bar -->
     <div id="tour-reports-filters" class="d-flex align-items-center gap-2 mb-4 flex-wrap">
-      <label class="fw-semibold text-muted small me-1">{{ localeStore.currentLocale === 'id' ? 'Saring:' : 'Filter:' }}</label>
+      <label for="reportYearSelect" class="fw-semibold text-muted small me-1">{{ localeStore.currentLocale === 'id' ? 'Saring:' : 'Filter:' }}</label>
 
-      <select v-model.number="selectedYear" class="form-select form-select-sm" style="width:auto" @change="loadCharts">
+      <select
+        id="reportYearSelect"
+        v-model.number="selectedYear"
+        class="form-select form-select-sm"
+        style="width:auto"
+        :aria-label="localeStore.currentLocale === 'id' ? 'Tahun laporan' : 'Report year'"
+        @change="loadCharts"
+      >
         <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
       </select>
 
-      <select v-model.number="selectedMonth" class="form-select form-select-sm" style="width:auto" @change="loadCharts">
+      <label for="reportMonthSelect" class="visually-hidden">{{ localeStore.currentLocale === 'id' ? 'Bulan laporan' : 'Report month' }}</label>
+      <select
+        id="reportMonthSelect"
+        v-model.number="selectedMonth"
+        class="form-select form-select-sm"
+        style="width:auto"
+        @change="loadCharts"
+      >
         <option :value="0">{{ localeStore.currentLocale === 'id' ? 'Semua Bulan' : 'All Months' }}</option>
         <option v-for="m in months" :key="m.value" :value="m.value">{{ m.label }}</option>
       </select>
 
-      <select v-model.number="selectedMember" class="form-select form-select-sm" style="width:auto" @change="loadCharts">
+      <label for="reportMemberSelect" class="visually-hidden">{{ $t('common.member') }}</label>
+      <select
+        id="reportMemberSelect"
+        v-model.number="selectedMember"
+        class="form-select form-select-sm"
+        style="width:auto"
+        @change="loadCharts"
+      >
         <option :value="0">{{ $t('transactions.allMembers') }}</option>
         <template v-for="m in members" :key="m.id">
           <option v-if="m.is_active || m.id === selectedMember" :value="m.id">{{ m.name }}</option>
@@ -38,57 +58,101 @@
       </select>
 
       <span class="text-muted small ms-1">
-        {{ localeStore.currentLocale === 'id' ? '— Filter Bulan & Anggota hanya berlaku untuk grafik lingkaran saja' : '— Month & Member filters apply to pie charts only' }}
+        {{ localeStore.currentLocale === 'id' ? '(Filter bulan dan anggota berlaku pada grafik lingkaran)' : '(Month and member filters apply to pie charts)' }}
       </span>
     </div>
 
+    <!-- Period total focal summary -->
+    <div v-if="!loading && !loadError" class="stat-card stat-card-hero mb-4">
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+          <div class="stat-label mb-1">{{ $t('dashboard.expenseByCategory') }}</div>
+          <div class="stat-value">
+            <span class="ledger-total">{{ fmt(periodCategoryTotal) }}</span>
+          </div>
+        </div>
+        <div class="text-muted small">
+          {{ filterLabel() }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Error state -->
+    <div v-if="loadError" class="stat-card state-block state-error mb-4" role="alert">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+      <span>{{ loadError }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger mt-1" @click="loadCharts">
+        {{ localeStore.currentLocale === 'id' ? 'Coba Lagi' : 'Retry' }}
+      </button>
+    </div>
+
     <!-- Pie Charts Row -->
-    <div id="tour-reports-charts" class="row g-3 mb-4">
+    <div v-else id="tour-reports-charts" class="row g-3 mb-4">
       <div class="col-lg-6">
         <div class="chart-card h-100">
-          <h6><i class="bi bi-pie-chart me-2"></i>{{ $t('dashboard.expenseByCategory') }}</h6>
-          <div v-if="hasPieData" style="position: relative; height: 300px;">
+          <h6><i class="bi bi-pie-chart me-2" aria-hidden="true"></i>{{ $t('dashboard.expenseByCategory') }}</h6>
+          <div v-if="loading" class="state-block" style="height: 300px;">
+            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+            <span class="small">{{ $t('common.loading') }}</span>
+          </div>
+          <div v-else-if="hasPieData" style="position: relative; height: 300px;">
             <canvas ref="pieChart"></canvas>
           </div>
-          <div v-else class="d-flex align-items-center justify-content-center text-muted" style="height: 300px;">
-            {{ $t('dashboard.noTransactions') }}
+          <div v-else class="state-block" style="height: 300px;">
+            <i class="bi bi-pie-chart" aria-hidden="true"></i>
+            <span class="small">{{ $t('dashboard.noTransactions') }}</span>
           </div>
         </div>
       </div>
       <div class="col-lg-6">
         <div class="chart-card h-100">
-          <h6><i class="bi bi-people me-2"></i>{{ localeStore.currentLocale === 'id' ? 'Pengeluaran per Anggota' : 'Expense by Member' }}</h6>
-          <div v-if="hasMemberData" style="position: relative; height: 300px;">
+          <h6><i class="bi bi-people me-2" aria-hidden="true"></i>{{ localeStore.currentLocale === 'id' ? 'Pengeluaran per Anggota' : 'Expense by Member' }}</h6>
+          <div v-if="loading" class="state-block" style="height: 300px;">
+            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+            <span class="small">{{ $t('common.loading') }}</span>
+          </div>
+          <div v-else-if="hasMemberData" style="position: relative; height: 300px;">
             <canvas ref="memberChart"></canvas>
           </div>
-          <div v-else class="d-flex align-items-center justify-content-center text-muted" style="height: 300px;">
-            {{ $t('dashboard.noTransactions') }}
+          <div v-else class="state-block" style="height: 300px;">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <span class="small">{{ $t('dashboard.noTransactions') }}</span>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Annual Charts Row -->
-    <div class="row g-3">
+    <div v-if="!loadError" class="row g-3">
       <div class="col-lg-6">
         <div class="chart-card h-100">
-          <h6><i class="bi bi-bar-chart me-2"></i>{{ $t('dashboard.incomeVsExpense', { year: selectedYear }) }}</h6>
-          <div v-if="hasBarData" style="position: relative; height: 300px;">
+          <h6><i class="bi bi-bar-chart me-2" aria-hidden="true"></i>{{ $t('dashboard.incomeVsExpense', { year: selectedYear }) }}</h6>
+          <div v-if="loading" class="state-block" style="height: 300px;">
+            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+            <span class="small">{{ $t('common.loading') }}</span>
+          </div>
+          <div v-else-if="hasBarData" style="position: relative; height: 300px;">
             <canvas ref="barChart"></canvas>
           </div>
-          <div v-else class="d-flex align-items-center justify-content-center text-muted" style="height: 300px;">
-            {{ $t('dashboard.noTransactions') }}
+          <div v-else class="state-block" style="height: 300px;">
+            <i class="bi bi-bar-chart" aria-hidden="true"></i>
+            <span class="small">{{ $t('dashboard.noTransactions') }}</span>
           </div>
         </div>
       </div>
       <div class="col-lg-6">
         <div class="chart-card h-100">
-          <h6><i class="bi bi-graph-up me-2"></i>{{ $t('dashboard.expenseTrend') }}</h6>
-          <div v-if="hasLineData" style="position: relative; height: 300px;">
+          <h6><i class="bi bi-graph-up me-2" aria-hidden="true"></i>{{ $t('dashboard.expenseTrend') }}</h6>
+          <div v-if="loading" class="state-block" style="height: 300px;">
+            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+            <span class="small">{{ $t('common.loading') }}</span>
+          </div>
+          <div v-else-if="hasLineData" style="position: relative; height: 300px;">
             <canvas ref="lineChart"></canvas>
           </div>
-          <div v-else class="d-flex align-items-center justify-content-center text-muted" style="height: 300px;">
-            {{ $t('dashboard.noTransactions') }}
+          <div v-else class="state-block" style="height: 300px;">
+            <i class="bi bi-graph-up" aria-hidden="true"></i>
+            <span class="small">{{ $t('dashboard.noTransactions') }}</span>
           </div>
         </div>
       </div>
@@ -107,52 +171,54 @@ import { dashboardService } from '../services/dashboardService';
 import { memberService } from '../services/memberService';
 import { useLocaleStore } from '../stores/locale';
 
-// ─── Canvas Refs ──────────────────────────────────────────────────────────────
-const pieChart    = ref(null);
+const pieChart = ref(null);
 const memberChart = ref(null);
-const barChart    = ref(null);
-const lineChart   = ref(null);
+const barChart = ref(null);
+const lineChart = ref(null);
 
-// ─── Data Flags ───────────────────────────────────────────────────────────────
-const hasPieData    = ref(false);
+const hasPieData = ref(false);
 const hasMemberData = ref(false);
-const hasBarData    = ref(false);
-const hasLineData   = ref(false);
+const hasBarData = ref(false);
+const hasLineData = ref(false);
 
-// ─── State ────────────────────────────────────────────────────────────────────
+const loading = ref(true);
+const loadError = ref('');
 const exporting = ref(false);
 const chartData = ref({ pie: [], member: [], bar: [], line: [] });
-const members   = ref([]);
+const members = ref([]);
 const localeStore = useLocaleStore();
 
 const now = new Date();
-const selectedYear   = ref(now.getFullYear());
-const selectedMonth  = ref(now.getMonth() + 1);
+const selectedYear = ref(now.getFullYear());
+const selectedMonth = ref(now.getMonth() + 1);
 const selectedMember = ref(0);
 
 const years = Array.from({ length: 5 }, (_, i) => now.getFullYear() - 2 + i);
 const months = computed(() => [
-  { value: 1,  label: localeStore.t('dashboard.months.1') },
-  { value: 2,  label: localeStore.t('dashboard.months.2') },
-  { value: 3,  label: localeStore.t('dashboard.months.3') },
-  { value: 4,  label: localeStore.t('dashboard.months.4') },
-  { value: 5,  label: localeStore.t('dashboard.months.5') },
-  { value: 6,  label: localeStore.t('dashboard.months.6') },
-  { value: 7,  label: localeStore.t('dashboard.months.7') },
-  { value: 8,  label: localeStore.t('dashboard.months.8') },
-  { value: 9,  label: localeStore.t('dashboard.months.9') },
+  { value: 1, label: localeStore.t('dashboard.months.1') },
+  { value: 2, label: localeStore.t('dashboard.months.2') },
+  { value: 3, label: localeStore.t('dashboard.months.3') },
+  { value: 4, label: localeStore.t('dashboard.months.4') },
+  { value: 5, label: localeStore.t('dashboard.months.5') },
+  { value: 6, label: localeStore.t('dashboard.months.6') },
+  { value: 7, label: localeStore.t('dashboard.months.7') },
+  { value: 8, label: localeStore.t('dashboard.months.8') },
+  { value: 9, label: localeStore.t('dashboard.months.9') },
   { value: 10, label: localeStore.t('dashboard.months.10') },
   { value: 11, label: localeStore.t('dashboard.months.11') },
   { value: 12, label: localeStore.t('dashboard.months.12') },
 ]);
 
-// ─── Chart Instances ──────────────────────────────────────────────────────────
+const periodCategoryTotal = computed(() =>
+  chartData.value.pie.reduce((sum, item) => sum + Number(item.total || 0), 0)
+);
+
 let pieInstance, memberInstance, barInstance, lineInstance;
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 function fmt(n) {
-  return 'Rp ' + Number(n).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return 'Rp ' + Number(n || 0).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
+
 function filterLabel() {
   const monthName = selectedMonth.value
     ? months.value.find(m => m.value === selectedMonth.value)?.label
@@ -162,25 +228,38 @@ function filterLabel() {
     : (localeStore.currentLocale === 'id' ? 'Semua Anggota' : 'All Members');
   return `${localeStore.currentLocale === 'id' ? 'Tahun' : 'Year'}: ${selectedYear.value} | ${localeStore.currentLocale === 'id' ? 'Bulan' : 'Month'}: ${monthName} | ${localeStore.currentLocale === 'id' ? 'Anggota' : 'Member'}: ${memberName}`;
 }
+
 function filename(ext) {
   const m = selectedMonth.value ? `-${months.value.find(m => m.value === selectedMonth.value)?.label}` : '';
   return `family-finance-report-${selectedYear.value}${m}.${ext}`;
 }
 
-// ─── Load Charts ──────────────────────────────────────────────────────────────
-async function loadCharts() {
-  // 1. Destroy existing instances upfront (same pattern as Dashboard)
-  if (pieInstance)    { pieInstance.destroy();    pieInstance    = null; }
-  if (memberInstance) { memberInstance.destroy(); memberInstance = null; }
-  if (barInstance)    { barInstance.destroy();    barInstance    = null; }
-  if (lineInstance)   { lineInstance.destroy();   lineInstance   = null; }
+function getChartColors() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  return {
+    textColor: isDark ? '#a7adb4' : '#59615b',
+    gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(29, 36, 32, 0.08)',
+    incomeColor: isDark ? '#5cc08a' : '#1e7a4c',
+    expenseColor: isDark ? '#f08a78' : '#b23a2a',
+    expenseFill: isDark ? 'rgba(240, 138, 120, 0.18)' : 'rgba(178, 58, 42, 0.12)',
+  };
+}
 
-  // 2. Fetch data
+async function loadCharts() {
+  if (pieInstance) { pieInstance.destroy(); pieInstance = null; }
+  if (memberInstance) { memberInstance.destroy(); memberInstance = null; }
+  if (barInstance) { barInstance.destroy(); barInstance = null; }
+  if (lineInstance) { lineInstance.destroy(); lineInstance = null; }
+
   const params = {
-    year:      selectedYear.value,
-    month:     selectedMonth.value,
+    year: selectedYear.value,
+    month: selectedMonth.value,
     member_id: selectedMember.value,
   };
+
+  loading.value = true;
+  loadError.value = '';
+  const fallbackPalette = ['#22405e', '#d49a1f', '#1e7a4c', '#b23a2a', '#59615b', '#3f6d8f'];
 
   try {
     const res = await dashboardService.reports(params);
@@ -204,13 +283,13 @@ async function loadCharts() {
     const pieData = (d.category_breakdown || []).map((x, i) => ({
       category: x.category_name,
       total: x.total,
-      color: x.color || `hsl(${(i * 137.5) % 360}, 70%, 55%)`
+      color: x.color || fallbackPalette[i % fallbackPalette.length]
     }));
 
     const memberData = (d.member_breakdown || []).map((x, i) => ({
       member: x.member_name,
       total: x.total,
-      color: x.color || `hsl(${((i + 3) * 137.5) % 360}, 75%, 45%)`
+      color: x.color || fallbackPalette[(i + 1) % fallbackPalette.length]
     }));
 
     const barData = (d.six_month_trend || []).map(x => ({
@@ -220,26 +299,30 @@ async function loadCharts() {
     }));
 
     chartData.value = {
-      pie:    pieData,
+      pie: pieData,
       member: memberData,
-      bar:    barData,
-      line:   barData, // Line chart uses the same trend data
+      bar: barData,
+      line: barData,
     };
 
-    hasPieData.value    = chartData.value.pie.length > 0;
+    hasPieData.value = chartData.value.pie.length > 0;
     hasMemberData.value = chartData.value.member.length > 0;
-    hasBarData.value    = chartData.value.bar.some(d => d.income > 0 || d.expense > 0);
-    hasLineData.value   = chartData.value.line.some(d => d.expense > 0);
+    hasBarData.value = chartData.value.bar.some(d => d.income > 0 || d.expense > 0);
+    hasLineData.value = chartData.value.line.some(d => d.expense > 0);
   } catch (err) {
     console.error('Failed to load reports:', err);
+    loadError.value = err.message || localeStore.t('common.error');
     chartData.value = { pie: [], member: [], bar: [], line: [] };
     hasPieData.value = hasMemberData.value = hasBarData.value = hasLineData.value = false;
+  } finally {
+    loading.value = false;
   }
 
-  // 3. Wait for v-if to render canvas elements into the DOM
   await nextTick();
+  const colors = getChartColors();
+  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const animDuration = prefersReducedMotion ? 0 : 400;
 
-  // 4. Create chart instances with smooth entrance animations
   requestAnimationFrame(() => {
     if (hasPieData.value && pieChart.value) {
       pieInstance = new Chart(pieChart.value, {
@@ -251,18 +334,8 @@ async function loadCharts() {
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: {
-            duration: 1200,
-            easing: 'easeOutQuart'
-          },
-          animations: {
-            numbers: {
-              type: 'number',
-              properties: ['circumference', 'endAngle'],
-              from: 0
-            }
-          },
-          plugins: { legend: { position: 'bottom', labels: { padding: 16 } } },
+          animation: { duration: animDuration },
+          plugins: { legend: { position: 'bottom', labels: { padding: 16, color: colors.textColor } } },
         },
       });
     }
@@ -277,18 +350,8 @@ async function loadCharts() {
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: {
-            duration: 1200,
-            easing: 'easeOutQuart'
-          },
-          animations: {
-            numbers: {
-              type: 'number',
-              properties: ['circumference', 'endAngle'],
-              from: 0
-            }
-          },
-          plugins: { legend: { position: 'bottom', labels: { padding: 16 } } },
+          animation: { duration: animDuration },
+          plugins: { legend: { position: 'bottom', labels: { padding: 16, color: colors.textColor } } },
         },
       });
     }
@@ -299,26 +362,19 @@ async function loadCharts() {
         data: {
           labels: chartData.value.bar.map(d => d.month),
           datasets: [
-            { label: localeStore.t('common.income'),  data: chartData.value.bar.map(d => d.income),  backgroundColor: '#28a745', borderColor: '#28a745', borderWidth: 1, borderRadius: 4 },
-            { label: localeStore.t('common.expense'), data: chartData.value.bar.map(d => d.expense), backgroundColor: '#dc3545', borderColor: '#dc3545', borderWidth: 1, borderRadius: 4 },
+            { label: localeStore.t('common.income'), data: chartData.value.bar.map(d => d.income), backgroundColor: colors.incomeColor, borderColor: colors.incomeColor, borderWidth: 1, borderRadius: 4 },
+            { label: localeStore.t('common.expense'), data: chartData.value.bar.map(d => d.expense), backgroundColor: colors.expenseColor, borderColor: colors.expenseColor, borderWidth: 1, borderRadius: 4 },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: {
-            duration: 1200,
-            easing: 'easeOutQuart'
+          animation: { duration: animDuration },
+          plugins: { legend: { position: 'top', labels: { color: colors.textColor } } },
+          scales: {
+            x: { ticks: { color: colors.textColor }, grid: { color: colors.gridColor } },
+            y: { beginAtZero: true, ticks: { color: colors.textColor }, grid: { color: colors.gridColor } },
           },
-          animations: {
-            y: {
-              duration: 1200,
-              easing: 'easeOutQuart',
-              from: 0
-            }
-          },
-          plugins: { legend: { position: 'top' } },
-          scales: { y: { beginAtZero: true } },
         },
       });
     }
@@ -328,31 +384,23 @@ async function loadCharts() {
         type: 'line',
         data: {
           labels: chartData.value.line.map(d => d.month),
-          datasets: [{ label: localeStore.t('common.expense'), data: chartData.value.line.map(d => d.expense), borderColor: '#dc3545', backgroundColor: 'rgba(220,53,69,0.1)', pointBackgroundColor: '#dc3545', pointBorderColor: '#dc3545', pointBorderWidth: 1, fill: true, tension: 0.4 }],
+          datasets: [{ label: localeStore.t('common.expense'), data: chartData.value.line.map(d => d.expense), borderColor: colors.expenseColor, backgroundColor: colors.expenseFill, pointBackgroundColor: colors.expenseColor, pointBorderColor: colors.expenseColor, pointBorderWidth: 1, fill: true, tension: 0.3 }],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: {
-            duration: 1200,
-            easing: 'easeOutQuart'
-          },
-          animations: {
-            y: {
-              duration: 1200,
-              easing: 'easeOutQuart',
-              from: 0
-            }
-          },
+          animation: { duration: animDuration },
           plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } },
+          scales: {
+            x: { ticks: { color: colors.textColor }, grid: { color: colors.gridColor } },
+            y: { beginAtZero: true, ticks: { color: colors.textColor }, grid: { color: colors.gridColor } },
+          },
         },
       });
     }
   });
 }
 
-// ─── CSV Export ───────────────────────────────────────────────────────────────
 async function exportCSV() {
   const lines = [];
   const sep = ',';
@@ -413,7 +461,6 @@ async function exportCSV() {
   document.body.removeChild(a);
 }
 
-// ─── PDF Export ───────────────────────────────────────────────────────────────
 async function exportPDF() {
   exporting.value = true;
   const isId = localeStore.currentLocale === 'id';
@@ -423,7 +470,7 @@ async function exportPDF() {
     let y = 15;
 
     doc.setFontSize(18);
-    doc.setTextColor(40, 40, 40);
+    doc.setTextColor(34, 64, 94);
     doc.text(isId ? 'Laporan Keuangan Keluarga' : 'Family Finance Report', pageW / 2, y, { align: 'center' });
     y += 8;
 
@@ -441,7 +488,7 @@ async function exportPDF() {
       head: [[isId ? 'Kategori' : 'Category', isId ? 'Jumlah' : 'Amount']],
       body: chartData.value.pie.length ? chartData.value.pie.map(r => [r.category, fmt(r.total)]) : [[isId ? 'Tidak ada data' : 'No data', '']],
       styles: { fontSize: 10 },
-      headStyles: { fillColor: [220, 53, 69] },
+      headStyles: { fillColor: [178, 58, 42] },
       columnStyles: { 1: { halign: 'right' } },
       margin: { left: 14, right: 14 },
     });
@@ -454,7 +501,7 @@ async function exportPDF() {
       head: [[isId ? 'Anggota' : 'Member', isId ? 'Jumlah' : 'Amount']],
       body: chartData.value.member.length ? chartData.value.member.map(r => [r.member, fmt(r.total)]) : [[isId ? 'Tidak ada data' : 'No data', '']],
       styles: { fontSize: 10 },
-      headStyles: { fillColor: [13, 110, 253] },
+      headStyles: { fillColor: [34, 64, 94] },
       columnStyles: { 1: { halign: 'right' } },
       margin: { left: 14, right: 14 },
     });
@@ -470,11 +517,11 @@ async function exportPDF() {
       head: [[isId ? 'Bulan' : 'Month', isId ? 'Pemasukan' : 'Income', isId ? 'Pengeluaran' : 'Expense', isId ? 'Bersih' : 'Net']],
       body: barRows.length ? barRows : [[isId ? 'Tidak ada data' : 'No data', '', '', '']],
       styles: { fontSize: 10 },
-      headStyles: { fillColor: [73, 80, 87] },
+      headStyles: { fillColor: [34, 64, 94] },
       columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
       margin: { left: 14, right: 14 },
       foot: barRows.length ? [['Total', fmt(chartData.value.bar.reduce((s, r) => s + r.income, 0)), fmt(chartData.value.bar.reduce((s, r) => s + r.expense, 0)), fmt(chartData.value.bar.reduce((s, r) => s + r.income - r.expense, 0))]] : [],
-      footStyles: { fillColor: [240, 240, 240], textColor: [40, 40, 40], fontStyle: 'bold' },
+      footStyles: { fillColor: [239, 236, 228], textColor: [29, 36, 32], fontStyle: 'bold' },
     });
     y = (doc.lastAutoTable?.finalY ?? y) + 8;
 
@@ -485,7 +532,7 @@ async function exportPDF() {
       head: [[isId ? 'Bulan' : 'Month', isId ? 'Pengeluaran' : 'Expense']],
       body: chartData.value.line.length ? chartData.value.line.map(r => [r.month, fmt(r.expense)]) : [[isId ? 'Tidak ada data' : 'No data', '']],
       styles: { fontSize: 10 },
-      headStyles: { fillColor: [220, 53, 69] },
+      headStyles: { fillColor: [178, 58, 42] },
       columnStyles: { 1: { halign: 'right' } },
       margin: { left: 14, right: 14 },
     });
@@ -522,28 +569,28 @@ async function exportPDF() {
   }
 }
 
-// ─── Lifecycle ────────────────────────────────────────────────────────────────
 const { startTour, startAutoTour } = useTour('reports');
+const handleTour = () => startTour(reportsTourSteps);
 
 onMounted(async () => {
   const { data } = await memberService.list().catch(() => ({ data: { data: [] } }));
-  members.value = data.data;
+  members.value = data.data || [];
   await loadCharts();
   startAutoTour(reportsTourSteps);
-  window.addEventListener('start-reports-tour', () => startTour(reportsTourSteps));
+  window.addEventListener('start-reports-tour', handleTour);
+  window.addEventListener('theme-changed', loadCharts);
 });
 
-// Re-render charts when language switches
 watch(() => localeStore.currentLocale, () => {
   loadCharts();
 });
 
 onUnmounted(() => {
-  // Destroy all chart instances to prevent memory leaks
-  if (pieInstance)    pieInstance.destroy();
+  if (pieInstance) pieInstance.destroy();
   if (memberInstance) memberInstance.destroy();
-  if (barInstance)    barInstance.destroy();
-  if (lineInstance)   lineInstance.destroy();
-  window.removeEventListener('start-reports-tour', () => startTour(reportsTourSteps));
+  if (barInstance) barInstance.destroy();
+  if (lineInstance) lineInstance.destroy();
+  window.removeEventListener('start-reports-tour', handleTour);
+  window.removeEventListener('theme-changed', loadCharts);
 });
 </script>

@@ -1,35 +1,37 @@
 <template>
   <div class="install-pwa-wrapper" v-if="showInstallPrompt">
     <!-- iOS Instructions Modal -->
-    <div v-if="showIosModal" class="vue-modal-backdrop" style="z-index: 9999;" @mousedown.self="showIosModal = false">
+    <div v-if="showIosModal" class="vue-modal-backdrop" role="dialog" aria-modal="true" style="z-index: 9999;" @mousedown.self="showIosModal = false">
       <div class="vue-modal" style="max-width: 400px;">
         <div class="modal-header border-0 pb-0">
-          <h5 class="modal-title fw-bold"><i class="bi bi-apple me-2 text-dark"></i>Install on iPhone</h5>
-          <button type="button" class="btn-close" @click="showIosModal = false"></button>
+          <h5 class="modal-title"><i class="bi bi-apple me-2" aria-hidden="true"></i>Install on iPhone</h5>
+          <button type="button" class="btn-close" aria-label="Close" @click="showIosModal = false"></button>
         </div>
-        <div class="modal-body text-center py-4">
-          <div class="bg-light p-3 rounded mb-3 shadow-sm border">
-            <p class="mb-3 fw-bold text-dark">To install FamFin on your iPhone for the best full-screen native experience:</p>
-            <ol class="text-start mb-0" style="display: inline-block; text-align: left;">
-              <li class="mb-3">Tap the <strong>Share</strong> button <i class="bi bi-box-arrow-up mx-1 border bg-white rounded p-1 text-primary"></i> at the very bottom of Safari.</li>
-              <li>Scroll down the list and tap <strong>Add to Home Screen</strong> <i class="bi bi-plus-square mx-1 border bg-white rounded p-1 text-dark"></i>.</li>
+        <div class="modal-body py-3">
+          <div class="bg-light p-3 rounded border">
+            <p class="mb-3 fw-semibold">Add Family Finance to your iPhone home screen:</p>
+            <ol class="mb-0 ps-3 small">
+              <li class="mb-2">Tap <strong>Share</strong> <i class="bi bi-box-arrow-up mx-1 text-primary" aria-hidden="true"></i> in Safari's bottom toolbar.</li>
+              <li>Choose <strong>Add to Home Screen</strong> <i class="bi bi-plus-square mx-1" aria-hidden="true"></i>.</li>
             </ol>
           </div>
         </div>
         <div class="modal-footer border-0 pt-0">
-          <button class="btn btn-primary-gradient w-100" @click="showIosModal = false">Got it!</button>
+          <button type="button" class="btn btn-primary w-100" @click="showIosModal = false">Close</button>
         </div>
       </div>
     </div>
 
-    <!-- The actual Install Button -->
-    <button 
-      class="btn btn-sm btn-primary-gradient d-flex align-items-center gap-1 install-btn"
+    <!-- Install Button -->
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+      aria-label="Install app"
+      title="Install app"
       @click="handleInstallClick"
-      title="Install FamFin App"
     >
-      <i class="bi bi-download"></i>
-      <span class="d-none d-md-inline fw-bold">Install App</span>
+      <i class="bi bi-download" aria-hidden="true"></i>
+      <span class="d-none d-md-inline">Install App</span>
     </button>
   </div>
 </template>
@@ -57,7 +59,6 @@ function handleInstallClick() {
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then((choiceResult) => {
       if (choiceResult.outcome === 'accepted') {
-        console.log('User accepted the install prompt');
         showInstallPrompt.value = false;
       }
       deferredPrompt = null;
@@ -66,11 +67,8 @@ function handleInstallClick() {
 }
 
 function handleBeforeInstallPrompt(e) {
-  // Prevent Chrome from automatically showing the prompt
   e.preventDefault();
-  // Stash the event so it can be triggered later.
   deferredPrompt = e;
-  // Update UI to notify the user they can add to home screen
   showInstallPrompt.value = true;
 }
 
@@ -81,10 +79,8 @@ onMounted(() => {
   }
 
   if (isIos()) {
-    // iOS doesn't fire beforeinstallprompt, so just show the button instructions
     showInstallPrompt.value = true;
   } else {
-    // Listen for the beforeinstallprompt event on Android/Desktop
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
   }
 });
@@ -93,16 +89,3 @@ onUnmounted(() => {
   window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 });
 </script>
-
-<style scoped>
-.install-btn {
-  animation: pulse-glow 2s infinite;
-  box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
-}
-
-@keyframes pulse-glow {
-  0% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.4); }
-  70% { box-shadow: 0 0 0 6px rgba(102, 126, 234, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0); }
-}
-</style>

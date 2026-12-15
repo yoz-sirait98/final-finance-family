@@ -1,23 +1,27 @@
 <template>
-  <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-4" style="z-index: 9999; margin-bottom: 20px;">
-    <TransitionGroup name="toast-list">
-      <div 
-        v-for="toast in toastStore.toasts" 
-        :key="toast.id" 
-        class="custom-toast" 
+  <div class="app-toast-stack position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index: 9999; margin-bottom: 12px;">
+    <TransitionGroup name="toast-fade">
+      <div
+        v-for="toast in toastStore.toasts"
+        :key="toast.id"
+        class="custom-toast"
         :class="`custom-toast-${toast.type}`"
         role="alert"
       >
-        <div class="toast-icon">
+        <div class="toast-icon" aria-hidden="true">
           <i v-if="toast.type === 'success'" class="bi bi-check-lg"></i>
           <i v-else-if="toast.type === 'error'" class="bi bi-x-lg"></i>
-          <i v-else-if="toast.type === 'warning'" class="bi bi-exclamation-triangle-fill"></i>
-          <i v-else-if="toast.type === 'info'" class="bi bi-exclamation-lg"></i>
+          <i v-else-if="toast.type === 'warning'" class="bi bi-exclamation-triangle"></i>
+          <i v-else class="bi bi-info-lg"></i>
         </div>
         <div class="toast-message">{{ toast.message }}</div>
-        <div class="toast-divider"></div>
-        <button class="toast-close" @click="toastStore.remove(toast.id)">
-          <i class="bi bi-x"></i>
+        <button
+          type="button"
+          class="toast-close"
+          aria-label="Dismiss notification"
+          @click="toastStore.remove(toast.id)"
+        >
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
         </button>
       </div>
     </TransitionGroup>
@@ -30,108 +34,85 @@ const toastStore = useToastStore();
 </script>
 
 <style scoped>
-.toast-container {
+.app-toast-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  pointer-events: none; /* Let clicks pass through container */
+  gap: 10px;
+  width: min(420px, calc(100vw - 16px));
+  pointer-events: none;
 }
 
 .custom-toast {
   display: flex;
   align-items: center;
-  padding: 10px 14px;
-  border-radius: 8px;
-  min-width: 340px;
-  max-width: 450px;
-  border: 1px solid transparent;
-  pointer-events: auto; /* Re-enable clicks for the toast body */
-  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+  pointer-events: auto;
 }
 
-/* Success */
-.custom-toast-success { border-color: #B7EB8F; background-color: #F6FFED; }
-.custom-toast-success .toast-icon { background: #52C41A; color: white; }
-.custom-toast-success .toast-message { color: #389E0D; }
-.custom-toast-success .toast-divider { border-left-color: rgba(56, 158, 13, 0.2); }
-.custom-toast-success .toast-close { color: #389E0D; }
+.custom-toast-success { border-color: var(--bs-success-border-subtle); }
+.custom-toast-success .toast-icon { background: var(--income-soft); color: var(--income); }
 
-/* Error */
-.custom-toast-error { border-color: #FFCCC7; background-color: #FFF1F0; }
-.custom-toast-error .toast-icon { background: #E84118; color: white; }
-.custom-toast-error .toast-message { color: #CF1322; }
-.custom-toast-error .toast-divider { border-left-color: rgba(207, 19, 34, 0.2); }
-.custom-toast-error .toast-close { color: #CF1322; }
+.custom-toast-error { border-color: var(--bs-danger-border-subtle); }
+.custom-toast-error .toast-icon { background: var(--expense-soft); color: var(--expense); }
 
-/* Warning */
-.custom-toast-warning { border-color: #FFE58F; background-color: #FFFBE6; }
-.custom-toast-warning .toast-icon { background: #FAAD14; color: white; }
-.custom-toast-warning .toast-message { color: #D46B08; }
-.custom-toast-warning .toast-divider { border-left-color: rgba(212, 107, 8, 0.2); }
-.custom-toast-warning .toast-close { color: #D46B08; }
+.custom-toast-warning { border-color: var(--bs-warning-border-subtle); }
+.custom-toast-warning .toast-icon { background: var(--warning-soft); color: var(--warning-ink); }
 
-/* Info */
-.custom-toast-info { border-color: #91D5FF; background-color: #E6F7FF; }
-.custom-toast-info .toast-icon { background: #2747e8; color: white; }
-.custom-toast-info .toast-message { color: #096DD9; }
-.custom-toast-info .toast-divider { border-left-color: rgba(9, 109, 217, 0.2); }
-.custom-toast-info .toast-close { color: #096DD9; }
+.custom-toast-info { border-color: var(--brand-border); }
+.custom-toast-info .toast-icon { background: var(--brand-soft); color: var(--brand); }
 
 .toast-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.3rem;
-  font-weight: bold;
-  margin-right: 16px;
+  font-size: 1.05rem;
   flex-shrink: 0;
 }
 
 .toast-message {
   flex-grow: 1;
-  font-size: 1.05rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  margin-right: 12px;
-}
-
-.toast-divider {
-  border-left: 1px solid;
-  height: 24px;
-  margin-right: 12px;
+  color: var(--ink);
+  min-width: 0;
 }
 
 .toast-close {
   background: none;
-  border: none;
-  font-size: 1.8rem;
-  padding: 0;
-  cursor: pointer;
-  opacity: 0.6;
-  transition: opacity 0.2s;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  width: 36px;
+  height: 36px;
+  color: var(--ink-muted);
   display: flex;
   align-items: center;
   justify-content: center;
-  line-height: 1;
-}
-.toast-close:hover {
-  opacity: 1;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-/* Animations */
-.toast-list-enter-active,
-.toast-list-leave-active {
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+.toast-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
 }
-.toast-list-enter-from {
-  opacity: 0;
-  transform: translateY(50px) scale(0.9);
+
+.toast-fade-enter-active,
+.toast-fade-leave-active {
+  transition: opacity 0.18s ease;
 }
-.toast-list-leave-to {
+
+.toast-fade-enter-from,
+.toast-fade-leave-to {
   opacity: 0;
-  transform: translateY(50px) scale(0.9);
-  position: absolute;
 }
 </style>

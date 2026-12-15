@@ -1,69 +1,80 @@
 <template>
-  <div v-if="show" class="vue-modal-backdrop" @mousedown.self="close">
+  <div
+    v-if="show"
+    class="vue-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pantry-item-modal-title"
+    @mousedown.self="close"
+  >
     <div class="vue-modal meal-modal-container">
-      <div class="modal-header border-0 pb-2">
+      <div class="modal-header border-bottom pb-3">
         <div class="d-flex align-items-center gap-2">
-          <div class="modal-icon-badge" :class="itemForm.location">
+          <div class="modal-icon-badge" :class="itemForm.location" aria-hidden="true">
             <i class="bi" :class="getLocationIcon(itemForm.location)"></i>
           </div>
           <div>
-            <h5 class="modal-title fw-bold mb-0">
+            <h2 id="pantry-item-modal-title" class="h5 modal-title fw-bold mb-0">
               {{ isEditing ? (isId ? 'Edit Bahan Dapur' : 'Edit Pantry Item') : (isId ? 'Tambah Bahan Dapur' : 'Add Pantry Item') }}
-            </h5>
+            </h2>
             <span class="text-muted small">
-              {{ isId ? 'Catat stok kulkas & lemari agar tidak terbuang' : 'Track stock & reduce food waste' }}
+              {{ isId ? 'Catat stok kulkas & lemari agar tidak terbuang' : 'Track stock and expiration dates' }}
             </span>
           </div>
         </div>
-        <button type="button" class="btn-close" @click="close"></button>
+        <button type="button" class="btn-close" aria-label="Close dialog" @click="close"></button>
       </div>
 
       <form @submit.prevent="handleSubmit">
-        <div class="modal-body py-2">
+        <div class="modal-body py-3">
           <!-- Zone Selector Chips -->
-          <label class="form-label small fw-bold text-uppercase text-muted mb-2">
+          <span class="form-label small fw-bold text-muted mb-2 d-block">
             {{ isId ? 'Zona Penyimpanan' : 'Storage Zone' }}
-          </label>
-          <div class="zone-chips-grid mb-3">
+          </span>
+          <div class="zone-chips-grid mb-3" role="group" aria-label="Storage zone">
             <button
               type="button"
               class="zone-btn"
               :class="{ active: itemForm.location === 'fridge' }"
+              :aria-pressed="itemForm.location === 'fridge'"
               @click="itemForm.location = 'fridge'"
             >
-              <i class="bi bi-snow2 text-cyan"></i>
+              <i class="bi bi-snow2 text-primary" aria-hidden="true"></i>
               <span>{{ isId ? 'Kulkas' : 'Fridge' }}</span>
             </button>
             <button
               type="button"
               class="zone-btn"
               :class="{ active: itemForm.location === 'freezer' }"
+              :aria-pressed="itemForm.location === 'freezer'"
               @click="itemForm.location = 'freezer'"
             >
-              <i class="bi bi-badge-vr-fill text-primary"></i>
+              <i class="bi bi-badge-vr-fill text-primary" aria-hidden="true"></i>
               <span>{{ isId ? 'Freezer' : 'Freezer' }}</span>
             </button>
             <button
               type="button"
               class="zone-btn"
               :class="{ active: itemForm.location === 'pantry' }"
+              :aria-pressed="itemForm.location === 'pantry'"
               @click="itemForm.location = 'pantry'"
             >
-              <i class="bi bi-box-seam-fill text-warning"></i>
+              <i class="bi bi-box-seam-fill text-warning" aria-hidden="true"></i>
               <span>{{ isId ? 'Lemari Kering' : 'Pantry' }}</span>
             </button>
           </div>
 
           <!-- Item Name & Quick Suggestions -->
           <div class="mb-3">
-            <label class="form-label small fw-bold">
+            <label for="pantry-item-name" class="form-label small fw-bold">
               {{ isId ? 'Nama Bahan / Makanan' : 'Item Name' }} <span class="text-danger">*</span>
             </label>
             <input
+              id="pantry-item-name"
               v-model="itemForm.name"
               type="text"
-              class="form-control form-control-lg"
-              :placeholder="isId ? 'Contoh: Telur Ayam, Daging Sapi, Brokoli...' : 'e.g. Eggs, Beef, Broccoli...'"
+              class="form-control"
+              :placeholder="isId ? 'Telur Ayam, Daging Sapi, Brokoli...' : 'Eggs, Beef, Broccoli...'"
               required
             />
             <!-- Quick Suggestion Chips -->
@@ -75,7 +86,7 @@
                 class="badge rounded-pill border quick-chip-btn"
                 @click="applyQuickChip(chip)"
               >
-                {{ chip.emoji }} {{ chip.name }}
+                {{ chip.name }}
               </button>
             </div>
           </div>
@@ -83,36 +94,42 @@
           <!-- Category & Quantity Row -->
           <div class="row g-2 mb-3">
             <div class="col-12 col-md-6">
-              <label class="form-label small fw-bold">
+              <label for="pantry-item-category" class="form-label small fw-bold">
                 {{ isId ? 'Kategori' : 'Category' }}
               </label>
-              <select v-model="itemForm.category" class="form-select">
-                <option value="produce">{{ isId ? '🥦 Sayur & Buah' : '🥦 Produce' }}</option>
-                <option value="meat">{{ isId ? '🥩 Daging & Ikan' : '🥩 Meat & Fish' }}</option>
-                <option value="dairy">{{ isId ? '🥛 Susu & Telur' : '🥛 Dairy & Eggs' }}</option>
-                <option value="carbs">{{ isId ? '🍚 Beras & Karbo' : '🍚 Grains & Carbs' }}</option>
-                <option value="condiment">{{ isId ? '🧂 Bumbu & Saus' : '🧂 Condiments' }}</option>
-                <option value="frozen">{{ isId ? '🧊 Makanan Beku' : '🧊 Frozen Food' }}</option>
-                <option value="beverage">{{ isId ? '🧃 Minuman' : '🧃 Beverages' }}</option>
-                <option value="snack">{{ isId ? '🍪 Camilan' : '🍪 Snacks' }}</option>
-                <option value="other">{{ isId ? '📦 Lainnya' : '📦 Other' }}</option>
+              <select id="pantry-item-category" v-model="itemForm.category" class="form-select">
+                <option value="produce">{{ isId ? 'Sayur & Buah' : 'Produce' }}</option>
+                <option value="meat">{{ isId ? 'Daging & Ikan' : 'Meat & Fish' }}</option>
+                <option value="dairy">{{ isId ? 'Susu & Telur' : 'Dairy & Eggs' }}</option>
+                <option value="carbs">{{ isId ? 'Beras & Karbo' : 'Grains & Carbs' }}</option>
+                <option value="condiment">{{ isId ? 'Bumbu & Saus' : 'Condiments' }}</option>
+                <option value="frozen">{{ isId ? 'Makanan Beku' : 'Frozen Food' }}</option>
+                <option value="beverage">{{ isId ? 'Minuman' : 'Beverages' }}</option>
+                <option value="snack">{{ isId ? 'Camilan' : 'Snacks' }}</option>
+                <option value="other">{{ isId ? 'Lainnya' : 'Other' }}</option>
               </select>
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label small fw-bold">
+              <label for="pantry-item-qty" class="form-label small fw-bold">
                 {{ isId ? 'Jumlah & Satuan' : 'Quantity & Unit' }}
               </label>
               <div class="input-group">
                 <input
+                  id="pantry-item-qty"
                   v-model.number="itemForm.quantity"
                   type="number"
                   step="any"
                   min="0"
-                  class="form-control text-center fw-bold"
+                  class="form-control text-center fw-bold tabular-nums"
                   placeholder="1"
                   required
                 />
-                <select v-model="itemForm.unit" class="form-select" style="max-width: 105px;">
+                <select
+                  v-model="itemForm.unit"
+                  class="form-select"
+                  style="max-width: 110px;"
+                  :aria-label="isId ? 'Satuan bahan' : 'Quantity unit'"
+                >
                   <option value="pcs">pcs / butir</option>
                   <option value="kg">kg</option>
                   <option value="gr">gram</option>
@@ -130,45 +147,46 @@
           <!-- Expiration Date & Presets -->
           <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center mb-1">
-              <label class="form-label small fw-bold mb-0">
-                <i class="bi bi-clock-history me-1 text-warning"></i>
-                {{ isId ? 'Tanggal Kedaluwarsa / Kadaluarsa' : 'Expiration Date' }}
+              <label for="pantry-item-expiry" class="form-label small fw-bold mb-0">
+                <i class="bi bi-clock-history me-1 text-warning" aria-hidden="true"></i>
+                {{ isId ? 'Tanggal Kedaluwarsa' : 'Expiration Date' }}
               </label>
-              <span v-if="itemForm.expiration_date" class="badge" :class="expiryBadgeClass">
+              <span v-if="itemForm.expiration_date" class="badge tabular-nums" :class="expiryBadgeClass">
                 {{ expiryDaysText }}
               </span>
             </div>
             <input
+              id="pantry-item-expiry"
               v-model="itemForm.expiration_date"
               type="date"
               class="form-control"
             />
             <!-- Expiration Quick Buttons -->
-            <div class="d-flex gap-1 mt-2">
+            <div class="d-flex flex-wrap gap-1 mt-2">
               <button
                 type="button"
-                class="btn btn-xs btn-outline-secondary py-1 px-2 small"
+                class="btn btn-sm btn-outline-secondary py-1 px-2 small"
                 @click="setExpiryDays(3)"
               >
                 +3 {{ isId ? 'hari' : 'days' }}
               </button>
               <button
                 type="button"
-                class="btn btn-xs btn-outline-secondary py-1 px-2 small"
+                class="btn btn-sm btn-outline-secondary py-1 px-2 small"
                 @click="setExpiryDays(7)"
               >
                 +1 {{ isId ? 'minggu' : 'week' }}
               </button>
               <button
                 type="button"
-                class="btn btn-xs btn-outline-secondary py-1 px-2 small"
+                class="btn btn-sm btn-outline-secondary py-1 px-2 small"
                 @click="setExpiryDays(14)"
               >
                 +2 {{ isId ? 'minggu' : 'weeks' }}
               </button>
               <button
                 type="button"
-                class="btn btn-xs btn-outline-secondary py-1 px-2 small"
+                class="btn btn-sm btn-outline-secondary py-1 px-2 small"
                 @click="setExpiryDays(30)"
               >
                 +1 {{ isId ? 'bulan' : 'month' }}
@@ -176,35 +194,37 @@
               <button
                 v-if="itemForm.expiration_date"
                 type="button"
-                class="btn btn-xs btn-outline-danger py-1 px-2 small ms-auto"
+                class="btn btn-sm btn-outline-danger py-1 px-2 small ms-auto"
+                :aria-label="isId ? 'Hapus tanggal kedaluwarsa' : 'Clear expiration date'"
                 @click="itemForm.expiration_date = null"
               >
-                <i class="bi bi-x"></i>
+                <i class="bi bi-x" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
           <!-- Notes -->
           <div class="mb-2">
-            <label class="form-label small fw-bold">
+            <label for="pantry-item-notes" class="form-label small fw-bold">
               {{ isId ? 'Catatan Tambahan (Opsional)' : 'Notes (Optional)' }}
             </label>
             <input
+              id="pantry-item-notes"
               v-model="itemForm.notes"
               type="text"
               class="form-control"
-              :placeholder="isId ? 'Contoh: Disimpan di rak bawah, beli di pasar' : 'e.g. Bottom shelf, bought at fresh market'"
+              :placeholder="isId ? 'Disimpan di rak bawah, beli di pasar' : 'Bottom shelf, bought at fresh market'"
             />
           </div>
         </div>
 
         <div class="modal-footer border-0 pt-0">
-          <button type="button" class="btn btn-secondary px-3" @click="close">
+          <button type="button" class="btn btn-outline-secondary px-3" @click="close">
             {{ isId ? 'Batal' : 'Cancel' }}
           </button>
           <button type="submit" class="btn btn-primary px-4 d-flex align-items-center gap-2" :disabled="saving">
-            <span v-if="saving" class="spinner-border spinner-border-sm"></span>
-            <i v-else class="bi bi-check2-circle"></i>
+            <span v-if="saving" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <i v-else class="bi bi-check2-circle" aria-hidden="true"></i>
             <span>{{ isId ? 'Simpan' : 'Save' }}</span>
           </button>
         </div>
@@ -307,7 +327,7 @@ const expiryBadgeClass = computed(() => {
   const exp = new Date(itemForm.value.expiration_date);
   exp.setHours(0, 0, 0, 0);
   const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
-  if (diffDays < 0) return 'bg-danger text-white animate-pulse';
+  if (diffDays < 0) return 'bg-danger text-white';
   if (diffDays <= 3) return 'bg-warning text-dark';
   return 'bg-success text-white';
 });
@@ -357,26 +377,22 @@ async function handleSubmit() {
 .modal-icon-badge {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.25rem;
 }
 
-.modal-icon-badge.fridge {
-  background: rgba(13, 202, 240, 0.15);
-  color: #0dcaf0;
-}
-
+.modal-icon-badge.fridge,
 .modal-icon-badge.freezer {
-  background: rgba(13, 110, 253, 0.15);
-  color: #0d6efd;
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .modal-icon-badge.pantry {
-  background: rgba(255, 193, 7, 0.15);
-  color: #ffc107;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .zone-chips-grid {
@@ -390,56 +406,45 @@ async function handleSubmit() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-height: 60px;
   padding: 10px 6px;
-  border-radius: 12px;
-  border: 1px solid var(--card-border);
-  background: var(--input-bg);
-  color: var(--text-color);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   gap: 4px;
 }
 
 .zone-btn i {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }
 
 .zone-btn:hover {
-  border-color: var(--primary-color);
-  transform: translateY(-2px);
+  border-color: var(--brand);
 }
 
 .zone-btn.active {
-  border-color: var(--primary-color);
-  background: rgba(102, 126, 234, 0.12);
-  color: var(--primary-color);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .quick-chip-btn {
-  background: var(--input-bg);
-  color: var(--text-muted);
+  background: var(--surface-2);
+  color: var(--ink-2);
   font-size: 0.75rem;
-  padding: 4px 8px;
+  padding: 5px 10px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .quick-chip-btn:hover {
-  background: var(--primary-color);
-  color: #ffffff;
-  border-color: var(--primary-color) !important;
-}
-
-.animate-pulse {
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% { opacity: 1; }
-  50% { opacity: 0.5; }
-  100% { opacity: 1; }
+  background: var(--brand);
+  color: var(--surface);
+  border-color: var(--brand) !important;
 }
 </style>

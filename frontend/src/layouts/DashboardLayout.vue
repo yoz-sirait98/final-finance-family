@@ -1,20 +1,26 @@
 <template>
-  <div class="dashboard-wrapper">
+  <div class="dashboard-wrapper" @keydown.esc="closeAllMenus">
+    <a href="#main-content" class="visually-hidden-focusable">{{ localeStore.currentLocale === 'id' ? 'Lewati ke konten' : 'Skip to content' }}</a>
+
     <!-- Sidebar Overlay (Mobile) -->
-    <div
+    <button
+      type="button"
       class="sidebar-overlay"
       :class="{ active: mobileOpen }"
+      :aria-hidden="!mobileOpen"
+      tabindex="-1"
+      :aria-label="localeStore.currentLocale === 'id' ? 'Tutup menu' : 'Close menu'"
       @click="mobileOpen = false"
-    ></div>
+    ></button>
 
     <!-- Sidebar -->
-    <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileOpen }">
-      <div class="sidebar-brand" @dblclick="router.push('/gem')" style="cursor: pointer;" title="Double click for a surprise!">
-        <i class="bi bi-wallet2 brand-icon"></i>
+    <aside id="app-sidebar" class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileOpen }">
+      <router-link to="/" class="sidebar-brand" @click="closeMobile" @dblclick="router.push('/gem')">
+        <i class="bi bi-journal-bookmark brand-icon" aria-hidden="true"></i>
         <span class="brand-text">{{ $t('nav.brand') }}</span>
-      </div>
+      </router-link>
 
-      <nav class="sidebar-nav">
+      <nav class="sidebar-nav" :aria-label="localeStore.currentLocale === 'id' ? 'Navigasi utama' : 'Main navigation'">
         <span class="sidebar-section-title">{{ $t('nav.main') }}</span>
         <div class="nav-item">
           <router-link to="/" class="nav-link" @click="closeMobile">
@@ -50,7 +56,7 @@
           <router-link to="/shopping" class="nav-link" @click="closeMobile">
             <i class="bi bi-cart"></i>
             <span class="nav-text">{{ $t('shopping.title') }}</span>
-            <span v-if="pendingShoppingCount > 0" class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.65rem;">{{ pendingShoppingCount }}</span>
+            <span v-if="pendingShoppingCount > 0" class="nav-count">{{ pendingShoppingCount }}</span>
           </router-link>
         </div>
         <div class="nav-item">
@@ -63,7 +69,7 @@
           <router-link to="/assets" class="nav-link" @click="closeMobile">
             <i class="bi bi-house-gear"></i>
             <span class="nav-text">{{ $t('nav.assets') || 'Assets & Maintenance' }}</span>
-            <span v-if="overdueAssetsCount > 0" class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.65rem;">{{ overdueAssetsCount }}</span>
+            <span v-if="overdueAssetsCount > 0" class="nav-count">{{ overdueAssetsCount }}</span>
           </router-link>
         </div>
 
@@ -114,7 +120,7 @@
         </div>
         <div class="nav-item">
           <router-link to="/ai" class="nav-link" @click="closeMobile">
-            <i class="bi bi-stars"></i>
+            <i class="bi bi-chat-square-text"></i>
             <span class="nav-text">{{ $t('nav.aiadvisor') || 'AI Advisor' }}</span>
           </router-link>
         </div>
@@ -129,180 +135,173 @@
 
     <!-- Top Navbar -->
     <header class="top-navbar" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
-      <div class="d-flex align-items-center gap-3">
-        <button class="toggle-btn" @click="toggleSidebar">
-          <i class="bi bi-list"></i>
+      <div class="d-flex align-items-center gap-2">
+        <button
+          type="button"
+          class="toggle-btn"
+          aria-controls="app-sidebar"
+          :aria-expanded="isMobileViewport ? mobileOpen : !sidebarCollapsed"
+          :aria-label="localeStore.currentLocale === 'id' ? 'Buka atau tutup menu' : 'Toggle menu'"
+          @click="toggleSidebar"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
         </button>
-        <h6 class="mb-0 d-none d-md-block text-muted">{{ currentPageTitle }}</h6>
+        <span class="top-navbar-title d-none d-md-block">{{ currentPageTitle }}</span>
       </div>
 
-      <div class="d-flex align-items-center gap-3">
+      <div class="d-flex align-items-center gap-1 gap-sm-2">
 
         <!-- Install PWA Button -->
         <InstallPwa />
 
         <!-- Theme Toggle Button -->
         <button
+          type="button"
           class="toggle-btn"
           @click="toggleTheme"
-          :title="theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+          :aria-label="themeToggleLabel"
+          :title="themeToggleLabel"
         >
-          <i class="bi" :class="theme === 'dark' ? 'bi-sun-fill text-warning' : 'bi-moon-stars-fill'"></i>
+          <i class="bi" :class="theme === 'dark' ? 'bi-sun' : 'bi-moon'" aria-hidden="true"></i>
         </button>
 
         <!-- Tour Help Button -->
         <button
+          v-if="hasTourForRoute"
           id="tour-help-btn"
-          class="toggle-btn tour-help-btn"
+          type="button"
+          class="toggle-btn tour-help-btn d-none d-sm-inline-flex"
           @click="triggerTour"
+          :aria-label="$t('nav.replayTour')"
           :title="$t('nav.replayTour')"
-          v-tooltip="$t('nav.replayTour')"
         >
-          <i class="bi bi-compass"></i>
+          <i class="bi bi-question-circle" aria-hidden="true"></i>
         </button>
 
         <!-- Language Dropdown -->
         <div class="vue-dropdown" ref="langDropdownRef">
-          <button class="toggle-btn" @click.stop="toggleLang" title="Change Language">
-            <i class="bi bi-translate"></i>
+          <button
+            type="button"
+            class="toggle-btn"
+            aria-haspopup="true"
+            :aria-expanded="langOpen"
+            :aria-label="localeStore.currentLocale === 'id' ? 'Ganti bahasa' : 'Change language'"
+            :title="localeStore.currentLocale === 'id' ? 'Ganti bahasa' : 'Change language'"
+            @click.stop="toggleLang"
+          >
+            <i class="bi bi-translate" aria-hidden="true"></i>
           </button>
-          <div v-show="langOpen" class="vue-dropdown-menu" style="min-width: 140px; right: 0">
+          <div v-show="langOpen" class="vue-dropdown-menu" style="min-width: 160px; right: 0">
             <div class="vue-dropdown-header">
-              <i class="bi bi-translate me-2"></i>Language
+              {{ localeStore.currentLocale === 'id' ? 'Bahasa' : 'Language' }}
             </div>
             <button
               type="button"
               class="vue-dropdown-item d-flex align-items-center justify-content-between w-100 border-0 bg-transparent text-start"
               @click="changeLang('en')"
             >
-              <span>English</span>
-              <i v-if="localeStore.currentLocale === 'en'" class="bi bi-check-lg text-success"></i>
+              <span lang="en">English</span>
+              <i v-if="localeStore.currentLocale === 'en'" class="bi bi-check-lg text-primary" aria-hidden="true"></i>
             </button>
             <button
               type="button"
               class="vue-dropdown-item d-flex align-items-center justify-content-between w-100 border-0 bg-transparent text-start"
               @click="changeLang('id')"
             >
-              <span>Indonesia</span>
-              <i v-if="localeStore.currentLocale === 'id'" class="bi bi-check-lg text-success"></i>
+              <span lang="id">Bahasa Indonesia</span>
+              <i v-if="localeStore.currentLocale === 'id'" class="bi bi-check-lg text-primary" aria-hidden="true"></i>
             </button>
           </div>
         </div>
 
         <!-- Alerts Hub Bell -->
         <div class="vue-dropdown" ref="bellDropdownRef">
-          <button id="tour-bell-icon" class="toggle-btn position-relative" @click.stop="toggleBell" :title="$t('nav.alertsHub')">
-            <i class="bi bi-bell"></i>
-            <span
-              v-if="totalAlertsCount > 0"
-              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-              style="font-size:0.6rem"
-            >{{ totalAlertsCount }}</span>
+          <button
+            id="tour-bell-icon"
+            type="button"
+            class="toggle-btn position-relative"
+            aria-haspopup="true"
+            :aria-expanded="bellOpen"
+            :aria-label="totalAlertsCount > 0 ? `${$t('nav.alertsHub')} (${totalAlertsCount})` : $t('nav.alertsHub')"
+            :title="$t('nav.alertsHub')"
+            @click.stop="toggleBell"
+          >
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <span v-if="totalAlertsCount > 0" class="alert-dot" aria-hidden="true">{{ totalAlertsCount > 99 ? '99+' : totalAlertsCount }}</span>
           </button>
-          <div v-show="bellOpen" class="vue-dropdown-menu" style="min-width:320px; max-width: 360px; right:0; padding: 0.5rem 0;">
-            <div class="vue-dropdown-header d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
-              <span class="fw-bold text-dark dark:text-light">
-                <i class="bi bi-bell-fill text-primary me-2"></i>{{ $t('nav.alertsHub') }}
-              </span>
-              <span v-if="totalAlertsCount > 0" class="badge bg-danger rounded-pill">{{ totalAlertsCount }}</span>
+          <div v-show="bellOpen" class="vue-dropdown-menu alerts-menu">
+            <div class="vue-dropdown-header d-flex align-items-center justify-content-between">
+              <span class="fw-semibold" style="color: var(--ink)">{{ $t('nav.alertsHub') }}</span>
+              <span v-if="totalAlertsCount > 0" class="small">{{ totalAlertsCount }}</span>
             </div>
 
-            <!-- Category Filter Tabs -->
-            <div class="px-2 py-1.5 border-bottom bg-light d-flex gap-1 overflow-x-auto">
-              <button 
+            <!-- Category filter: real tabs that filter the feed below -->
+            <div class="alerts-tabs" role="tablist" :aria-label="$t('nav.alertsHub')">
+              <button
+                v-for="tab in alertTabs"
+                :key="tab.key"
                 type="button"
-                class="btn btn-xs rounded-pill flex-fill text-nowrap"
-                :class="alertTab === 'all' ? 'btn-primary' : 'btn-outline-secondary'"
-                style="font-size: 0.7rem; padding: 2px 6px;"
-                @click.stop="alertTab = 'all'"
+                role="tab"
+                class="alerts-tab"
+                :class="{ active: alertTab === tab.key }"
+                :aria-selected="alertTab === tab.key"
+                @click.stop="alertTab = tab.key"
               >
-                {{ $t('nav.allAlerts') }} ({{ totalAlertsCount }})
-              </button>
-              <button 
-                type="button"
-                class="btn btn-xs rounded-pill flex-fill text-nowrap"
-                :class="alertTab === 'budget' ? 'btn-danger' : 'btn-outline-secondary'"
-                style="font-size: 0.7rem; padding: 2px 6px;"
-                @click.stop="alertTab = 'budget'"
-              >
-                {{ $t('nav.budgetAlerts') }} ({{ budgetAlertsList.length }})
-              </button>
-              <button 
-                type="button"
-                class="btn btn-xs rounded-pill flex-fill text-nowrap"
-                :class="alertTab === 'goal' ? 'btn-warning text-dark' : 'btn-outline-secondary'"
-                style="font-size: 0.7rem; padding: 2px 6px;"
-                @click.stop="alertTab = 'goal'"
-              >
-                {{ $t('nav.goalAlerts') }} ({{ goalAlertsList.length }})
-              </button>
-              <button 
-                type="button"
-                class="btn btn-xs rounded-pill flex-fill text-nowrap"
-                :class="alertTab === 'shopping' ? 'btn-info text-white' : 'btn-outline-secondary'"
-                style="font-size: 0.7rem; padding: 2px 6px;"
-                @click.stop="alertTab = 'shopping'"
-              >
-                {{ $t('nav.shoppingAlerts') }} ({{ shoppingAlertsList.length }})
-              </button>
-              <button 
-                type="button"
-                class="btn btn-xs rounded-pill flex-fill text-nowrap"
-                :class="alertTab === 'maintenance' ? 'btn-primary text-white' : 'btn-outline-secondary'"
-                style="font-size: 0.7rem; padding: 2px 6px;"
-                @click.stop="alertTab = 'maintenance'"
-              >
-                {{ $t('nav.maintenanceAlerts') || 'Servis' }} ({{ maintenanceAlertsList.length }})
+                {{ tab.label }} <span class="alerts-tab-count">{{ tab.count }}</span>
               </button>
             </div>
 
             <!-- Alerts Feed -->
-            <div style="max-height: 300px; overflow-y: auto;">
-              <div v-if="!filteredAlerts.length" class="p-4 text-center text-muted small">
-                <i class="bi bi-bell-slash d-block fs-4 mb-1 opacity-50"></i>
+            <div class="alerts-feed" role="tabpanel">
+              <div v-if="!filteredAlerts.length" class="state-block small">
+                <i class="bi bi-bell-slash" aria-hidden="true"></i>
                 {{ $t('nav.noAlertsFound') }}
               </div>
-              <div
+              <button
                 v-for="(item, idx) in filteredAlerts"
                 :key="idx"
-                class="vue-dropdown-item py-2 px-3 border-bottom d-flex align-items-start gap-2"
-                style="cursor: pointer;"
+                type="button"
+                class="vue-dropdown-item alerts-item"
                 @click="handleAlertClick(item)"
               >
-                <i class="bi mt-1" :class="item.iconClass" style="font-size: 1.1rem;"></i>
-                <div class="flex-grow-1 min-w-0">
-                  <div class="d-flex align-items-center justify-content-between gap-1">
+                <i class="bi mt-1" :class="item.iconClass" style="font-size: 1.05rem;" aria-hidden="true"></i>
+                <span class="flex-grow-1 min-w-0 d-block">
+                  <span class="d-flex align-items-center justify-content-between gap-2">
                     <span class="fw-semibold text-truncate small" :class="item.titleClass">{{ item.title }}</span>
-                    <span class="badge" :class="item.badgeClass" style="font-size: 0.6rem;">{{ item.categoryLabel }}</span>
-                  </div>
-                  <div class="text-muted extra-small line-clamp-2" style="font-size: 0.75rem;">
-                    {{ item.message }}
-                  </div>
-                </div>
-                <i class="bi bi-chevron-right text-muted extra-small align-self-center"></i>
-              </div>
+                    <span class="badge flex-shrink-0" :class="item.badgeClass" style="font-size: 0.68rem;">{{ item.categoryLabel }}</span>
+                  </span>
+                  <span class="d-block text-muted line-clamp-2" style="font-size: 0.78rem;">{{ item.message }}</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
 
         <!-- User Dropdown -->
         <div class="vue-dropdown" ref="userDropdownRef">
-          <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @click.stop="toggleUser">
-            <i class="bi bi-person-circle"></i>
-            <span class="d-none d-md-inline">{{ authStore.userName }}</span>
-            <i class="bi bi-chevron-down small"></i>
+          <button
+            type="button"
+            class="user-btn"
+            aria-haspopup="true"
+            :aria-expanded="userOpen"
+            :aria-label="authStore.userName || (localeStore.currentLocale === 'id' ? 'Akun' : 'Account')"
+            @click.stop="toggleUser"
+          >
+            <span class="user-initial" aria-hidden="true">{{ userInitial }}</span>
+            <span class="d-none d-md-inline text-truncate" style="max-width: 140px">{{ authStore.userName }}</span>
+            <i class="bi bi-chevron-down small d-none d-md-inline" aria-hidden="true"></i>
           </button>
           <div v-show="userOpen" class="vue-dropdown-menu" style="right:0; min-width:180px">
             <div class="vue-dropdown-header small text-muted">
               {{ authStore.userName }}
             </div>
             <router-link to="/settings" class="vue-dropdown-item" @click="userOpen = false">
-              <i class="bi bi-gear me-2"></i>{{ $t('nav.settings') }}
+              <i class="bi bi-gear me-2" aria-hidden="true"></i>{{ $t('nav.settings') }}
             </router-link>
             <div class="vue-dropdown-divider"></div>
-            <a class="vue-dropdown-item text-danger" href="#" @click.prevent="handleLogout">
-              <i class="bi bi-box-arrow-right me-2"></i>{{ $t('nav.logout') }}
-            </a>
+            <button type="button" class="vue-dropdown-item text-danger" @click="handleLogout">
+              <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>{{ $t('nav.logout') }}
+            </button>
           </div>
         </div>
 
@@ -310,7 +309,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="main-content" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
+    <main id="main-content" class="main-content" tabindex="-1" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
       <router-view />
     </main>
 
@@ -387,6 +386,28 @@ const bellOpen = ref(false);
 const userOpen = ref(false);
 const langOpen = ref(false);
 
+function closeAllMenus() {
+  bellOpen.value = false;
+  userOpen.value = false;
+  langOpen.value = false;
+  mobileOpen.value = false;
+}
+
+const isMobileViewport = ref(typeof window !== 'undefined' && window.innerWidth < 992);
+function handleResize() {
+  isMobileViewport.value = window.innerWidth < 992;
+}
+
+const hasTourForRoute = computed(() => Boolean(PAGE_TOUR_EVENTS[route.name]));
+
+const themeToggleLabel = computed(() => {
+  const isId = localeStore.currentLocale === 'id';
+  if (theme.value === 'dark') return isId ? 'Ganti ke mode terang' : 'Switch to light mode';
+  return isId ? 'Ganti ke mode gelap' : 'Switch to dark mode';
+});
+
+const userInitial = computed(() => (authStore.userName || '?').trim().charAt(0).toUpperCase() || '?');
+
 function toggleTheme() {
   themeStore.toggleTheme();
   window.dispatchEvent(new CustomEvent('theme-changed', { detail: theme.value }));
@@ -439,7 +460,7 @@ const maintenanceAlertsList = computed(() => {
         category: 'maintenance',
         categoryLabel: isId ? 'Servis Terlambat' : 'Overdue Service',
         title: s.title,
-        message: `${s.asset?.name || 'Aset'} — ${isId ? 'Jatuh tempo:' : 'Due:'} ${s.next_due_date}`,
+        message: `${s.asset?.name || 'Aset'}: ${isId ? 'jatuh tempo' : 'due'} ${s.next_due_date}`,
         iconClass: 'bi-exclamation-triangle-fill text-danger',
         titleClass: 'text-danger',
         badgeClass: 'bg-danger-subtle text-danger border border-danger-subtle',
@@ -450,7 +471,7 @@ const maintenanceAlertsList = computed(() => {
         category: 'maintenance',
         categoryLabel: isId ? 'Jadwal Servis' : 'Service Due Soon',
         title: s.title,
-        message: `${s.asset?.name || 'Aset'} — ${isId ? 'Segera jatuh tempo:' : 'Due soon:'} ${s.next_due_date}`,
+        message: `${s.asset?.name || 'Aset'}: ${isId ? 'segera jatuh tempo' : 'due soon'} ${s.next_due_date}`,
         iconClass: 'bi-clock-history text-warning',
         titleClass: 'text-warning-emphasis',
         badgeClass: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
@@ -466,7 +487,7 @@ const maintenanceAlertsList = computed(() => {
         category: 'maintenance',
         categoryLabel: isId ? 'Garansi Segera Habis' : 'Expiring Warranty',
         title: w.provider_name || 'Garansi',
-        message: `${w.asset?.name || 'Aset'} — ${isId ? 'Berakhir pada:' : 'Expires:'} ${w.end_date}`,
+        message: `${w.asset?.name || 'Aset'}: ${isId ? 'berakhir' : 'expires'} ${w.end_date}`,
         iconClass: 'bi-shield-exclamation text-warning',
         titleClass: 'text-warning-emphasis',
         badgeClass: 'bg-warning-subtle text-warning border border-warning-subtle',
@@ -481,6 +502,14 @@ const maintenanceAlertsList = computed(() => {
 const totalAlertsCount = computed(() => {
   return budgetAlertsList.value.length + goalAlertsList.value.length + shoppingAlertsList.value.length + maintenanceAlertsList.value.length;
 });
+
+const alertTabs = computed(() => [
+  { key: 'all', label: localeStore.t('nav.allAlerts'), count: totalAlertsCount.value },
+  { key: 'budget', label: localeStore.t('nav.budgetAlerts'), count: budgetAlertsList.value.length },
+  { key: 'goal', label: localeStore.t('nav.goalAlerts'), count: goalAlertsList.value.length },
+  { key: 'shopping', label: localeStore.t('nav.shoppingAlerts'), count: shoppingAlertsList.value.length },
+  { key: 'maintenance', label: localeStore.t('nav.maintenanceAlerts') || 'Servis', count: maintenanceAlertsList.value.length },
+]);
 
 const filteredAlerts = computed(() => {
   const all = [
@@ -520,7 +549,7 @@ async function fetchGoalAlerts() {
             ? `Target Rp ${Number(g.target_amount || 0).toLocaleString('id-ID')} telah tercapai!` 
             : `Target Rp ${Number(g.target_amount || 0).toLocaleString()} reached!`,
           iconClass: 'bi-trophy-fill text-warning',
-          titleClass: 'text-dark dark:text-light',
+          titleClass: '',
           badgeClass: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
           route: '/goals'
         });
@@ -536,8 +565,8 @@ async function fetchGoalAlerts() {
             category: 'goal',
             categoryLabel: isId ? 'Target' : 'Goal',
             title: g.name,
-            message: `${timeStr} — ${isId ? 'Terkumpul' : 'Saved'}: Rp ${Number(g.current_amount || 0).toLocaleString('id-ID')} / Rp ${Number(g.target_amount || 0).toLocaleString('id-ID')}`,
-            iconClass: diffDays < 0 ? 'bi-exclamation-circle-fill text-danger' : 'bi-flag-fill text-primary',
+            message: `${timeStr}. ${isId ? 'Terkumpul' : 'Saved'}: Rp ${Number(g.current_amount || 0).toLocaleString('id-ID')} / Rp ${Number(g.target_amount || 0).toLocaleString('id-ID')}`,
+            iconClass: diffDays < 0 ? 'bi-exclamation-circle-fill text-danger' : 'bi-flag text-primary',
             titleClass: diffDays < 0 ? 'text-danger' : 'text-primary',
             badgeClass: diffDays < 0 ? 'bg-danger-subtle text-danger' : 'bg-primary-subtle text-primary',
             route: '/goals'
@@ -690,8 +719,9 @@ watch(() => route.name, async (newRoute) => {
 });
 
 onMounted(async () => {
-  document.documentElement.setAttribute('data-theme', theme.value);
+  themeStore.initTheme();
   document.addEventListener('mousedown', handleOutsideClick);
+  window.addEventListener('resize', handleResize);
   window.addEventListener('shopping-plans-updated', handleShoppingUpdated);
   await refreshAlerts();
   startAlertsPolling();
@@ -708,6 +738,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   document.removeEventListener('mousedown', handleOutsideClick);
+  window.removeEventListener('resize', handleResize);
   window.removeEventListener('shopping-plans-updated', handleShoppingUpdated);
   stopAlertsPolling();
   reminderService.stop();

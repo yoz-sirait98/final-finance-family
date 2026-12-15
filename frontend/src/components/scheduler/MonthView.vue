@@ -4,12 +4,12 @@
     <div class="month-card p-3 mb-3">
       <!-- Month Navigator -->
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <button class="btn btn-sm btn-outline-secondary" @click="prevMonth">
-          <i class="bi bi-chevron-left"></i>
+        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Previous month" @click="prevMonth">
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
         </button>
-        <h6 class="mb-0 fw-bold">{{ currentMonthLabel }}</h6>
-        <button class="btn btn-sm btn-outline-secondary" @click="nextMonth">
-          <i class="bi bi-chevron-right"></i>
+        <h2 class="h6 mb-0 fw-bold">{{ currentMonthLabel }}</h2>
+        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Next month" @click="nextMonth">
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -21,22 +21,25 @@
       </div>
 
       <!-- Calendar Days Grid -->
-      <div class="grid-days">
-        <div
+      <div class="grid-days" role="group" aria-label="Calendar days">
+        <button
           v-for="day in monthDaysGrid"
           :key="day.dateStr"
+          type="button"
           class="month-day-cell"
           :class="{
             'not-current-month': !day.isCurrentMonth,
             'is-selected': day.dateStr === selectedDate,
             'is-today': day.isToday,
           }"
+          :aria-pressed="day.dateStr === selectedDate"
+          :aria-label="`${day.dateStr}, ${day.categoryDots.length} task categories`"
           @click="selectDay(day.dateStr)"
         >
-          <span class="day-num">{{ day.dayNumber }}</span>
+          <span class="day-num tabular-nums">{{ day.dayNumber }}</span>
 
           <!-- Category Dots (up to 3) -->
-          <div class="dots-row">
+          <span class="dots-row" aria-hidden="true">
             <span
               v-for="(dot, idx) in day.categoryDots.slice(0, 3)"
               :key="idx"
@@ -44,20 +47,20 @@
               :style="{ backgroundColor: dot.color }"
             ></span>
             <span v-if="day.categoryDots.length > 3" class="more-dots">+</span>
-          </div>
-        </div>
+          </span>
+        </button>
       </div>
     </div>
 
     <!-- Selected Day Task Feed -->
     <div class="selected-day-section">
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold mb-0">{{ selectedDayLabel }}</h6>
-        <span class="text-muted small">{{ dayTasks.length }} tasks</span>
+        <h3 class="h6 fw-bold mb-0">{{ selectedDayLabel }}</h3>
+        <span class="text-muted small tabular-nums">{{ dayTasks.length }} {{ dayTasks.length === 1 ? 'task' : 'tasks' }}</span>
       </div>
 
       <div v-if="dayTasks.length === 0" class="empty-state p-4 text-center">
-        <p class="text-muted small mb-0">No tasks scheduled for this day.</p>
+        <p class="text-muted small mb-0">No tasks scheduled for this day. Select another date or add a new task above.</p>
       </div>
 
       <div v-else class="task-list">
@@ -115,7 +118,7 @@ const monthDaysGrid = computed(() => {
 
     const categoryDots = [];
     dayTasks.forEach((t) => {
-      const color = t.category?.color || '#4f46e5';
+      const color = t.category?.color || '#22405e';
       if (!categoryDots.some((c) => c.color === color)) {
         categoryDots.push({ color });
       }
@@ -153,9 +156,9 @@ function selectDay(dateStr) {
 
 <style scoped>
 .month-card {
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .grid-weekdays {
@@ -165,10 +168,9 @@ function selectDay(dateStr) {
 }
 
 .weekday-header {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--text-muted, #94a3b8);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .grid-days {
@@ -179,32 +181,36 @@ function selectDay(dateStr) {
 
 .month-day-cell {
   aspect-ratio: 1;
+  min-height: 44px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   padding: 0.2rem;
 }
 
 .month-day-cell:hover {
-  background: rgba(148, 163, 184, 0.1);
+  background: var(--surface-2);
 }
 
 .month-day-cell.not-current-month {
-  opacity: 0.3;
+  opacity: 0.35;
 }
 
 .month-day-cell.is-today {
-  border: 1.5px solid rgba(79, 70, 229, 0.4);
+  border-color: var(--brand);
 }
 
 .month-day-cell.is-selected {
-  background: var(--primary, #4f46e5);
-  color: #ffffff;
-  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--surface);
 }
 
 .day-num {
@@ -232,8 +238,8 @@ function selectDay(dateStr) {
 }
 
 .empty-state {
-  background: var(--card-bg, #ffffff);
-  border: 1px dashed var(--border-color, #cbd5e1);
-  border-radius: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 </style>

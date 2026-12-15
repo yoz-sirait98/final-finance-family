@@ -1,43 +1,56 @@
 <template>
-  <div v-if="show" class="vue-modal-backdrop" @mousedown.self="close">
+  <div
+    v-if="show"
+    class="vue-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="recipe-detail-modal-title"
+    @mousedown.self="close"
+  >
     <div class="vue-modal recipe-detail-container">
       <div v-if="recipe" class="p-0">
-        <!-- Recipe Hero Banner -->
-        <div class="recipe-hero p-4 position-relative">
-          <button type="button" class="btn-close position-absolute top-0 end-0 m-3 btn-close-white" @click="close"></button>
+        <!-- Recipe Header -->
+        <div class="recipe-hero p-4 position-relative border-bottom">
+          <button
+            type="button"
+            class="btn-close position-absolute top-0 end-0 m-3"
+            aria-label="Close dialog"
+            @click="close"
+          ></button>
 
-          <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="badge rounded-pill bg-white text-dark fw-bold">
+          <div class="d-flex align-items-center gap-2 mb-2 pe-4">
+            <span class="badge rounded-pill bg-primary-subtle text-primary fw-semibold">
               {{ getCategoryLabel(recipe.category) }}
             </span>
-            <span class="badge rounded-pill bg-black bg-opacity-50 text-white">
-              <i class="bi bi-fire text-warning me-1"></i>{{ recipe.difficulty || 'Easy' }}
+            <span class="badge rounded-pill bg-secondary-subtle text-muted text-capitalize">
+              {{ recipe.difficulty || 'Easy' }}
             </span>
           </div>
 
-          <h3 class="fw-bold text-white mb-2">{{ recipe.name }}</h3>
-          <p class="text-white-50 small mb-0">{{ recipe.description }}</p>
+          <h2 id="recipe-detail-modal-title" class="h4 fw-bold mb-2 pe-4">{{ recipe.name }}</h2>
+          <p class="text-muted small mb-0">{{ recipe.description }}</p>
 
           <!-- Quick stats chips -->
-          <div class="d-flex flex-wrap gap-2 mt-3">
-            <div class="stat-pill text-white">
-              <i class="bi bi-clock me-1 text-warning"></i>
+          <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+            <div class="stat-pill tabular-nums">
+              <i class="bi bi-clock me-1 text-warning" aria-hidden="true"></i>
               <span>{{ (recipe.prep_time_minutes || 10) + (recipe.cook_time_minutes || 15) }} {{ isId ? 'menit' : 'mins' }}</span>
             </div>
-            <div class="stat-pill text-white">
-              <i class="bi bi-people me-1 text-info"></i>
+            <div class="stat-pill tabular-nums">
+              <i class="bi bi-people me-1 text-primary" aria-hidden="true"></i>
               <span>{{ recipe.servings || 4 }} {{ isId ? 'porsi' : 'servings' }}</span>
             </div>
-            <div v-if="recipe.calories" class="stat-pill text-white">
-              <i class="bi bi-lightning-charge me-1 text-warning"></i>
+            <div v-if="recipe.calories" class="stat-pill tabular-nums">
+              <i class="bi bi-fire me-1 text-danger" aria-hidden="true"></i>
               <span>{{ recipe.calories }} kcal</span>
             </div>
             <button
               type="button"
-              class="btn btn-sm stat-pill btn-favorite ms-auto border-0 text-white"
+              class="btn btn-sm btn-outline-secondary ms-auto d-inline-flex align-items-center gap-1"
+              :aria-pressed="!!recipe.is_favorite"
               @click="toggleFav"
             >
-              <i class="bi" :class="recipe.is_favorite ? 'bi-star-fill text-warning' : 'bi-star'"></i>
+              <i class="bi" :class="recipe.is_favorite ? 'bi-star-fill text-warning' : 'bi-star'" aria-hidden="true"></i>
               <span>{{ recipe.is_favorite ? (isId ? 'Favorit' : 'Favorited') : (isId ? 'Jadikan Favorit' : 'Favorite') }}</span>
             </button>
           </div>
@@ -48,22 +61,22 @@
           <!-- Ingredients Section -->
           <div class="mb-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <h6 class="fw-bold mb-0">
-                <i class="bi bi-card-checklist text-primary me-2"></i>
+              <h3 class="h6 fw-bold mb-0">
+                <i class="bi bi-card-checklist text-primary me-2" aria-hidden="true"></i>
                 {{ isId ? 'Bahan-Bahan Diperlukan' : 'Ingredients Needed' }}
-              </h6>
+              </h3>
               <button
                 v-if="recipe.ingredients && recipe.ingredients.length > 0"
                 type="button"
-                class="btn btn-xs btn-outline-warning py-1 px-2 small"
+                class="btn btn-sm btn-outline-warning py-1 px-2 small"
                 @click="emitExportShopping"
               >
-                <i class="bi bi-cart-plus me-1"></i>
+                <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>
                 {{ isId ? 'Beli Bahan ke Belanja' : 'Export to Shopping' }}
               </button>
             </div>
 
-            <div class="ingredients-box rounded-3 p-3 border">
+            <div class="ingredients-box p-3 border">
               <div v-if="!recipe.ingredients || recipe.ingredients.length === 0" class="text-muted small">
                 {{ isId ? 'Tidak ada catatan bahan' : 'No ingredients listed' }}
               </div>
@@ -71,7 +84,7 @@
                 <li
                   v-for="(ing, idx) in formattedIngredients"
                   :key="idx"
-                  class="d-flex align-items-center justify-content-between py-1 border-bottom border-light-subtle"
+                  class="d-flex align-items-center justify-content-between py-1 border-bottom"
                 >
                   <div class="form-check mb-0">
                     <input
@@ -88,7 +101,7 @@
                       <strong>{{ ing.name }}</strong>
                     </label>
                   </div>
-                  <span class="badge bg-secondary-subtle text-body fw-normal small">
+                  <span class="badge bg-secondary-subtle text-body fw-normal small tabular-nums">
                     {{ ing.quantity }} {{ ing.unit }}
                   </span>
                 </li>
@@ -97,50 +110,52 @@
           </div>
 
           <!-- Cooking Steps Checklist -->
-          <div class="mb-4">
+          <div class="mb-2">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <h6 class="fw-bold mb-0">
-                <i class="bi bi-fire text-danger me-2"></i>
-                {{ isId ? 'Langkah Memasak (Cook Mode)' : 'Cooking Instructions' }}
-              </h6>
-              <span class="small text-muted">
+              <h3 class="h6 fw-bold mb-0">
+                <i class="bi bi-list-ol text-primary me-2" aria-hidden="true"></i>
+                {{ isId ? 'Langkah Memasak' : 'Cooking Instructions' }}
+              </h3>
+              <span class="small text-muted tabular-nums">
                 {{ completedStepsCount }}/{{ formattedInstructions.length }} {{ isId ? 'selesai' : 'done' }}
               </span>
             </div>
 
-            <div class="instructions-box rounded-3 p-3 border">
+            <div class="instructions-box p-3 border">
               <div v-if="!recipe.instructions || recipe.instructions.length === 0" class="text-muted small">
                 {{ isId ? 'Tidak ada catatan cara memasak' : 'No instructions listed' }}
               </div>
-              <div v-else class="d-flex flex-column gap-3">
-                <div
+              <div v-else class="d-flex flex-column gap-2">
+                <button
                   v-for="(step, sIdx) in formattedInstructions"
                   :key="sIdx"
-                  class="step-item d-flex gap-3 align-items-start cursor-pointer"
+                  type="button"
+                  class="step-item d-flex gap-3 align-items-start text-start w-100"
+                  :aria-pressed="!!step._checked"
                   @click="step._checked = !step._checked"
                 >
-                  <div class="step-badge" :class="{ 'step-completed': step._checked }">
+                  <span class="step-badge tabular-nums" :class="{ 'step-completed': step._checked }" aria-hidden="true">
                     <i v-if="step._checked" class="bi bi-check-lg"></i>
                     <span v-else>{{ sIdx + 1 }}</span>
-                  </div>
-                  <div class="step-text small flex-grow-1" :class="{ 'text-muted text-decoration-line-through': step._checked }">
+                  </span>
+                  <span class="step-text small flex-grow-1" :class="{ 'text-muted text-decoration-line-through': step._checked }">
                     {{ step.text }}
-                  </div>
-                </div>
+                  </span>
+                </button>
               </div>
             </div>
 
             <!-- Chef Tips if available -->
-            <div v-if="recipe.tips" class="mt-3 p-3 rounded-3 recipe-tips-box small">
-              <i class="bi bi-lightbulb-fill text-warning me-2"></i>
-              <strong>{{ isId ? 'Tips Koki:' : 'Chef Tips:' }}</strong> {{ recipe.tips }}
+            <div v-if="recipe.tips" class="mt-3 p-3 recipe-tips-box small">
+              <i class="bi bi-lightbulb-fill text-warning me-2" aria-hidden="true"></i>
+              <strong>{{ isId ? 'Tips Masak:' : 'Cooking Tips:' }}</strong> {{ recipe.tips }}
             </div>
           </div>
         </div>
 
         <!-- Modal Footer Actions -->
-        <div class="modal-footer border-0 p-3 bg-body-tertiary d-flex justify-content-between">
-          <button type="button" class="btn btn-secondary" @click="close">
+        <div class="modal-footer border-top p-3 d-flex justify-content-between">
+          <button type="button" class="btn btn-outline-secondary" @click="close">
             {{ isId ? 'Tutup' : 'Close' }}
           </button>
 
@@ -150,7 +165,7 @@
               class="btn btn-primary d-flex align-items-center gap-1"
               @click="emitSchedule"
             >
-              <i class="bi bi-calendar-plus"></i>
+              <i class="bi bi-calendar-plus" aria-hidden="true"></i>
               <span>{{ isId ? 'Jadwalkan Menu Ini' : 'Add to Meal Plan' }}</span>
             </button>
           </div>
@@ -222,7 +237,7 @@ function getCategoryLabel(cat) {
       default: return 'Hidangan Rumah';
     }
   }
-  return cat ? cat.toUpperCase() : 'HOMESTYLE';
+  return cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : 'Homestyle';
 }
 
 function toggleFav() {
@@ -254,96 +269,70 @@ function close() {
 }
 
 .recipe-hero {
-  background: linear-gradient(135deg, #1e1e2f 0%, #3a3b5c 50%, #4a4b7c 100%);
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
+  background: var(--surface-2);
 }
 
 .stat-pill {
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(8px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-size: 0.8rem;
   font-weight: 500;
 }
 
-.btn-favorite {
-  background: rgba(255, 255, 255, 0.2);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-favorite:hover {
-  background: rgba(255, 255, 255, 0.35);
-}
-
 .ingredients-box,
 .instructions-box {
-  background: var(--input-bg);
-  border-color: var(--card-border) !important;
-  color: var(--text-color);
+  background: var(--surface-2);
+  border-color: var(--line) !important;
+  border-radius: var(--radius-control);
+  color: var(--ink);
 }
 
 .step-item {
-  transition: opacity 0.2s ease;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  padding: 0.45rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.step-item:hover {
+  background: var(--surface);
+  border-color: var(--line);
 }
 
 .step-text {
-  color: var(--text-color);
+  color: var(--ink);
   font-size: 0.875rem;
   line-height: 1.5;
-}
-
-[data-theme="dark"] .step-text:not(.text-muted) {
-  color: var(--text-color) !important;
-}
-
-[data-theme="dark"] .step-text.text-muted {
-  color: var(--text-muted) !important;
-}
-
-[data-theme="dark"] .ingredients-box .form-check-label:not(.text-muted) {
-  color: var(--text-color) !important;
 }
 
 .step-badge {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--primary-color);
-  color: #ffffff;
+  background: var(--brand);
+  color: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.8rem;
-  font-weight: bold;
+  font-weight: 700;
   flex-shrink: 0;
-  transition: all 0.2s ease;
 }
 
 .step-badge.step-completed {
-  background: #198754;
-}
-
-.cursor-pointer {
-  cursor: pointer;
+  background: var(--income);
+  color: #ffffff;
 }
 
 .recipe-tips-box {
-  background: rgba(14, 165, 233, 0.1);
-  border: 1px solid rgba(14, 165, 233, 0.25);
-  color: #0369a1;
-}
-
-[data-theme="dark"] .recipe-tips-box {
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #7dd3fc !important;
-}
-
-.modal-footer {
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
+  background: var(--brand-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink);
 }
 </style>

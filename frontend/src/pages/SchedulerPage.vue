@@ -1,12 +1,12 @@
 <template>
-  <div class="scheduler-page fade-in">
+  <div class="scheduler-page">
     <!-- Page Header -->
     <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <div>
-        <h4 class="mb-1 fw-bold d-flex align-items-center gap-2">
-          <i class="bi bi-calendar-check text-primary"></i>
+        <h1 class="h3 mb-1 d-flex align-items-center gap-2">
+          <i class="bi bi-calendar-check text-primary" aria-hidden="true"></i>
           {{ $t('scheduler.title') || 'Family Scheduler & Chores' }}
-        </h4>
+        </h1>
         <p class="text-muted small mb-0">
           {{ $t('scheduler.subtitle') || 'Coordinate daily schedules, household chores, and reminders for your family' }}
         </p>
@@ -15,40 +15,42 @@
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <!-- Google Calendar Button -->
         <button
-          class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5"
+          type="button"
+          class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
           @click="isGoogleModalOpen = true"
-          :title="googleStore.isConnected ? 'Google Calendar Connected' : 'Connect Google Calendar'"
+          :aria-label="googleStore.isConnected ? 'Google Calendar connected' : 'Connect Google Calendar'"
         >
-          <svg viewBox="0 0 24 24" width="14" height="14">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
             <path fill="#EA4335" d="M12 5c1.54 0 2.93.57 4.02 1.5l3.01-3.01C17.2 1.77 14.77 1 12 1 7.42 1 3.53 3.59 1.63 7.36l3.66 2.84C6.18 7.35 8.84 5 12 5z" />
             <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.16-2 3.71-4.94 3.71-8.7z" />
             <path fill="#FBBC05" d="M5.29 14.8c-.24-.72-.38-1.49-.38-2.3s.14-1.58.38-2.3L1.63 7.36C.59 9.44 0 11.66 0 14s.59 4.56 1.63 6.64l3.66-2.84z" />
             <path fill="#34A853" d="M12 23c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.07.72-2.45 1.16-4.22 1.16-3.16 0-5.82-2.35-6.71-5.2L1.63 15.99C3.53 19.41 7.42 23 12 23z" />
           </svg>
           <span class="d-none d-sm-inline">Google Cal</span>
-          <span v-if="googleStore.isConnected" class="badge bg-success-subtle text-success p-1 rounded-pill" style="font-size: 0.6rem;">On</span>
+          <span v-if="googleStore.isConnected" class="badge bg-success-subtle text-success px-2 py-1">On</span>
         </button>
 
         <!-- Manage Categories Button -->
-        <button class="btn btn-outline-secondary btn-sm" @click="isCategoryModalOpen = true">
-          <i class="bi bi-tags me-1"></i>
+        <button type="button" class="btn btn-outline-secondary btn-sm" @click="isCategoryModalOpen = true">
+          <i class="bi bi-tags me-1" aria-hidden="true"></i>
           {{ $t('scheduler.categories') || 'Categories' }}
         </button>
 
         <!-- Sync Now Button -->
         <button
+          type="button"
           class="btn btn-outline-primary btn-sm"
           :disabled="syncStatus.state === 'syncing'"
           @click="triggerManualSync"
-          :title="'Status: ' + syncStatus.state"
+          :aria-label="syncStatus.state === 'syncing' ? 'Syncing cloud tasks' : 'Sync tasks with cloud'"
         >
-          <i class="bi bi-arrow-repeat me-1" :class="{ 'spin-animation': syncStatus.state === 'syncing' }"></i>
+          <i class="bi bi-arrow-repeat me-1" :class="{ 'spin-animation': syncStatus.state === 'syncing' }" aria-hidden="true"></i>
           <span class="d-none d-sm-inline">{{ syncStatus.state === 'syncing' ? 'Syncing...' : 'Sync Cloud' }}</span>
         </button>
 
         <!-- New Task Button -->
-        <button class="btn btn-primary btn-sm fw-bold shadow-sm" @click="openNewTaskModal()">
-          <i class="bi bi-plus-lg me-1"></i>
+        <button type="button" class="btn btn-primary btn-sm fw-semibold" @click="openNewTaskModal()">
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
           {{ $t('scheduler.newTask') || 'New Task' }}
         </button>
       </div>
@@ -57,33 +59,35 @@
     <!-- Permission Banner -->
     <NotificationBanner />
 
-    <!-- KPI Summary Strip -->
+    <!--KPI Summary Strip -->
     <div class="row g-3 mb-3">
       <div class="col-6 col-md-3">
-        <div class="stat-card text-center py-2.5">
+        <div class="stat-card p-3">
           <div class="text-muted small mb-1">Today's Tasks</div>
-          <div class="fw-bold fs-5 text-primary">{{ taskStore.todayTaskCount }}</div>
+          <div class="fw-bold fs-4 font-display tabular-nums ledger-total d-inline-block">
+            {{ taskStore.todayTaskCount }}
+          </div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="stat-card text-center py-2.5">
+        <div class="stat-card p-3">
           <div class="text-muted small mb-1">Completed Today</div>
-          <div class="fw-bold fs-5 text-success">{{ taskStore.todayCompletedCount }}</div>
+          <div class="fw-bold fs-4 tabular-nums text-success">{{ taskStore.todayCompletedCount }}</div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="stat-card text-center py-2.5">
+        <div class="stat-card p-3">
           <div class="text-muted small mb-1">Remaining</div>
-          <div class="fw-bold fs-5 text-warning">
+          <div class="fw-bold fs-4 tabular-nums text-warning">
             {{ Math.max(0, taskStore.todayTaskCount - taskStore.todayCompletedCount) }}
           </div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="stat-card text-center py-2.5">
+        <div class="stat-card p-3">
           <div class="text-muted small mb-1">Cloud Sync</div>
-          <div class="fw-bold fs-6" :class="syncStatusClass">
-            <i class="bi" :class="syncStatusIcon"></i>
+          <div class="fw-semibold fs-6 pt-1" :class="syncStatusClass">
+            <i class="bi" :class="syncStatusIcon" aria-hidden="true"></i>
             {{ syncStatusLabel }}
           </div>
         </div>
@@ -91,79 +95,96 @@
     </div>
 
     <!-- View Mode Selector & Date Navigator -->
-    <div class="card mb-3 border-0 shadow-xs control-panel-card">
+    <div class="card mb-3 control-panel-card">
       <div class="card-body p-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <!-- View Switcher Tabs -->
-        <div class="btn-group btn-group-sm view-switcher-group" role="group">
+        <div class="btn-group btn-group-sm view-switcher-group" role="group" aria-label="Calendar view mode">
           <button
             type="button"
             class="btn"
             :class="taskStore.viewMode === 'day' ? 'btn-primary' : 'btn-outline-secondary'"
+            :aria-pressed="taskStore.viewMode === 'day'"
             @click="taskStore.setViewMode('day')"
           >
-            <i class="bi bi-clock me-1"></i> Day
+            <i class="bi bi-clock me-1" aria-hidden="true"></i> Day
           </button>
           <button
             type="button"
             class="btn"
             :class="taskStore.viewMode === 'week' ? 'btn-primary' : 'btn-outline-secondary'"
+            :aria-pressed="taskStore.viewMode === 'week'"
             @click="taskStore.setViewMode('week')"
           >
-            <i class="bi bi-calendar-week me-1"></i> Week
+            <i class="bi bi-calendar-week me-1" aria-hidden="true"></i> Week
           </button>
           <button
             type="button"
             class="btn"
             :class="taskStore.viewMode === 'month' ? 'btn-primary' : 'btn-outline-secondary'"
+            :aria-pressed="taskStore.viewMode === 'month'"
             @click="taskStore.setViewMode('month')"
           >
-            <i class="bi bi-calendar3 me-1"></i> Month
+            <i class="bi bi-calendar3 me-1" aria-hidden="true"></i> Month
           </button>
           <button
             type="button"
             class="btn"
             :class="taskStore.viewMode === 'agenda' ? 'btn-primary' : 'btn-outline-secondary'"
+            :aria-pressed="taskStore.viewMode === 'agenda'"
             @click="taskStore.setViewMode('agenda')"
           >
-            <i class="bi bi-view-list me-1"></i> Agenda
+            <i class="bi bi-view-list me-1" aria-hidden="true"></i> Agenda
           </button>
           <button
             type="button"
             class="btn"
             :class="taskStore.viewMode === 'list' ? 'btn-primary' : 'btn-outline-secondary'"
+            :aria-pressed="taskStore.viewMode === 'list'"
             @click="taskStore.setViewMode('list')"
           >
-            <i class="bi bi-check2-all me-1"></i> Filtered List
+            <i class="bi bi-check2-all me-1" aria-hidden="true"></i> Filtered List
           </button>
         </div>
 
         <!-- Date Controls (For Day/Week mode) -->
         <div class="d-flex align-items-center gap-1">
-          <button class="btn btn-outline-secondary btn-sm" @click="changeDateBy(-1)">
-            <i class="bi bi-chevron-left"></i>
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            aria-label="Previous day"
+            @click="changeDateBy(-1)"
+          >
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
           </button>
-          <span class="fw-semibold px-2 small">{{ currentDateDisplay }}</span>
-          <button class="btn btn-outline-secondary btn-sm" @click="changeDateBy(1)">
-            <i class="bi bi-chevron-right"></i>
+          <span class="fw-semibold px-2 small tabular-nums">{{ currentDateDisplay }}</span>
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            aria-label="Next day"
+            @click="changeDateBy(1)"
+          >
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
           </button>
-          <button class="btn btn-sm btn-outline-primary ms-1" @click="goToToday">
+          <button type="button" class="btn btn-sm btn-outline-primary ms-1" @click="goToToday">
             Today
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Filter Bar (When in List mode or to filter tasks) -->
-    <div class="card mb-3 border-0 shadow-xs filter-card">
-      <div class="card-body p-2.5">
+    <!-- Filter Bar -->
+    <div class="card mb-3 filter-card">
+      <div class="card-body p-3">
         <div class="row g-2 align-items-center">
           <!-- Search -->
           <div class="col-12 col-md-4">
+            <label for="scheduler-search" class="visually-hidden">Search tasks and chores</label>
             <div class="input-group input-group-sm">
               <span class="input-group-text bg-transparent border-end-0">
-                <i class="bi bi-search text-muted"></i>
+                <i class="bi bi-search text-muted" aria-hidden="true"></i>
               </span>
               <input
+                id="scheduler-search"
                 v-model="searchQuery"
                 type="text"
                 class="form-control border-start-0"
@@ -174,8 +195,10 @@
           </div>
 
           <!-- Category Filter -->
-          <div class="col-6 col-md-3">
+          <div class="col-6 col-md-4">
+            <label for="scheduler-category-filter" class="visually-hidden">Filter by category</label>
             <select
+              id="scheduler-category-filter"
               v-model="selectedCategoryId"
               class="form-select form-select-sm"
               @change="handleCategoryFilter"
@@ -192,8 +215,10 @@
           </div>
 
           <!-- Member Filter -->
-          <div class="col-6 col-md-3">
+          <div class="col-6 col-md-4">
+            <label for="scheduler-member-filter" class="visually-hidden">Filter by family member</label>
             <select
+              id="scheduler-member-filter"
               v-model="selectedMemberId"
               class="form-select form-select-sm"
               @change="handleMemberFilter"
@@ -211,12 +236,14 @@
 
           <!-- Status Filter Tabs (For list mode) -->
           <div v-if="taskStore.viewMode === 'list'" class="col-12 mt-2">
-            <div class="d-flex gap-1 flex-wrap">
+            <div class="d-flex gap-1 flex-wrap" role="group" aria-label="Filter tasks by status">
               <button
                 v-for="st in ['all', 'today', 'upcoming', 'overdue', 'completed']"
                 :key="st"
+                type="button"
                 class="btn btn-sm text-capitalize filter-pill-btn"
                 :class="taskStore.activeFilter === st ? 'btn-primary' : 'btn-outline-secondary'"
+                :aria-pressed="taskStore.activeFilter === st"
                 @click="taskStore.setActiveFilter(st)"
               >
                 {{ st }}
@@ -227,8 +254,24 @@
       </div>
     </div>
 
+    <!-- Error State -->
+    <div v-if="taskStore.error" class="state-block mb-3" role="alert">
+      <i class="bi bi-exclamation-triangle fs-3 text-danger d-block mb-2" aria-hidden="true"></i>
+      <p class="fw-semibold mb-1">Could not load family schedule</p>
+      <p class="text-muted small mb-3">{{ taskStore.error }}</p>
+      <button type="button" class="btn btn-outline-primary btn-sm" @click="taskStore.fetchTasks(authStore.familyId)">
+        Retry loading tasks
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div v-else-if="taskStore.isLoading && taskStore.tasks.length === 0" class="state-block mb-3" role="status">
+      <div class="spinner-border spinner-border-sm text-primary mb-2" aria-hidden="true"></div>
+      <p class="text-muted small mb-0">Loading family tasks and chores...</p>
+    </div>
+
     <!-- Active View Display -->
-    <div class="view-content-wrapper">
+    <div v-else class="view-content-wrapper">
       <!-- 1. Day View -->
       <DayView
         v-if="taskStore.viewMode === 'day'"
@@ -272,9 +315,12 @@
       <!-- 5. Filtered List View -->
       <div v-else-if="taskStore.viewMode === 'list'" class="list-view-container">
         <div v-if="taskStore.filteredTasks.length === 0" class="empty-card text-center p-5">
-          <i class="bi bi-clipboard2-x fs-1 text-muted mb-2 d-block"></i>
-          <h6 class="fw-bold text-muted">No tasks found</h6>
-          <p class="text-muted small mb-0">Try clearing your filters or create a new task.</p>
+          <i class="bi bi-clipboard2-x fs-2 text-muted mb-2 d-block" aria-hidden="true"></i>
+          <h2 class="h6 fw-bold mb-1">No matching tasks</h2>
+          <p class="text-muted small mb-3">Clear your search or filters, or schedule a new family task.</p>
+          <button type="button" class="btn btn-primary btn-sm" @click="openNewTaskModal()">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> New Task
+          </button>
         </div>
         <div v-else class="task-list">
           <TaskCard
@@ -325,8 +371,13 @@
     />
 
     <!-- Mobile Floating Action Button (FAB) -->
-    <button class="scheduler-fab d-md-none shadow-lg" @click="openNewTaskModal()">
-      <i class="bi bi-plus-lg"></i>
+    <button
+      type="button"
+      class="scheduler-fab d-md-none"
+      aria-label="Create new task"
+      @click="openNewTaskModal()"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
     </button>
   </div>
 </template>
@@ -608,29 +659,24 @@ function triggerManualSync() {
 }
 
 .control-panel-card,
-.filter-card {
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0) !important;
-  border-radius: 1rem;
-}
-
+.filter-card,
 .stat-card {
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .filter-pill-btn {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  border-radius: 9999px;
-  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  padding: 0.35rem 0.85rem;
 }
 
 .empty-card {
-  background: var(--card-bg, #ffffff);
-  border: 1px dashed var(--border-color, #cbd5e1);
-  border-radius: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .spin-animation {
@@ -654,24 +700,29 @@ function triggerManualSync() {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--primary, #4f46e5);
-  color: #ffffff;
-  border: none;
+  background: var(--brand);
+  color: var(--surface);
+  border: 1px solid var(--brand-hover);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   z-index: 1040;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow-pop);
+  transition: background-color 0.15s ease;
 }
 
 .scheduler-fab:hover {
-  transform: scale(1.08);
+  background: var(--brand-hover);
 }
 
-/* ===== Mobile Responsiveness & PWA Touch Optimizations ===== */
+@media (prefers-reduced-motion: reduce) {
+  .spin-animation {
+    animation: none;
+  }
+}
+
 @media (max-width: 768px) {
   .view-switcher-group {
     display: flex !important;
@@ -688,10 +739,11 @@ function triggerManualSync() {
 
   .view-switcher-group .btn {
     flex-shrink: 0;
-    border-radius: 8px !important;
+    border-radius: var(--radius-control) !important;
     margin-right: 4px;
     font-size: 0.8rem;
-    padding: 0.35rem 0.65rem;
+    min-height: 44px;
+    padding: 0.45rem 0.75rem;
     white-space: nowrap;
   }
 

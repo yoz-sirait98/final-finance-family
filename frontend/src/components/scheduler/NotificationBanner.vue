@@ -1,15 +1,15 @@
 <template>
   <div
     v-if="shouldShowBanner"
-    class="alert alert-primary alert-dismissible d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 shadow-xs border-primary-subtle"
+    class="alert alert-primary d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 border-primary-subtle"
     role="alert"
   >
     <div class="d-flex align-items-center gap-2">
-      <i class="bi bi-bell-fill fs-5 text-primary"></i>
+      <i class="bi bi-bell-fill fs-5 text-primary" aria-hidden="true"></i>
       <div>
         <strong class="d-block">{{ $t('scheduler.enableRemindersTitle') || 'Enable Task Reminders & Alarms' }}</strong>
         <span class="small text-muted">
-          {{ $t('scheduler.enableRemindersDesc') || 'Allow browser notifications so you never miss family events, chores, and scheduled tasks.' }}
+          {{ $t('scheduler.enableRemindersDesc') || 'Allow browser notifications so you receive family events, chores, and scheduled reminders on time.' }}
         </span>
       </div>
     </div>
@@ -24,7 +24,7 @@
       </button>
       <button
         type="button"
-        class="btn btn-sm btn-primary fw-bold"
+        class="btn btn-sm btn-primary fw-semibold"
         @click="enableNotifications"
       >
         Enable Notifications
@@ -48,8 +48,8 @@ async function enableNotifications() {
   const result = await reminderService.requestNotificationPermission();
   permission.value = result;
   if (result === 'granted') {
-    reminderService.showNotification('🎉 Notifications Enabled', {
-      body: 'Family scheduler reminders and alarms are now active!',
+    reminderService.showNotification('Notifications enabled', {
+      body: 'Family scheduler reminders and alarms are now active.',
     });
   }
   isDismissed.value = true;
